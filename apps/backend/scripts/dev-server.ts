@@ -3,8 +3,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { serve } from "@hono/node-server";
 import type { RawTokenBundle } from "core";
-import { Hono } from "hono";
-import { cors } from "hono/cors";
 import { createApp } from "../src/app.ts";
 import {
   type CoinGeckoClient,
@@ -45,15 +43,11 @@ const apiKey = process.env.COINGECKO_API_KEY;
 console.log(
   apiKey ? "CoinGecko API (live)" : "COINGECKO_API_KEY が無いので fixture モードで起動します",
 );
-const app = new Hono();
-app.use("*", cors({ origin: (o) => (/^http:\/\/localhost:\d+$/.test(o) ? o : null) }));
 const jupiterKey = process.env.JUPITER_API_KEY;
 if (!jupiterKey) console.log("JUPITER_API_KEY が無いので、売却の経路は 500 を返します");
-app.route(
-  "/",
-  createApp({
-    client: apiKey ? createCoinGeckoClient({ apiKey }) : fixtureClient(),
-    jupiter: jupiterKey ? createJupiterClient({ apiKey: jupiterKey }) : null,
-  }),
-);
+const app = createApp({
+  client: apiKey ? createCoinGeckoClient({ apiKey }) : fixtureClient(),
+  jupiter: jupiterKey ? createJupiterClient({ apiKey: jupiterKey }) : null,
+  allowedOrigins: ["http://localhost:*"],
+});
 serve({ fetch: app.fetch, port: PORT }, () => console.log(`http://localhost:${PORT}`));

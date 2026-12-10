@@ -2,7 +2,7 @@
   "name": "backend",
   "type": "module",
   "scripts": {
-    "build": "esbuild --bundle --outfile=./dist/index.js --platform=node --target=node22 ./src/index.ts",
+    "build": "esbuild --bundle --outfile=./dist/index.js --platform=node --target=node22 --external:@aws-sdk/* ./src/index.ts",
     "zip": "zip -j lambda.zip dist/index.js",
     "update": "aws lambda update-function-code --zip-file fileb://lambda.zip --function-name hello",
     "deploy": "run-s build zip update",
@@ -12,6 +12,7 @@
     "dev": "node --env-file-if-exists=../../.env scripts/dev-server.ts"
   },
   "devDependencies": {
+    "@aws-sdk/client-ssm": "^3.1188.0",
     "@hono/cli": "^1.0.0",
     "@types/node": "^26.1.1",
     "esbuild": "^0.28.1",

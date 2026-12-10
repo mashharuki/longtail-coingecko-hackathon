@@ -2,7 +2,9 @@ import { moodSchema, personalitySchema, tokenSnapshotSchema } from "core";
 import { createApiClient } from "openapi";
 import type { Report } from "./report.ts";
 
-const client = createApiClient(import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8787");
+// API Gateway の URL は末尾が / で出力される。付いていても付いていなくても動くようにする
+const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8787").replace(/\/+$/, "");
+const client = createApiClient(baseUrl);
 
 export type Result = { ok: true; report: Report } | { ok: false; message: string };
 

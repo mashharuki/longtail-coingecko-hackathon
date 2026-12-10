@@ -6,8 +6,10 @@ import {
   type TokenSnapshot,
   toSnapshot,
 } from "core";
+import { cors } from "hono/cors";
 import { z } from "zod";
 import { type CoinGeckoClient, CoinGeckoError } from "./coingecko-client.ts";
+import { isAllowedOrigin } from "./cors.ts";
 import { type JupiterClient, JupiterError, USDC_MINT } from "./jupiter-client.ts";
 import {
   ATTRIBUTION,
@@ -27,6 +29,8 @@ export interface Deps {
   client: CoinGeckoClient | null;
   /** キーが未設定なら null（売却の経路だけ 500 になる） */
   jupiter?: JupiterClient | null;
+  /** CORS で許可する Origin のパターン。空なら CORS ヘッダーを付けない */
+  allowedOrigins?: readonly string[];
 }
 
 const json = <T extends z.ZodType>(schema: T) => ({ "application/json": { schema } });
@@ -109,8 +113,18 @@ function report(prev: TokenSnapshot | null, snapshot: TokenSnapshot): CharacterR
   };
 }
 
-export function createApp({ client, jupiter = null }: Deps) {
+export function createApp({ client, jupiter = null, allowedOrigins = [] }: Deps) {
   const app = new OpenAPIHono();
+  if (allowedOrigins.length > 0) {
+    app.use(
+      "*",
+      cors({
+        origin: (origin) => (isAllowedOrigin(origin, allowedOrigins) ? origin : null),
+        allowMethods: ["GET", "POST", "OPTIONS"],
+        allowHeaders: ["content-type"],
+      }),
+    );
+  }
 
   app.onError((err, c) => {
     if (err instanceof CoinGeckoError) {

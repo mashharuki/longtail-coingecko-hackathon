@@ -22,7 +22,7 @@ brief の案とディレクトリ名が違うので、既存の名前に合わ�
 | P3 | apps/backend：`/scout`・`/health-check` を zod から OpenAPI 生成、フロント用クライアント生成 | P1 | 完了（backend 12 + openapi 2 テスト合格） |
 | P5 | apps/frontend：ノベルゲーム風画面、Lism、推し登録（localStorage）、ポーリング、デモ再生モード | P3, P4 | ほぼ完了（画面・登録・ポーリング・デモ再生。ウォレットと売却は P6） |
 | P6 | 売却：Wallet Adapter ＋ Jupiter Swap API（order → 署名 → execute） | P5 | 実装済み（本物の売却は未検証。JUPITER_API_KEY と、トークンを持つウォレットが必要） |
-| P8 | apps/cdk：API Gateway ＋ Lambda ＋ SSM、Vercel 接続 | P3 | 未着手（デプロイは要確認） |
+| P8 | apps/cdk：API Gateway ＋ Lambda ＋ SSM、Vercel 接続 | P3 | 実装済み（synth とテストまで。デプロイは未実施・要確認） |
 | P9 | README（How CoinGecko / How Solana、.env.example、スクショ）、帰属表示、デモ動画 | 全部 | 未着手 |
 | P7 | Strands ＋ Bedrock の会話ストリーミング | P3 | 後回し候補 |
 
@@ -35,3 +35,4 @@ brief の案とディレクトリ名が違うので、既存の名前に合わ�
 - 2026-12-10：P3 完了。`@hono/zod-openapi` で `/scout`・`/health-check`・`/health` を定義し、`pnpm --filter backend openapi` で `packages/openapi/openapi.json` を生成する。フロント用クライアントは OpenAPI Generator（Java 11 以上が要るが環境は Java 1.8）をやめ、openapi-typescript ＋ openapi-fetch にした。`pnpm --filter backend openapi` → `pnpm --filter openapi generate` で `packages/openapi/src/schema.d.ts` を作り、`createApiClient(baseUrl)` で使う。openapi-typescript は TS の JS API を使うため、packages/openapi だけ TypeScript 5.9 に固定している（リポジトリは TS 7）。実通信（CoinGecko 本物）はこの環境から届かないので、fake の fetcher で検証した
 - 2026-12-10：P5 実装。`pnpm --filter backend dev` と `pnpm --filter frontend dev` でローカル起動（キー無しは fixture モード）。台詞は P7 まで `apps/frontend/src/lib/dialogue.ts` の定型文（性格・機嫌の数値から決まる）。推しは1体で、登録時の TokenSnapshot を基準に60秒ごとに体調確認。撤退の提案までは出るが、承認ボタンと売却は P6。フォントは Google Fonts の M PLUS Rounded 1c
 - 2026-12-10：P6 実装。Jupiter Swap V2 は API キー必須なので、フロントから直接は呼ばず backend の `POST /sell/order`・`POST /sell/execute` で中継する（キーは `JUPITER_API_KEY`）。売る額はサーバー側で上限 $10、フロントは $3 固定。売る数量は core の `sellAmountRaw`（TokenSnapshot に `decimals` を追加）。ウォレットは skill の方針に従い wallet-adapter ではなく Wallet Standard を直接使う（署名だけ依頼し、送信は Jupiter の execute）。この環境では偽のウォレットで接続・承認・注文拒否の画面までを確認した。実際の取引は行っていない
+- 2026-12-11：P8 実装。`apps/cdk` に API Gateway（REST、Lambda プロキシ）＋ Lambda（Node.js 22、ARM）。キーは CDK で作らず、デプロイ前に SSM Parameter Store の SecureString（`/oshi-scout/coingecko-api-key`、`/oshi-scout/jupiter-api-key`）を手で置き、Lambda がコールドスタートで読む。CORS は Lambda 側（Hono）で `https://*.vercel.app` を既定で許可（`-c allowedOrigins=...` で変更）。ステージに 5 rps / burst 10 の絞り。削除ポリシーは全て DESTROY、ログ1日。アカウント共通の CloudWatch ロールは作らない。`cdk synth --strict` は通過。実際のデプロイと、実環境での SSM 読み込みは未検証
