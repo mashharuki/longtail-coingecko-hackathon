@@ -1,0 +1,139 @@
+/* トークンの上書き。色は変数に集め、部品には直接書かない */
+@layer lism-base {
+  :root {
+    --brand: hsl(335 62% 70%);
+    --accent: hsl(165 42% 66%);
+    --lavender: hsl(262 60% 90%);
+    --base: hsl(335 100% 99%);
+    --base-2: hsl(262 60% 96%);
+    --text: hsl(228 42% 22%);
+    --text-2: hsl(228 20% 40%);
+    --divider: hsl(228 42% 22% / 0.1);
+    --link: hsl(228 55% 38%);
+    --ff--base: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+  }
+  body {
+    background: linear-gradient(160deg, var(--base) 0%, var(--base-2) 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100svh;
+  }
+}
+
+@layer lism-custom {
+  .c--app {
+    max-width: 64rem;
+    margin-inline: auto;
+  }
+  .c--stage {
+    position: relative;
+    isolation: isolate;
+    padding: var(--s25) var(--s25) var(--s25);
+    border-radius: var(--bdrs--30);
+    background: linear-gradient(180deg, var(--lavender) 0%, var(--base) 100%);
+    transition: filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .c--stage[data-health="warning"] {
+    filter: saturate(0.8);
+  }
+  .c--stage[data-health="critical"] {
+    filter: saturate(0.5) brightness(0.96);
+  }
+  .c--stage_chara {
+    width: min(100%, 16rem);
+    margin-inline: auto;
+  }
+  .c--stage_chara svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .c--dialog {
+    background: var(--base);
+    border: 1px solid var(--divider);
+    box-shadow: var(--bxsh--10);
+  }
+  .c--dialog_name {
+    display: inline-block;
+    padding: var(--s5) var(--s15);
+    border-radius: var(--bdrs--99);
+    background: var(--brand);
+    color: var(--base);
+  }
+  .c--profile {
+    border: 1px solid var(--divider);
+  }
+  .c--profile_value {
+    font-variant-numeric: tabular-nums;
+  }
+  .c--profile_source {
+    overflow-wrap: anywhere;
+  }
+  .c--meter {
+    height: var(--s10);
+    border-radius: var(--bdrs--99);
+    background: var(--base-2);
+    overflow: hidden;
+  }
+  .c--meter::after {
+    content: "";
+    display: block;
+    height: 100%;
+    width: calc(var(--score) * 100%);
+    border-radius: inherit;
+    background: var(--brand);
+  }
+  .c--input,
+  .c--button {
+    font: inherit;
+    padding: var(--s10) var(--s20);
+    border-radius: var(--bdrs--99);
+    border: 1px solid var(--divider);
+  }
+  .c--input {
+    flex: 1 1 10rem;
+    min-width: 0;
+    background: var(--base);
+    color: var(--text);
+  }
+  .c--button {
+    background: var(--brand);
+    color: var(--base);
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .c--button:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--brand), var(--text) 12%);
+  }
+  .c--button:disabled {
+    opacity: var(--o--pp);
+    cursor: not-allowed;
+  }
+  .c--button--sub {
+    background: var(--base);
+    color: var(--text);
+  }
+  .c--button--sub:hover:not(:disabled) {
+    background: var(--base-2);
+  }
+  .c--input:focus-visible,
+  .c--button:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  .c--demoBanner {
+    padding: var(--s10) var(--s20);
+    border-radius: var(--bdrs--20);
+    background: var(--base);
+    border: 1px dashed var(--text-2);
+  }
+  .c--error {
+    color: var(--text);
+    padding: var(--s10) var(--s20);
+    border-radius: var(--bdrs--20);
+    background: var(--base);
+    border: 1px solid var(--brand);
+  }
+}

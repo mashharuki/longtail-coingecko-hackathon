@@ -8,7 +8,8 @@
     "deploy": "run-s build zip update",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "openapi": "node scripts/generate-openapi.ts"
+    "openapi": "node scripts/generate-openapi.ts",
+    "dev": "node --env-file-if-exists=../../.env scripts/dev-server.ts"
   },
   "devDependencies": {
     "@hono/cli": "^1.0.0",
@@ -19,6 +20,7 @@
   },
   "dependencies": {
     "@hono/aws-lambda": "^1.0.1",
+    "@hono/node-server": "^2.1.11",
     "@hono/zod-openapi": "^1.6.4",
     "core": "workspace:*",
     "hono": "^5.0.0",
