@@ -24,6 +24,7 @@ export {
   type TraitId,
   traitIdSchema,
 } from "./personality.ts";
+export { sellAmountRaw } from "./sell.ts";
 export {
   CATEGORIES,
   type Category,

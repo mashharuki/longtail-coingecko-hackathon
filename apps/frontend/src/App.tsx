@@ -3,6 +3,7 @@ import type { TokenSnapshot } from "core";
 import { Box, Cluster, Flex, Lism, Stack, Text, WithSide } from "lism-css/react";
 import { useEffect, useState } from "react";
 import { Profile } from "./components/Profile.tsx";
+import { RetreatPanel } from "./components/RetreatPanel.tsx";
 import { ScoutForm } from "./components/ScoutForm.tsx";
 import { Stage } from "./components/Stage.tsx";
 import { healthCheck, scout } from "./lib/api.ts";
@@ -109,6 +110,7 @@ export function App() {
               </Text>
             )}
             <Stage report={shown} lines={lines} />
+            {shown.mood.suggestRetreat && <RetreatPanel report={shown} demo={demo !== null} />}
             <Cluster g="10">
               {!demo && (
                 <button

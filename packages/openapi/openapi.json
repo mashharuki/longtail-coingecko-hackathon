@@ -54,6 +54,12 @@
           "symbol": {
             "type": "string"
           },
+          "decimals": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "imageUrl": {
             "type": [
               "string",
@@ -166,6 +172,7 @@
           "address",
           "name",
           "symbol",
+          "decimals",
           "imageUrl",
           "coingeckoCoinId",
           "category",
@@ -506,6 +513,12 @@
                       "symbol": {
                         "type": "string"
                       },
+                      "decimals": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
                       "imageUrl": {
                         "type": [
                           "string",
@@ -618,6 +631,7 @@
                       "address",
                       "name",
                       "symbol",
+                      "decimals",
                       "imageUrl",
                       "coingeckoCoinId",
                       "category",
@@ -691,6 +705,296 @@
           },
           "502": {
             "description": "CoinGecko からの取得に失敗",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sell/order": {
+      "post": {
+        "operationId": "sellOrder",
+        "summary": "トークンを USDC に替える取引を作る（署名前）",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
+                    "description": "売るトークンのアドレス"
+                  },
+                  "taker": {
+                    "type": "string",
+                    "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
+                    "description": "署名するウォレットのアドレス"
+                  },
+                  "usd": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 10,
+                    "description": "売る額（USD 換算）"
+                  }
+                },
+                "required": [
+                  "address",
+                  "taker",
+                  "usd"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "署名前の取引",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "transaction": {
+                      "type": "string"
+                    },
+                    "inAmount": {
+                      "type": "string",
+                      "description": "売る数量（最小単位）"
+                    },
+                    "outAmount": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "受け取る USDC（最小単位）"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "transaction",
+                    "inAmount",
+                    "outAmount"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "銘柄が見つからない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "数量を計算できない、またはルートが無い",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "呼び出しが多すぎる",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバー設定の不備",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "上流の失敗",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sell/execute": {
+      "post": {
+        "operationId": "sellExecute",
+        "summary": "署名済みの取引を Jupiter で実行する",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "signedTransaction": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8192
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "signedTransaction",
+                  "requestId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "売却の結果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "signature": {
+                      "type": "string"
+                    },
+                    "explorerUrl": {
+                      "type": "string"
+                    },
+                    "inputAmountResult": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "outputAmountResult": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "signature",
+                    "explorerUrl",
+                    "inputAmountResult",
+                    "outputAmountResult"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "呼び出しが多すぎる",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバー設定の不備",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "取引の失敗または上流の失敗",
             "content": {
               "application/json": {
                 "schema": {

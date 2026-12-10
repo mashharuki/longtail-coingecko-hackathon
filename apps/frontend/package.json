@@ -12,6 +12,10 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@solana/wallet-standard-features": "^1.5.0",
+    "@wallet-standard/app": "^1.1.1",
+    "@wallet-standard/base": "^1.1.1",
+    "@wallet-standard/features": "^1.1.1",
     "character": "workspace:*",
     "core": "workspace:*",
     "lism-css": "^1.1.0",

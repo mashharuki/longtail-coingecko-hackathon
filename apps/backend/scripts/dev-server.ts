@@ -12,6 +12,8 @@ import {
   createCoinGeckoClient,
 } from "../src/coingecko-client.ts";
 
+import { createJupiterClient } from "../src/jupiter-client.ts";
+
 const PORT = Number(process.env.PORT ?? 8787);
 
 function fixtureClient(): CoinGeckoClient {
@@ -45,5 +47,13 @@ console.log(
 );
 const app = new Hono();
 app.use("*", cors({ origin: (o) => (/^http:\/\/localhost:\d+$/.test(o) ? o : null) }));
-app.route("/", createApp({ client: apiKey ? createCoinGeckoClient({ apiKey }) : fixtureClient() }));
+const jupiterKey = process.env.JUPITER_API_KEY;
+if (!jupiterKey) console.log("JUPITER_API_KEY が無いので、売却の経路は 500 を返します");
+app.route(
+  "/",
+  createApp({
+    client: apiKey ? createCoinGeckoClient({ apiKey }) : fixtureClient(),
+    jupiter: jupiterKey ? createJupiterClient({ apiKey: jupiterKey }) : null,
+  }),
+);
 serve({ fetch: app.fetch, port: PORT }, () => console.log(`http://localhost:${PORT}`));

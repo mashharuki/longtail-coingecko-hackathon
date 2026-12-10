@@ -7,6 +7,7 @@ import {
   hueFromAddress,
   moodSchema,
   personalitySchema,
+  sellAmountRaw,
   type TokenSnapshot,
   tokenSnapshotSchema,
   toSnapshot,
@@ -17,6 +18,7 @@ const snap = (over: Partial<TokenSnapshot> = {}): TokenSnapshot => ({
   address: "So11111111111111111111111111111111111111112",
   name: "Test",
   symbol: "TST",
+  decimals: 6,
   imageUrl: null,
   coingeckoCoinId: null,
   category: "other",
@@ -209,5 +211,27 @@ describe("実データ fixture（packages/core/test/fixtures/real）", () => {
       expect(personalitySchema.safeParse(p).success, name).toBe(true);
       expect(moodSchema.safeParse(m).success, name).toBe(true);
     }
+  });
+});
+
+describe("sellAmountRaw", () => {
+  it("TSLAx（小数8桁・約 $349）の $3 分を最小単位で返す", () => {
+    const s = toSnapshot(tsla);
+    const raw = sellAmountRaw(s, 3);
+    // 3 / 348.6 ≒ 0.0086 TSLAx ≒ 860,000 最小単位
+    expect(raw).toBeGreaterThan(800_000n);
+    expect(raw).toBeLessThan(900_000n);
+  });
+
+  it("小数9桁でも桁を保つ", () => {
+    const s = snap({ priceUsd: 0.5, decimals: 9 });
+    expect(sellAmountRaw(s, 3)).toBe(6_000_000_000n);
+  });
+
+  it("価格・小数桁・金額のどれかが無ければ null", () => {
+    expect(sellAmountRaw(snap({ priceUsd: null }), 3)).toBeNull();
+    expect(sellAmountRaw(snap({ decimals: null }), 3)).toBeNull();
+    expect(sellAmountRaw(snap(), 0)).toBeNull();
+    expect(sellAmountRaw(snap({ priceUsd: 1e12 }), 3)).toBeNull();
   });
 });

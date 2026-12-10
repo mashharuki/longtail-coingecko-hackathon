@@ -10,6 +10,8 @@ export const tokenSnapshotSchema = z.object({
   address: z.string(),
   name: z.string(),
   symbol: z.string(),
+  /** トークンの小数桁。売却数量の計算に使う。取れなければ null */
+  decimals: z.number().int().nullable(),
   imageUrl: z.string().nullable(),
   coingeckoCoinId: z.string().nullable(),
   category: categorySchema,
@@ -73,6 +75,7 @@ export function toSnapshot(raw: RawTokenBundle): TokenSnapshot {
     address: t.address,
     name: t.name,
     symbol: t.symbol,
+    decimals: t.decimals ?? null,
     imageUrl: t.image_url ?? null,
     coingeckoCoinId: t.coingecko_coin_id ?? null,
     category: categorize(info.categories ?? [], info.gt_category_ids ?? []),

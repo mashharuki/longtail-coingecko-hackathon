@@ -55,6 +55,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sell/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** トークンを USDC に替える取引を作る（署名前） */
+        post: operations["sellOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sell/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 署名済みの取引を Jupiter で実行する */
+        post: operations["sellExecute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -72,6 +106,7 @@ export interface components {
             address: string;
             name: string;
             symbol: string;
+            decimals: number | null;
             imageUrl: string | null;
             coingeckoCoinId: string | null;
             /** @enum {string} */
@@ -234,6 +269,7 @@ export interface operations {
                         address: string;
                         name: string;
                         symbol: string;
+                        decimals: number | null;
                         imageUrl: string | null;
                         coingeckoCoinId: string | null;
                         /** @enum {string} */
@@ -291,6 +327,164 @@ export interface operations {
                 };
             };
             /** @description CoinGecko からの取得に失敗 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    sellOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description 売るトークンのアドレス */
+                    address: string;
+                    /** @description 署名するウォレットのアドレス */
+                    taker: string;
+                    /** @description 売る額（USD 換算） */
+                    usd: number;
+                };
+            };
+        };
+        responses: {
+            /** @description 署名前の取引 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        requestId: string;
+                        transaction: string;
+                        /** @description 売る数量（最小単位） */
+                        inAmount: string;
+                        /** @description 受け取る USDC（最小単位） */
+                        outAmount: string | null;
+                    };
+                };
+            };
+            /** @description 銘柄が見つからない */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description 数量を計算できない、またはルートが無い */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description 呼び出しが多すぎる */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description サーバー設定の不備 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description 上流の失敗 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    sellExecute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    signedTransaction: string;
+                    requestId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description 売却の結果 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        signature: string;
+                        explorerUrl: string;
+                        inputAmountResult: string | null;
+                        outputAmountResult: string | null;
+                    };
+                };
+            };
+            /** @description 呼び出しが多すぎる */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description サーバー設定の不備 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description 取引の失敗または上流の失敗 */
             502: {
                 headers: {
                     [name: string]: unknown;

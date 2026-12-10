@@ -60,6 +60,10 @@
     background: var(--brand);
     color: var(--base);
   }
+  .c--retreat {
+    background: var(--base);
+    border: 1px solid var(--brand);
+  }
   .c--profile {
     border: 1px solid var(--divider);
   }

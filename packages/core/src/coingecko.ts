@@ -37,6 +37,7 @@ const tokenResponseSchema = z.object({
       address: z.string(),
       name: z.string(),
       symbol: z.string(),
+      decimals: z.number().int().min(0).max(18).nullish(),
       image_url: z.string().nullish(),
       coingecko_coin_id: z.string().nullish(),
       price_usd: num.nullish(),
