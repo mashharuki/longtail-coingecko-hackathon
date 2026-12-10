@@ -10,10 +10,8 @@ export const evidenceSchema = z.object({
   trait: traitIdSchema,
   /** 0..1 */
   score: z.number().min(0).max(1),
-  /** 例「流動性」 */
-  label: z.string(),
-  /** 例「$1,901,290」。値が取れなかったときは null */
-  display: z.string().nullable(),
+  /** 元の数値。moody は [1時間, 24時間]、ほかは1つ。取れなければ null。表示は言語ごとにフロントが作る */
+  values: z.array(z.number().nullable()),
   /** CoinGecko のどの値か */
   source: z.string(),
 });
@@ -52,7 +50,6 @@ export const THRESHOLDS = {
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const ramp = (x: number, lo: number, hi: number) => clamp01((x - lo) / (hi - lo));
-const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 
 /** 取れない値は中立の 0（その性格は出さない）にして、根拠の表示を null にする。 */
 function scoreOrZero(value: number | null, f: (v: number) => number): number {
@@ -96,44 +93,28 @@ export function computePersonality(s: TokenSnapshot): Personality {
   );
 
   const traits: Record<TraitId, number> = { shy, selfish, moody, newborn, popular };
-  const pct = (v: number | null) => (v === null ? null : `${v > 0 ? "+" : ""}${v}%`);
 
   const evidence: Evidence[] = [
-    {
-      trait: "shy",
-      score: shy,
-      label: "流動性",
-      display: s.liquidityUsd === null ? null : usd(s.liquidityUsd),
-      source: "token.total_reserve_in_usd",
-    },
+    { trait: "shy", score: shy, values: [s.liquidityUsd], source: "token.total_reserve_in_usd" },
     {
       trait: "selfish",
       score: selfish,
-      label: "上位10ウォレットの保有割合",
-      display: s.top10HolderPct === null ? null : `${s.top10HolderPct}%`,
+      values: [s.top10HolderPct],
       source: "info.holders.distribution_percentage.top_10",
     },
     {
       trait: "moody",
       score: moody,
-      label: "値動き（1時間 / 24時間）",
-      display: m1 === null && m24 === null ? null : `${pct(m1) ?? "-"} / ${pct(m24) ?? "-"}`,
+      values: [m1, m24],
       source: "pool.price_change_percentage.h1, h24",
     },
     {
       trait: "newborn",
       score: newborn,
-      label: "プール作成からの日数",
-      display: ageDays === null ? null : `${Math.floor(ageDays)}日`,
+      values: [ageDays === null ? null : Math.floor(ageDays)],
       source: "pool.pool_created_at",
     },
-    {
-      trait: "popular",
-      score: popular,
-      label: "24時間の出来高",
-      display: s.volume24hUsd === null ? null : usd(s.volume24hUsd),
-      source: "token.volume_usd.h24",
-    },
+    { trait: "popular", score: popular, values: [s.volume24hUsd], source: "token.volume_usd.h24" },
   ];
 
   return {

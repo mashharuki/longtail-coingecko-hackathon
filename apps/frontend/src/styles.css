@@ -127,6 +127,25 @@
     outline: 2px solid var(--link);
     outline-offset: 2px;
   }
+  .c--langButton {
+    font: inherit;
+    font-size: var(--fz--s);
+    padding: var(--s5) var(--s15);
+    border-radius: var(--bdrs--99);
+    border: 1px solid var(--divider);
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+  .c--langButton[aria-pressed="true"] {
+    background: var(--base);
+    color: var(--text);
+    font-weight: 700;
+  }
+  .c--langButton:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
   .c--demoBanner {
     padding: var(--s10) var(--s20);
     border-radius: var(--bdrs--20);

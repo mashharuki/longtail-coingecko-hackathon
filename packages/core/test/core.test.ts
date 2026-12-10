@@ -69,7 +69,7 @@ describe("computePersonality", () => {
     expect(p.traits.shy).toBeLessThan(0.3);
     expect(p.traits.newborn).toBe(0);
     expect(p.evidence).toHaveLength(5);
-    expect(p.evidence.find((e) => e.trait === "selfish")?.display).toBe("65.9416%");
+    expect(p.evidence.find((e) => e.trait === "selfish")?.values).toEqual([65.9416]);
   });
 
   it("流動性が浅いほど人見知り", () => {
@@ -103,7 +103,7 @@ describe("computePersonality", () => {
     expect(p.traits.shy).toBe(0);
     expect(p.traits.selfish).toBe(0);
     expect(p.traits.newborn).toBe(0);
-    expect(p.evidence.find((e) => e.trait === "shy")?.display).toBeNull();
+    expect(p.evidence.find((e) => e.trait === "shy")?.values).toEqual([null]);
   });
 
   it("色相は 0〜360 で、アドレスごとに固定", () => {
@@ -144,7 +144,12 @@ describe("computeMood", () => {
     expect(c.health).toBe("critical");
     expect(c.suggestRetreat).toBe(true);
     expect(c.expression).toBe("sick");
-    expect(c.alerts[0]?.message).toContain("60%");
+    expect(c.alerts[0]).toMatchObject({
+      kind: "liquidity_drain",
+      previousUsd: 1_000_000,
+      currentUsd: 400_000,
+    });
+    expect(c.alerts[0]).toHaveProperty("dropRatio", expect.closeTo(0.6, 5));
   });
 
   it("売りが偏って急落すると critical", () => {

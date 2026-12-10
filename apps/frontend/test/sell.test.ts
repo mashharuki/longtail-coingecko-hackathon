@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fromBase64, toBase64 } from "../src/lib/base64.ts";
+import { executeError, orderError } from "../src/lib/errors.ts";
 import { runSell, type SellDeps, type SellStep } from "../src/lib/sell.ts";
 
 const input = { address: "TOKEN", taker: "TAKER", usd: 3 };
@@ -31,7 +32,7 @@ describe("runSell", () => {
     });
   });
 
-  it("署名を拒否したら実行せず、何も売られていないと伝える", async () => {
+  it("署名を拒否したら実行しない（rejected）", async () => {
     const execute = vi.fn();
     const res = await runSell(
       deps({
@@ -43,27 +44,49 @@ describe("runSell", () => {
       input,
       () => {},
     );
-    expect(res).toEqual({ ok: false, message: "署名されませんでした。売却は行われていません" });
+    expect(res).toEqual({ ok: false, error: { kind: "rejected" } });
     expect(execute).not.toHaveBeenCalled();
   });
 
-  it("注文に失敗したら署名を求めない", async () => {
+  it("注文に失敗したら署名を求めず、その種別を返す", async () => {
     const sign = vi.fn();
     const res = await runSell(
-      deps({ order: async () => ({ ok: false, message: "no swap route" }), sign }),
+      deps({ order: async () => ({ ok: false, error: { kind: "noRoute" } }), sign }),
       input,
       () => {},
     );
-    expect(res).toEqual({ ok: false, message: "no swap route" });
+    expect(res).toEqual({ ok: false, error: { kind: "noRoute" } });
     expect(sign).not.toHaveBeenCalled();
   });
 
-  it("実行に失敗したらその理由を添える", async () => {
+  it("実行の失敗はコードつきで返す", async () => {
     const res = await runSell(
-      deps({ execute: async () => ({ ok: false, message: "swap failed (code -1004)" }) }),
+      deps({
+        execute: async () => ({ ok: false, error: { kind: "swapFailed", code: "-1004" } }),
+      }),
       input,
       () => {},
     );
-    expect(res).toEqual({ ok: false, message: "売却に失敗しました（swap failed (code -1004)）" });
+    expect(res).toEqual({ ok: false, error: { kind: "swapFailed", code: "-1004" } });
+  });
+});
+
+describe("error kinds", () => {
+  it("注文の HTTP ステータスを種別にする", () => {
+    expect(orderError(400).kind).toBe("badInput");
+    expect(orderError(422).kind).toBe("noRoute");
+    expect(orderError(429).kind).toBe("rateLimited");
+    expect(orderError(500).kind).toBe("config");
+    expect(orderError(502).kind).toBe("orderFailed");
+  });
+
+  it("実行の失敗コードを取り出す", () => {
+    expect(executeError(502, "swap failed (code -1004)")).toEqual({
+      kind: "swapFailed",
+      code: "-1004",
+    });
+    expect(executeError(429, undefined).kind).toBe("rateLimited");
+    expect(executeError(500, undefined).kind).toBe("config");
+    expect(executeError(502, "failed to reach Jupiter").kind).toBe("executeFailed");
   });
 });

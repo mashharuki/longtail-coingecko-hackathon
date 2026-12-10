@@ -264,14 +264,14 @@
                   "minimum": 0,
                   "maximum": 1
                 },
-                "label": {
-                  "type": "string"
-                },
-                "display": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
                 },
                 "source": {
                   "type": "string"
@@ -280,8 +280,7 @@
               "required": [
                 "trait",
                 "score",
-                "label",
-                "display",
+                "values",
                 "source"
               ]
             }
@@ -324,30 +323,79 @@
           "alerts": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "liquidity_drain",
-                    "heavy_selling"
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "liquidity_drain"
+                      ]
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "warning",
+                        "critical"
+                      ]
+                    },
+                    "dropRatio": {
+                      "type": "number"
+                    },
+                    "previousUsd": {
+                      "type": "number"
+                    },
+                    "currentUsd": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "severity",
+                    "dropRatio",
+                    "previousUsd",
+                    "currentUsd"
                   ]
                 },
-                "severity": {
-                  "type": "string",
-                  "enum": [
-                    "warning",
-                    "critical"
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "heavy_selling"
+                      ]
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "warning",
+                        "critical"
+                      ]
+                    },
+                    "sellShare": {
+                      "type": "number"
+                    },
+                    "priceChange1hPct": {
+                      "type": "number"
+                    },
+                    "sells": {
+                      "type": "number"
+                    },
+                    "buys": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "severity",
+                    "sellShare",
+                    "priceChange1hPct",
+                    "sells",
+                    "buys"
                   ]
-                },
-                "message": {
-                  "type": "string"
                 }
-              },
-              "required": [
-                "kind",
-                "severity",
-                "message"
               ]
             }
           },

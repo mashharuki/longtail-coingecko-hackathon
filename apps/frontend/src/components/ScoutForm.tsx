@@ -1,5 +1,6 @@
 import { Flex } from "lism-css/react";
 import { useState } from "react";
+import { useI18n } from "../i18n/react.tsx";
 
 interface Props {
   busy: boolean;
@@ -7,6 +8,7 @@ interface Props {
 }
 
 export function ScoutForm({ busy, onScout }: Props) {
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
   return (
     <Flex
@@ -21,11 +23,11 @@ export function ScoutForm({ busy, onScout }: Props) {
         className="c--input"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="銘柄名またはアドレス"
-        aria-label="銘柄名またはアドレス"
+        placeholder={t("form.placeholder")}
+        aria-label={t("form.placeholder")}
       />
       <button className="c--button" type="submit" disabled={busy || !query.trim()}>
-        スカウト
+        {t("form.submit")}
       </button>
     </Flex>
   );

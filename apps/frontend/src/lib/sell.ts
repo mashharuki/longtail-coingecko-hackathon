@@ -1,4 +1,5 @@
 import { fromBase64, toBase64 } from "./base64.ts";
+import type { AppError } from "./errors.ts";
 
 /** 少額だけ売る。上限はサーバー側にもある（MAX_SELL_USD）。 */
 export const SELL_USD = 3;
@@ -9,13 +10,13 @@ export interface SellDeps {
     taker: string;
     usd: number;
   }): Promise<
-    { ok: true; requestId: string; transaction: string } | { ok: false; message: string }
+    { ok: true; requestId: string; transaction: string } | { ok: false; error: AppError }
   >;
   execute(input: {
     signedTransaction: string;
     requestId: string;
   }): Promise<
-    { ok: true; signature: string; explorerUrl: string } | { ok: false; message: string }
+    { ok: true; signature: string; explorerUrl: string } | { ok: false; error: AppError }
   >;
   /** ユーザーのウォレットが署名する。ここで承認の確認が出る。 */
   sign(transaction: Uint8Array): Promise<Uint8Array>;
@@ -25,7 +26,7 @@ export type SellStep = "ordering" | "signing" | "executing";
 
 export type SellResult =
   | { ok: true; signature: string; explorerUrl: string }
-  | { ok: false; message: string };
+  | { ok: false; error: AppError };
 
 /** 注文 → ウォレットで署名 → 実行。進行は onStep で知らせる。 */
 export async function runSell(
@@ -43,13 +44,9 @@ export async function runSell(
     signed = await deps.sign(fromBase64(order.transaction));
   } catch {
     // 拒否も、ウォレット側の失敗も、ここでは同じ「署名されなかった」として扱う
-    return { ok: false, message: "署名されませんでした。売却は行われていません" };
+    return { ok: false, error: { kind: "rejected" } };
   }
 
   onStep("executing");
-  const result = await deps.execute({
-    signedTransaction: toBase64(signed),
-    requestId: order.requestId,
-  });
-  return result.ok ? result : { ok: false, message: `売却に失敗しました（${result.message}）` };
+  return deps.execute({ signedTransaction: toBase64(signed), requestId: order.requestId });
 }

@@ -146,8 +146,7 @@ export interface components {
                 /** @enum {string} */
                 trait: "shy" | "selfish" | "moody" | "newborn" | "popular";
                 score: number;
-                label: string;
-                display: string | null;
+                values: (number | null)[];
                 source: string;
             }[];
         };
@@ -156,13 +155,24 @@ export interface components {
             expression: "normal" | "smile" | "shy" | "smug" | "anxious" | "teary" | "sleepy" | "sick";
             /** @enum {string} */
             health: "ok" | "warning" | "critical";
-            alerts: {
+            alerts: ({
                 /** @enum {string} */
-                kind: "liquidity_drain" | "heavy_selling";
+                kind: "liquidity_drain";
                 /** @enum {string} */
                 severity: "warning" | "critical";
-                message: string;
-            }[];
+                dropRatio: number;
+                previousUsd: number;
+                currentUsd: number;
+            } | {
+                /** @enum {string} */
+                kind: "heavy_selling";
+                /** @enum {string} */
+                severity: "warning" | "critical";
+                sellShare: number;
+                priceChange1hPct: number;
+                sells: number;
+                buys: number;
+            })[];
             suggestRetreat: boolean;
         };
     };

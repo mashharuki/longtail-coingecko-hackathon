@@ -1,6 +1,8 @@
 import { Cluster, Lism, Stack, Text } from "lism-css/react";
 import { useEffect, useState } from "react";
+import { useI18n } from "../i18n/react.tsx";
 import { sellExecute, sellOrder } from "../lib/api.ts";
+import { type AppError, errorKey } from "../lib/errors.ts";
 import type { Report } from "../lib/report.ts";
 import { runSell, SELL_USD, type SellResult, type SellStep } from "../lib/sell.ts";
 import { connectWallet, signTransaction, solanaWallets, watchWallets } from "../lib/wallet.ts";
@@ -8,22 +10,17 @@ import { connectWallet, signTransaction, solanaWallets, watchWallets } from "../
 type Wallet = ReturnType<typeof solanaWallets>[number];
 type Account = Awaited<ReturnType<typeof connectWallet>>;
 
-const STEP_TEXT: Record<SellStep, string> = {
-  ordering: "取引を作っています",
-  signing: "ウォレットで内容を確認して、署名してください",
-  executing: "売却を実行しています",
-};
-
 const shorten = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
 /** 不調のとき推しが出す撤退の提案。承認（ウォレットの署名）があるまで何も売らない。 */
 export function RetreatPanel({ report, demo }: { report: Report; demo: boolean }) {
+  const { t, usd } = useI18n();
   const { symbol, address } = report.snapshot;
   const [wallets, setWallets] = useState(solanaWallets);
   const [connected, setConnected] = useState<{ wallet: Wallet; account: Account } | null>(null);
   const [step, setStep] = useState<SellStep | null>(null);
   const [result, setResult] = useState<SellResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<AppError | null>(null);
 
   useEffect(() => watchWallets(() => setWallets(solanaWallets())), []);
 
@@ -32,7 +29,7 @@ export function RetreatPanel({ report, demo }: { report: Report; demo: boolean }
     try {
       setConnected({ wallet, account: await connectWallet(wallet) });
     } catch {
-      setError("ウォレットに接続できませんでした");
+      setError({ kind: "walletConnect" });
     }
   }
 
@@ -51,24 +48,24 @@ export function RetreatPanel({ report, demo }: { report: Report; demo: boolean }
     );
     setStep(null);
     if (res.ok) setResult(res);
-    else setError(res.message);
+    else setError(res.error);
   }
 
   return (
     <Stack className="c--retreat" g="15" p="25" bdrs="30">
       <Lism as="h2" fz="l" fw="bold">
-        撤退の提案
+        {t("retreat.title")}
       </Lism>
       <Text as="p">
-        {symbol} を約 ${SELL_USD} 分、USDC に替えて手放します。Solana mainnet での実際の取引です。
-        {demo && "いま見えている不調はデモの再生データですが、売却は本物です。"}
+        {t("retreat.body", { symbol, usd: usd(SELL_USD) })}
+        {demo && ` ${t("retreat.demoNote")}`}
       </Text>
 
       {result?.ok ? (
         <Text as="p">
-          売却しました。{" "}
+          {t("retreat.sold")}{" "}
           <a href={result.explorerUrl} target="_blank" rel="noopener noreferrer">
-            取引を確認
+            {t("retreat.viewTx")}
           </a>
         </Text>
       ) : connected ? (
@@ -77,7 +74,7 @@ export function RetreatPanel({ report, demo }: { report: Report; demo: boolean }
             {connected.wallet.name}（{shorten(connected.account.address)}）
           </Lism>
           <button className="c--button" type="button" disabled={step !== null} onClick={approve}>
-            売却を承認
+            {t("retreat.approve")}
           </button>
         </Cluster>
       ) : wallets.length > 0 ? (
@@ -89,24 +86,24 @@ export function RetreatPanel({ report, demo }: { report: Report; demo: boolean }
               key={w.name}
               onClick={() => connect(w)}
             >
-              {w.name} を接続
+              {t("retreat.connect", { wallet: w.name })}
             </button>
           ))}
         </Cluster>
       ) : (
         <Text as="p" fz="s" c="text-2">
-          Solana ウォレット（Phantom など）が見つかりません。
+          {t("retreat.noWallet")}
         </Text>
       )}
 
       {step && (
         <Text as="p" fz="s" aria-live="polite">
-          {STEP_TEXT[step]}
+          {t(`step.${step}`)}
         </Text>
       )}
       {error && (
         <Text as="p" fz="s" role="alert">
-          {error}
+          {t(errorKey(error), { code: error.code ?? "" })}
         </Text>
       )}
     </Stack>

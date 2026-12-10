@@ -4,6 +4,8 @@
 
 Type a long-tail Solana token (a small cap, a new pool, a tokenized stock) and a character appears. Her personality, outfit and mood come from the token's CoinGecko data, and the numbers behind every trait sit next to her. Register her as your 推し ("oshi", a favorite you root for). When the data turns bad, she tells you she is unwell and proposes to get out. **Nothing is sold until you approve it and sign it in your own wallet.**
 
+The UI is available in **English and Japanese**. It follows your browser language, and the switch in the top right is remembered.
+
 The point: you do not have to read a liquidity chart to see that a token is in trouble. You see that your oshi has a fever.
 
 | Scout (shy: thin liquidity) | Scout (tokenized stock) | Retreat proposal (demo replay) |
@@ -76,7 +78,7 @@ Attribution: every screen shows "Data provided by CoinGecko" linking to coingeck
 ## Honest notes
 
 - The **demo replay** is generated from the token's current data and is labeled as such on screen. It never pretends to be live data.
-- Her **lines are templates** chosen from the numbers (see `apps/frontend/src/lib/dialogue.ts`). The Strands/Bedrock conversation layer in the product brief is not built.
+- Her **lines are templates** chosen from the numbers, written in both languages (see `apps/frontend/src/lib/dialogue.ts` and `apps/frontend/src/i18n/messages.ts`). The Strands/Bedrock conversation layer in the product brief is not built.
 - The sell path is covered by unit tests with a fake Jupiter and a fake wallet, and the screens were checked in a browser with a mock wallet. **A real mainnet sale has not been run by the author yet.** Try with a few dollars.
 - Two of the ten fixtures (QEPE, QNTS) have no holder data from CoinGecko, so `selfish` shows 0 and the card says データなし.
 - The character art is assembled from SVG parts (`packages/character`); the color comes from the token address, not from its logo.
@@ -84,11 +86,12 @@ Attribution: every screen shows "Data provided by CoinGecko" linking to coingeck
 ## Repository layout
 
 ```
-packages/core        zod schemas; TokenSnapshot -> Personality -> Mood (pure, tested); sell amount
+packages/core        zod schemas; TokenSnapshot -> Personality -> Mood (pure, tested); sell amount.
+                     Returns numbers and kinds only, never display text, so any language can render it
 packages/character   SVG parts and assembly from Personality + Mood
 packages/openapi     OpenAPI spec generated from the zod schemas + typed client (openapi-fetch)
 apps/backend         Hono API (/scout, /health-check, /sell/order, /sell/execute); Lambda handler
-apps/frontend        Vite + React + Lism CSS; novel-game style screen, demo replay, wallet
+apps/frontend        Vite + React + Lism CSS; novel-game style screen, demo replay, wallet, i18n (ja/en)
 apps/cdk             AWS CDK: API Gateway + Lambda, keys read from SSM Parameter Store
 docs/                product brief and plan
 scripts/             probe-coingecko.mjs saves fixtures from the live API

@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { computeMood, computePersonality, toSnapshot } from "core";
 import { describe, expect, it } from "vitest";
+import { createI18n } from "../src/i18n/i18n.ts";
 import { demoReports } from "../src/lib/demo.ts";
 import { introLines, moodLines } from "../src/lib/dialogue.ts";
+import { formatEvidence } from "../src/lib/evidence.ts";
 import type { Report } from "../src/lib/report.ts";
 import { toCharacterInput } from "../src/lib/report.ts";
 import { clearOshi, loadOshi, saveOshi } from "../src/lib/storage.ts";
@@ -26,16 +28,43 @@ const memoryStorage = () => {
   };
 };
 
+const ja = createI18n("ja");
+const en = createI18n("en");
+
 describe("dialogue", () => {
-  it("自己紹介は最も強い性格の根拠の数値を含む", () => {
-    const lines = introLines(report);
-    expect(lines[0]).toContain("Tesla xStock");
+  it("自己紹介は最も強い性格の根拠の数値を、言語ごとの書式で含む", () => {
     // TSLAx は保有の偏り（わがまま 1.00）が最大
-    expect(lines[1]).toContain("65.9416%");
+    expect(introLines(report, ja)[0]).toBe("はじめまして、Tesla xStockです。");
+    expect(introLines(report, ja)[1]).toContain("65.94%");
+    expect(introLines(report, en)[0]).toBe("Nice to meet you, I'm Tesla xStock.");
+    expect(introLines(report, en)[1]).toContain("65.94%");
+    expect(introLines(report, en)[1]).toContain("top 10 wallets");
   });
 
   it("平常時は撤退を提案しない", () => {
-    expect(moodLines(report).join("")).not.toContain("手放す");
+    expect(moodLines(report, ja).join("")).not.toContain("手放す");
+    expect(moodLines(report, en).join(" ")).not.toContain("get out");
+  });
+});
+
+describe("formatEvidence", () => {
+  const find = (trait: string) => {
+    const e = personality.evidence.find((x) => x.trait === trait);
+    if (!e) throw new Error(trait);
+    return e;
+  };
+
+  it("言語ごとの書式にする", () => {
+    expect(formatEvidence(find("shy"), ja)).toBe("$2,015,870");
+    expect(formatEvidence(find("moody"), en)).toBe("-0.31% / -2.98%");
+    expect(formatEvidence(find("newborn"), ja)).toBe("531日");
+    expect(formatEvidence(find("newborn"), en)).toBe("531 days");
+  });
+
+  it("取れていなければデータなし", () => {
+    const empty = { trait: "selfish", score: 0, values: [null], source: "x" } as const;
+    expect(formatEvidence(empty, ja)).toBe("データなし");
+    expect(formatEvidence(empty, en)).toBe("No data");
   });
 });
 
@@ -55,7 +84,9 @@ describe("demoReports", () => {
 
   it("最後の台詞に根拠の数値が出る", () => {
     const last = steps[2];
-    expect(last && moodLines(last).join("")).toContain("流動性が");
+    expect(last && moodLines(last, ja).join("")).toContain("流動性が");
+    expect(last && moodLines(last, en).join(" ")).toContain("Liquidity is down");
+    expect(last && moodLines(last, en).join(" ")).toContain("62%");
   });
 
   it("性格は変わらず、機嫌だけ変わる", () => {

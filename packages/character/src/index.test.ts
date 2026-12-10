@@ -36,3 +36,25 @@ describe("renderCharacterSvg", () => {
     expect(moody).toContain("oshi-ahoge--wobbly");
   });
 });
+
+describe("aria-label", () => {
+  const input = {
+    seed: "x",
+    category: "meme",
+    hue: 10,
+    expression: "normal",
+    traits: { shy: 0, selfish: 0, moody: 0, newborn: 0, popular: 0 },
+  } as const;
+
+  it("言語は呼び出し側が決められる", () => {
+    expect(renderCharacterSvg(input, "Oshi Scout character")).toContain(
+      'aria-label="Oshi Scout character"',
+    );
+  });
+
+  it("省略したら表情の名前になり、属性を壊す文字は無害化する", () => {
+    expect(renderCharacterSvg(input)).toContain('aria-label="normal"');
+    const svg = renderCharacterSvg(input, 'a"><script>');
+    expect(svg).not.toContain("<script>");
+  });
+});

@@ -17,12 +17,28 @@ export type Expression = z.infer<typeof expressionSchema>;
 
 export const ALERT_KINDS = ["liquidity_drain", "heavy_selling"] as const;
 
-export const alertSchema = z.object({
-  kind: z.enum(ALERT_KINDS),
-  severity: z.enum(["warning", "critical"]),
-  /** 画面に出す根拠。数値つき */
-  message: z.string(),
-});
+const severitySchema = z.enum(["warning", "critical"]);
+
+/** 画面の文章は持たない。数値と種別だけを返し、文言はフロントが言語ごとに作る。 */
+export const alertSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("liquidity_drain"),
+    severity: severitySchema,
+    /** 比べた時点からの減少率（0..1） */
+    dropRatio: z.number(),
+    previousUsd: z.number(),
+    currentUsd: z.number(),
+  }),
+  z.object({
+    kind: z.literal("heavy_selling"),
+    severity: severitySchema,
+    /** 直近1時間の約定のうち売りの割合（0..1） */
+    sellShare: z.number(),
+    priceChange1hPct: z.number(),
+    sells: z.number(),
+    buys: z.number(),
+  }),
+]);
 export type Alert = z.infer<typeof alertSchema>;
 
 export const moodSchema = z.object({
@@ -47,8 +63,6 @@ export const ALERT_THRESHOLDS = {
   minTrades: 30,
 } as const;
 
-const pctText = (x: number) => `${Math.round(x * 100)}%`;
-
 export function detectAlerts(prev: TokenSnapshot | null, curr: TokenSnapshot): Alert[] {
   const T = ALERT_THRESHOLDS;
   const alerts: Alert[] = [];
@@ -59,7 +73,9 @@ export function detectAlerts(prev: TokenSnapshot | null, curr: TokenSnapshot): A
       alerts.push({
         kind: "liquidity_drain",
         severity: drop >= T.liquidityDropCritical ? "critical" : "warning",
-        message: `流動性が前回から${pctText(drop)}減りました（$${Math.round(prev.liquidityUsd).toLocaleString("en-US")} → $${Math.round(curr.liquidityUsd).toLocaleString("en-US")}）`,
+        dropRatio: drop,
+        previousUsd: prev.liquidityUsd,
+        currentUsd: curr.liquidityUsd,
       });
     }
   }
@@ -73,7 +89,10 @@ export function detectAlerts(prev: TokenSnapshot | null, curr: TokenSnapshot): A
         kind: "heavy_selling",
         severity:
           sellShare >= T.sellShareCritical && h1 <= T.dropCritical1hPct ? "critical" : "warning",
-        message: `直近1時間の約定の${pctText(sellShare)}が売りで、価格は${h1}%動きました（売り${trades.sells}件 / 買い${trades.buys}件）`,
+        sellShare,
+        priceChange1hPct: h1,
+        sells: trades.sells,
+        buys: trades.buys,
       });
     }
   }

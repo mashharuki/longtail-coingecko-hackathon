@@ -27,6 +27,10 @@ const HEAD = `<path d="M54 108 C54 66 186 66 186 108 C186 140 168 164 140 174 Q1
 const NOSE = `<path d="M119 148 Q121.5 151 119 153" fill="none" stroke="#E2A08E" style="stroke-width: 1.4; stroke-linecap: round"></path>`;
 const CHIN_SHADOW = `<path d="M104 173 Q120 183 136 173 L134 180 Q120 186 106 180 Z" fill="#F6CDBE"></path>`;
 
+function escapeAttr(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
 function hashSeed(seed: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < seed.length; i++) {
@@ -41,7 +45,8 @@ function dominantTrait(traits: Record<TraitId, number>): TraitId {
   return TRAIT_IDS.reduce((best, t) => (traits[t] > traits[best] ? t : best));
 }
 
-export function renderCharacterSvg(input: CharacterInput): string {
+/** `label` は読み上げ用の説明。言語は呼び出し側が決める（省略時は表情の名前だけ）。 */
+export function renderCharacterSvg(input: CharacterInput, label?: string): string {
   const c = paletteFor(input.hue, hashSeed(input.seed));
   const look = CATEGORY_LOOK[input.category];
   const hair = HAIRSTYLES[look.hair];
@@ -85,5 +90,5 @@ export function renderCharacterSvg(input: CharacterInput): string {
     faceFxTop(face),
   ].join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" class="oshi-chara" role="img" aria-label="推しスカウトのキャラ（${input.expression}）">${LEGS}<g class="oshi-breath">${body}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" class="oshi-chara" role="img" aria-label="${escapeAttr(label ?? input.expression)}">${LEGS}<g class="oshi-breath">${body}</g></svg>`;
 }

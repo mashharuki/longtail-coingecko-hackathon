@@ -2,13 +2,16 @@ import { characterCss } from "character";
 import type { TokenSnapshot } from "core";
 import { Box, Cluster, Flex, Lism, Stack, Text, WithSide } from "lism-css/react";
 import { useEffect, useState } from "react";
+import { LangSwitch } from "./components/LangSwitch.tsx";
 import { Profile } from "./components/Profile.tsx";
 import { RetreatPanel } from "./components/RetreatPanel.tsx";
 import { ScoutForm } from "./components/ScoutForm.tsx";
 import { Stage } from "./components/Stage.tsx";
+import { useI18n } from "./i18n/react.tsx";
 import { healthCheck, scout } from "./lib/api.ts";
 import { demoReports } from "./lib/demo.ts";
 import { introLines, moodLines } from "./lib/dialogue.ts";
+import { type AppError, errorKey } from "./lib/errors.ts";
 import type { Report } from "./lib/report.ts";
 import { clearOshi, loadOshi, saveOshi } from "./lib/storage.ts";
 
@@ -21,10 +24,12 @@ interface Demo {
 }
 
 export function App() {
+  const i18n = useI18n();
+  const { t } = i18n;
   const [report, setReport] = useState<Report | null>(null);
   const [baseline, setBaseline] = useState<TokenSnapshot | null>(() => loadOshi(localStorage));
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<AppError | null>(null);
   const [justScouted, setJustScouted] = useState(false);
   const [demo, setDemo] = useState<Demo | null>(null);
 
@@ -62,7 +67,7 @@ export function App() {
     setDemo(null);
     const res = await scout(query);
     setBusy(false);
-    if (!res.ok) return setError(res.message);
+    if (!res.ok) return setError(res.error);
     setReport(res.report);
     setJustScouted(true);
   }
@@ -78,10 +83,11 @@ export function App() {
     setBaseline(null);
   }
 
+  // 言語を切り替えても台詞が追従するよう、文章は描画のたびに作る
   const lines = shown
     ? justScouted && !demo
-      ? [...introLines(shown), ...moodLines(shown)]
-      : moodLines(shown)
+      ? [...introLines(shown, i18n), ...moodLines(shown, i18n)]
+      : moodLines(shown, i18n)
     : [];
 
   return (
@@ -89,14 +95,17 @@ export function App() {
       <style>{characterCss}</style>
       <Flex as="header" jc="between" ai="center" fxw="wrap" g="20">
         <Lism as="h1" fz="xl" fw="bold">
-          推しスカウト
+          {t("app.title")}
         </Lism>
-        <ScoutForm busy={busy} onScout={onScout} />
+        <Cluster g="20">
+          <ScoutForm busy={busy} onScout={onScout} />
+          <LangSwitch />
+        </Cluster>
       </Flex>
 
       {error && (
         <Text as="p" role="alert" className="c--error">
-          {error}
+          {t(errorKey(error), { code: error.code ?? "" })}
         </Text>
       )}
 
@@ -105,8 +114,7 @@ export function App() {
           <Stack g="20">
             {demo && (
               <Text as="p" className="c--demoBanner" fz="s">
-                デモ用の再生データです。実際の値ではありません（{demo.index + 1} /{" "}
-                {demo.steps.length}）
+                {t("demo.banner", { n: demo.index + 1, total: demo.steps.length })}
               </Text>
             )}
             <Stage report={shown} lines={lines} />
@@ -118,12 +126,12 @@ export function App() {
                   type="button"
                   onClick={registered ? release : register}
                 >
-                  {registered ? "推しを解除" : "推しに登録"}
+                  {registered ? t("button.release") : t("button.register")}
                 </button>
               )}
               {demo ? (
                 <button className="c--button" type="button" onClick={() => setDemo(null)}>
-                  デモを終了
+                  {t("button.demoEnd")}
                 </button>
               ) : (
                 <button
@@ -131,7 +139,7 @@ export function App() {
                   type="button"
                   onClick={() => setDemo({ steps: demoReports(shown.snapshot), index: 0 })}
                 >
-                  不調のデモを再生
+                  {t("button.demo")}
                 </button>
               )}
             </Cluster>
