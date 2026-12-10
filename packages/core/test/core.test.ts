@@ -1,0 +1,213 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  categorize,
+  computeMood,
+  computePersonality,
+  hueFromAddress,
+  moodSchema,
+  personalitySchema,
+  type TokenSnapshot,
+  tokenSnapshotSchema,
+  toSnapshot,
+} from "../src/index.ts";
+import tsla from "./fixtures/frozen/tslax.json";
+
+const snap = (over: Partial<TokenSnapshot> = {}): TokenSnapshot => ({
+  address: "So11111111111111111111111111111111111111112",
+  name: "Test",
+  symbol: "TST",
+  imageUrl: null,
+  coingeckoCoinId: null,
+  category: "other",
+  fetchedAt: "2026-12-10T00:00:00Z",
+  priceUsd: 1,
+  liquidityUsd: 1_000_000,
+  volume24hUsd: 1_000_000,
+  top10HolderPct: 40,
+  holderCount: 1000,
+  priceChange: { h1: 0, h6: 0, h24: 0 },
+  trades1h: { buys: 50, sells: 50 },
+  poolCreatedAt: "2026-01-01T00:00:00Z",
+  ...over,
+});
+
+describe("toSnapshot (TSLAx 実データ)", () => {
+  const s = toSnapshot(tsla);
+
+  it("スキーマを満たす", () => {
+    expect(tokenSnapshotSchema.parse(s)).toEqual(s);
+  });
+
+  it("実データの値を拾う", () => {
+    expect(s.symbol).toBe("TSLAx");
+    expect(s.category).toBe("tokenized_stock");
+    expect(s.liquidityUsd).toBeCloseTo(2_015_870.11, 1);
+    expect(s.top10HolderPct).toBeCloseTo(65.9416, 4);
+    expect(s.priceChange.h24).toBe(-2.98);
+    expect(s.trades1h).toEqual({ buys: 188, sells: 279 });
+  });
+
+  it("形が違えば例外にする", () => {
+    expect(() => toSnapshot({ ...tsla, token: { data: {} } } as never)).toThrow();
+  });
+});
+
+describe("computePersonality", () => {
+  it("同じ入力なら同じ結果（純粋）", () => {
+    const s = toSnapshot(tsla);
+    expect(computePersonality(s)).toEqual(computePersonality(s));
+  });
+
+  it("TSLAx：保有が偏り、出来高は多く、流動性は中程度", () => {
+    const p = computePersonality(toSnapshot(tsla));
+    expect(personalitySchema.parse(p)).toEqual(p);
+    expect(p.traits.selfish).toBeGreaterThan(0.7);
+    expect(p.traits.popular).toBeGreaterThan(0.7);
+    expect(p.traits.shy).toBeLessThan(0.3);
+    expect(p.traits.newborn).toBe(0);
+    expect(p.evidence).toHaveLength(5);
+    expect(p.evidence.find((e) => e.trait === "selfish")?.display).toBe("65.9416%");
+  });
+
+  it("流動性が浅いほど人見知り", () => {
+    const shy = (liq: number) => computePersonality(snap({ liquidityUsd: liq })).traits.shy;
+    expect(shy(5_000)).toBe(1);
+    expect(shy(100_000)).toBeGreaterThan(shy(1_000_000));
+    expect(shy(50_000_000)).toBe(0);
+  });
+
+  it("作成日が新しいほど生まれたて", () => {
+    const nb = (created: string) =>
+      computePersonality(snap({ poolCreatedAt: created })).traits.newborn;
+    expect(nb("2026-12-10T00:00:00Z")).toBe(1);
+    expect(nb("2026-11-25T00:00:00Z")).toBeCloseTo(0.5, 1);
+    expect(nb("2026-01-01T00:00:00Z")).toBe(0);
+  });
+
+  it("値動きは1時間と24時間の大きい方で決まる", () => {
+    const moody = (h1: number, h24: number) =>
+      computePersonality(snap({ priceChange: { h1, h6: 0, h24 } })).traits.moody;
+    expect(moody(-20, 0)).toBe(1);
+    expect(moody(0, 1000)).toBe(1);
+    expect(moody(0, 30)).toBeGreaterThan(moody(0, 10));
+    expect(moody(0, 2)).toBe(0);
+  });
+
+  it("値が取れないときは0にして、表示は null", () => {
+    const p = computePersonality(
+      snap({ liquidityUsd: null, top10HolderPct: null, poolCreatedAt: null }),
+    );
+    expect(p.traits.shy).toBe(0);
+    expect(p.traits.selfish).toBe(0);
+    expect(p.traits.newborn).toBe(0);
+    expect(p.evidence.find((e) => e.trait === "shy")?.display).toBeNull();
+  });
+
+  it("色相は 0〜360 で、アドレスごとに固定", () => {
+    const h = hueFromAddress("abc");
+    expect(h).toBeGreaterThanOrEqual(0);
+    expect(h).toBeLessThan(360);
+    expect(hueFromAddress("abc")).toBe(h);
+    expect(hueFromAddress("abd")).not.toBe(h);
+  });
+});
+
+describe("computeMood", () => {
+  const personality = (s: TokenSnapshot) => computePersonality(s);
+
+  it("平常時は警告なし", () => {
+    const s = snap();
+    const m = computeMood(personality(s), s, s);
+    expect(moodSchema.parse(m)).toEqual(m);
+    expect(m.health).toBe("ok");
+    expect(m.suggestRetreat).toBe(false);
+    expect(m.expression).toBe("normal");
+  });
+
+  it("前回がなければ流動性の判定はしない", () => {
+    const s = snap();
+    expect(computeMood(personality(s), null, s).alerts).toEqual([]);
+  });
+
+  it("流動性が3割減ると warning、5割減ると critical で撤退提案", () => {
+    const prev = snap({ liquidityUsd: 1_000_000 });
+    const warn = snap({ liquidityUsd: 650_000 });
+    const crit = snap({ liquidityUsd: 400_000 });
+    const w = computeMood(personality(warn), prev, warn);
+    expect(w.health).toBe("warning");
+    expect(w.suggestRetreat).toBe(false);
+    expect(w.expression).toBe("anxious");
+    const c = computeMood(personality(crit), prev, crit);
+    expect(c.health).toBe("critical");
+    expect(c.suggestRetreat).toBe(true);
+    expect(c.expression).toBe("sick");
+    expect(c.alerts[0]?.message).toContain("60%");
+  });
+
+  it("売りが偏って急落すると critical", () => {
+    const prev = snap();
+    const s = snap({
+      trades1h: { buys: 10, sells: 90 },
+      priceChange: { h1: -12, h6: -12, h24: -12 },
+    });
+    const m = computeMood(personality(s), prev, s);
+    expect(m.alerts.map((a) => a.kind)).toEqual(["heavy_selling"]);
+    expect(m.suggestRetreat).toBe(true);
+    expect(m.expression).toBe("teary");
+  });
+
+  it("約定が少ないときは売り偏りを見ない", () => {
+    const s = snap({ trades1h: { buys: 1, sells: 9 }, priceChange: { h1: -20, h6: 0, h24: 0 } });
+    expect(computeMood(personality(s), null, s).alerts).toEqual([]);
+  });
+
+  it("上昇なら笑顔かドヤ顔、出来高が少なければ眠そう", () => {
+    const up = (h24: number) => {
+      const s = snap({ priceChange: { h1: 0, h6: 0, h24 } });
+      return computeMood(personality(s), null, s).expression;
+    };
+    expect(up(15)).toBe("smile");
+    expect(up(60)).toBe("smug");
+    const quiet = snap({ volume24hUsd: 50_000 });
+    expect(computeMood(personality(quiet), null, quiet).expression).toBe("sleepy");
+  });
+
+  it("TSLAx の実データ：売り60%・-0.31% は警告にならない", () => {
+    const s = toSnapshot(tsla);
+    const m = computeMood(computePersonality(s), null, s);
+    expect(m.alerts).toEqual([]);
+    expect(m.suggestRetreat).toBe(false);
+  });
+});
+
+describe("categorize", () => {
+  it("カテゴリ名から分類する", () => {
+    expect(categorize(["Tokenized Stocks"], ["tokenized-stocks"])).toBe("tokenized_stock");
+    expect(categorize(["Stablecoin"], [])).toBe("stable");
+    expect(categorize(["Solana Meme"], ["solana-meme"])).toBe("meme");
+    expect(categorize(["Decentralized Exchange (DEX)"], [])).toBe("defi");
+    expect(categorize([], [])).toBe("other");
+  });
+});
+
+describe("実データ fixture（packages/core/test/fixtures/real）", () => {
+  const dir = new URL("./fixtures/real/", import.meta.url);
+  const files = Object.fromEntries(
+    readdirSync(dir)
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => [f, JSON.parse(readFileSync(new URL(f, dir), "utf8")) as unknown]),
+  );
+
+  it("10銘柄を読め、どれも範囲内の性格と機嫌になる", () => {
+    const entries = Object.entries(files);
+    expect(entries.length).toBeGreaterThanOrEqual(1);
+    for (const [name, raw] of entries) {
+      const s = toSnapshot(raw as never);
+      const p = computePersonality(s);
+      const m = computeMood(p, null, s);
+      expect(personalitySchema.safeParse(p).success, name).toBe(true);
+      expect(moodSchema.safeParse(m).success, name).toBe(true);
+    }
+  });
+});

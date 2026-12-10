@@ -1,0 +1,408 @@
+{
+  "fetchedAt": "2026-12-10T14:26:05.567Z",
+  "token": {
+    "data": {
+      "id": "solana_BBMpZ9mse6hiG2SyWVBSgZFwNqRQSoZ8PaarMzvZpump",
+      "type": "token",
+      "attributes": {
+        "address": "BBMpZ9mse6hiG2SyWVBSgZFwNqRQSoZ8PaarMzvZpump",
+        "name": "Quantiss",
+        "symbol": "QNTS",
+        "decimals": 6,
+        "image_url": "https://assets.geckoterminal.com/a8l3vvkudon1jm8h5bz5agc0va38",
+        "coingecko_coin_id": null,
+        "total_supply": "998929866268477.0",
+        "normalized_total_supply": "998929866.268477",
+        "price_usd": "0.0004719225192",
+        "fdv_usd": "471417.498959838",
+        "total_reserve_in_usd": "23924.73835945422360715664073",
+        "volume_usd": {
+          "h24": "2452587.50974927"
+        },
+        "market_cap_usd": null,
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-12-09T21:04:14.000Z",
+          "migrated_destination_pool_address": "GtdLqCa8hM3brCRbuJRGU1yM7Hyt7dvjv6n3oUayqZf1"
+        }
+      },
+      "relationships": {
+        "top_pools": {
+          "data": [
+            {
+              "id": "solana_GtdLqCa8hM3brCRbuJRGU1yM7Hyt7dvjv6n3oUayqZf1",
+              "type": "pool"
+            },
+            {
+              "id": "solana_8xyVaoGCVE8CSVE6nJseLDzcCErQuRaLty2TW5rRxsuu",
+              "type": "pool"
+            },
+            {
+              "id": "solana_YjppAnTsZBmMTRG7WSrNJu9UZBLX5pa96ZAZcaCawUi",
+              "type": "pool"
+            }
+          ]
+        }
+      }
+    },
+    "included": [
+      {
+        "id": "solana_GtdLqCa8hM3brCRbuJRGU1yM7Hyt7dvjv6n3oUayqZf1",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.000471922519166262872237627104344937234323722713214667551182839754",
+          "base_token_price_native_currency": "0.00000771717262041097",
+          "quote_token_price_usd": "60.402781319262993823877738084187771724487837153",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.00000771717262",
+          "quote_token_price_base_token": "129581.136665924",
+          "address": "GtdLqCa8hM3brCRbuJRGU1yM7Hyt7dvjv6n3oUayqZf1",
+          "name": "QNTS / SOL",
+          "pool_created_at": "2026-12-09T21:04:14Z",
+          "token_price_usd": "0.000471922519166262872237627104344937234323722713214667551182839754",
+          "fdv_usd": "471417.498993539",
+          "market_cap_usd": null,
+          "price_change_percentage": {
+            "m5": "-1.13",
+            "m15": "-13.09",
+            "m30": "-7.11",
+            "h1": "-10.23",
+            "h6": "-29.71",
+            "h24": "832.52"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 29,
+              "sells": 10,
+              "buyers": 22,
+              "sellers": 9,
+              "unique_traders": 29
+            },
+            "m15": {
+              "buys": 176,
+              "sells": 46,
+              "buyers": 112,
+              "sellers": 41,
+              "unique_traders": 133
+            },
+            "m30": {
+              "buys": 275,
+              "sells": 125,
+              "buyers": 181,
+              "sellers": 85,
+              "unique_traders": 204
+            },
+            "h1": {
+              "buys": 297,
+              "sells": 141,
+              "buyers": 195,
+              "sellers": 101,
+              "unique_traders": 227
+            },
+            "h6": {
+              "buys": 632,
+              "sells": 407,
+              "buyers": 368,
+              "sellers": 264,
+              "unique_traders": 474
+            },
+            "h24": {
+              "buys": 12405,
+              "sells": 10403,
+              "buyers": 3366,
+              "sellers": 2874,
+              "unique_traders": 3557
+            }
+          },
+          "volume_usd": {
+            "m5": "1103.8663733799",
+            "m15": "9652.9294155369",
+            "m30": "14796.5493630264",
+            "h1": "18431.0226285904",
+            "h6": "57756.1142396189",
+            "h24": "1736784.06861137"
+          },
+          "reserve_in_usd": "46455.7445"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_BBMpZ9mse6hiG2SyWVBSgZFwNqRQSoZ8PaarMzvZpump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "pumpswap",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_8xyVaoGCVE8CSVE6nJseLDzcCErQuRaLty2TW5rRxsuu",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.000485835374097216814059987448296232319877278423977879693679293582",
+          "base_token_price_native_currency": "0.0000079990229235191",
+          "quote_token_price_usd": "60.440936818537937202473648483306330709225092678",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.000007999022924",
+          "quote_token_price_base_token": "125015.268684848",
+          "address": "8xyVaoGCVE8CSVE6nJseLDzcCErQuRaLty2TW5rRxsuu",
+          "name": "QNTS / SOL",
+          "pool_created_at": "2026-12-09T21:08:01Z",
+          "token_price_usd": "0.000485835374097216814059987448296232319877278423977879693679293582",
+          "fdv_usd": "485315.465278208",
+          "market_cap_usd": null,
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "-5.49",
+            "m30": "-8.72",
+            "h1": "-10.39",
+            "h6": "-17.79",
+            "h24": "-81.77"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m15": {
+              "buys": 9,
+              "sells": 2,
+              "buyers": 8,
+              "sellers": 2,
+              "unique_traders": 9
+            },
+            "m30": {
+              "buys": 15,
+              "sells": 2,
+              "buyers": 11,
+              "sellers": 2,
+              "unique_traders": 12
+            },
+            "h1": {
+              "buys": 17,
+              "sells": 7,
+              "buyers": 13,
+              "sellers": 6,
+              "unique_traders": 17
+            },
+            "h6": {
+              "buys": 25,
+              "sells": 16,
+              "buyers": 18,
+              "sellers": 10,
+              "unique_traders": 26
+            },
+            "h24": {
+              "buys": 309,
+              "sells": 288,
+              "buyers": 153,
+              "sellers": 120,
+              "unique_traders": 223
+            }
+          },
+          "volume_usd": {
+            "m5": "0.0",
+            "m15": "49.2424432389",
+            "m30": "61.0701930579",
+            "h1": "81.0100974855",
+            "h6": "168.3254079301",
+            "h24": "684607.853290936"
+          },
+          "reserve_in_usd": "324.1301"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_BBMpZ9mse6hiG2SyWVBSgZFwNqRQSoZ8PaarMzvZpump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "meteora",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_YjppAnTsZBmMTRG7WSrNJu9UZBLX5pa96ZAZcaCawUi",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.000510334790382893436747155182707378888019406828850570457524705074",
+          "base_token_price_native_currency": "0.00000831928581920853",
+          "quote_token_price_usd": "61.010604387293637692056170747245399017857264878",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.000008319285819",
+          "quote_token_price_base_token": "120202.625770001",
+          "address": "YjppAnTsZBmMTRG7WSrNJu9UZBLX5pa96ZAZcaCawUi",
+          "name": "QNTS / SOL",
+          "pool_created_at": "2026-12-09T21:13:32Z",
+          "token_price_usd": "0.000510334790382893436747155182707378888019406828850570457524705074",
+          "fdv_usd": "509788.663926423",
+          "market_cap_usd": null,
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "0",
+            "m30": "0",
+            "h1": "0",
+            "h6": "0",
+            "h24": "-82.57"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m15": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m30": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "h1": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "h6": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "h24": {
+              "buys": 481,
+              "sells": 564,
+              "buyers": 208,
+              "sellers": 204,
+              "unique_traders": 326
+            }
+          },
+          "volume_usd": {
+            "m5": "0.0",
+            "m15": "0.0",
+            "m30": "0.0",
+            "h1": "0.0",
+            "h6": "0.0",
+            "h24": "24026.1664248132"
+          },
+          "reserve_in_usd": "523.8943"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_BBMpZ9mse6hiG2SyWVBSgZFwNqRQSoZ8PaarMzvZpump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "meteora",
+              "type": "dex"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "info": {
+    "data": {
+      "id": "solana_BBMpZ9mse6hiG2SyWVBSgZFwNqRQSoZ8PaarMzvZpump",
+      "type": "token",
+      "attributes": {
+        "address": "BBMpZ9mse6hiG2SyWVBSgZFwNqRQSoZ8PaarMzvZpump",
+        "name": "Quantiss",
+        "symbol": "QNTS",
+        "decimals": 6,
+        "image_url": "https://assets.geckoterminal.com/a8l3vvkudon1jm8h5bz5agc0va38",
+        "image": {
+          "thumb": "https://assets.geckoterminal.com/s9ccjekqgflg4jwo820z0310r274",
+          "small": "https://assets.geckoterminal.com/t6qlq76tr487kub121q2av3pnqly",
+          "large": "https://assets.geckoterminal.com/a8l3vvkudon1jm8h5bz5agc0va38"
+        },
+        "banner_image_url": null,
+        "coingecko_coin_id": null,
+        "websites": [],
+        "discord_url": null,
+        "farcaster_url": null,
+        "zora_url": null,
+        "telegram_handle": null,
+        "twitter_handle": "shytoshikusama",
+        "description": "Quantiss is a \"defensive meme\" based on the upcoming Quantiss blockchain that has Post-quantum security on day one. Stay safe frens and ignore all copies.",
+        "gt_score": 63.896103896103895,
+        "gt_score_details": {
+          "pool": 54.286,
+          "transaction": 100,
+          "creation": 0,
+          "info": 40,
+          "holders": 62.5
+        },
+        "gt_verified": false,
+        "categories": [
+          "Pump Fun"
+        ],
+        "gt_category_ids": [
+          "pump-fun"
+        ],
+        "holders": {
+          "count": null,
+          "distribution_percentage": null,
+          "last_updated": "2026-12-10T14:25:46Z"
+        },
+        "mint_authority": "no",
+        "freeze_authority": "no",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "developer_address": "3NEouasZ4kYpRgqQva3jL65wBkn1RDBpR3LTDBWAnQMf",
+        "developer_holding_percentage": "5.06",
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-12-09T21:04:14.000Z",
+          "migrated_destination_pool_address": "GtdLqCa8hM3brCRbuJRGU1yM7Hyt7dvjv6n3oUayqZf1"
+        }
+      }
+    }
+  }
+}

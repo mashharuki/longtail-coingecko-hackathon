@@ -2,19 +2,26 @@
   "name": "backend",
   "type": "module",
   "scripts": {
-    "build": "esbuild --bundle --outfile=./dist/index.js --platform=node --target=node20 ./src/index.ts",
+    "build": "esbuild --bundle --outfile=./dist/index.js --platform=node --target=node22 ./src/index.ts",
     "zip": "zip -j lambda.zip dist/index.js",
     "update": "aws lambda update-function-code --zip-file fileb://lambda.zip --function-name hello",
-    "deploy": "run-s build zip update"
+    "deploy": "run-s build zip update",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "openapi": "node scripts/generate-openapi.ts"
   },
   "devDependencies": {
     "@hono/cli": "^1.0.0",
     "@types/node": "^26.1.1",
     "esbuild": "^0.28.1",
-    "npm-run-all2": "^9.0.2"
+    "npm-run-all2": "^9.0.2",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@hono/aws-lambda": "^1.0.1",
-    "hono": "^5.0.0"
+    "@hono/zod-openapi": "^1.6.4",
+    "core": "workspace:*",
+    "hono": "^5.0.0",
+    "zod": "^4.6.7"
   }
 }

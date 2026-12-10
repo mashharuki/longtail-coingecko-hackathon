@@ -1,0 +1,422 @@
+{
+  "fetchedAt": "2026-12-10T14:26:05.567Z",
+  "token": {
+    "data": {
+      "id": "solana_NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+      "type": "token",
+      "attributes": {
+        "address": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+        "name": "パンチ",
+        "symbol": "Punch",
+        "decimals": 6,
+        "image_url": "https://coin-images.coingecko.com/coins/images/102171922/large/resized-custom_%281%29.jpg?1770780738",
+        "coingecko_coin_id": "punch-2",
+        "total_supply": "999703780294851.0",
+        "normalized_total_supply": "999703780.294851",
+        "price_usd": "0.0004564291793",
+        "fdv_usd": "456293.975944427",
+        "total_reserve_in_usd": "170974.0649737075491515530866179",
+        "volume_usd": {
+          "h24": "317252.378237597"
+        },
+        "market_cap_usd": "456293.975944427",
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-02-05T09:01:05.000Z",
+          "migrated_destination_pool_address": "A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq"
+        }
+      },
+      "relationships": {
+        "top_pools": {
+          "data": [
+            {
+              "id": "solana_A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq",
+              "type": "pool"
+            },
+            {
+              "id": "solana_HwqqwSU2vmSmsRMLCWguHs1ps9PCpLyqYSpky1y6FesN",
+              "type": "pool"
+            },
+            {
+              "id": "solana_9nSZXjzvZawTgm2YbSxzhF6oh8Vz3HSkZTBKCPEkiXiN",
+              "type": "pool"
+            }
+          ]
+        }
+      }
+    },
+    "included": [
+      {
+        "id": "solana_A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.000456429179261329131661376044899415751234821506616744177476608541",
+          "base_token_price_native_currency": "0.00000752568375940519",
+          "quote_token_price_usd": "60.462228414182122288157388934715188928978158187",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.000007525683759",
+          "quote_token_price_base_token": "132878.291457604",
+          "address": "A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq",
+          "name": "Punch / SOL",
+          "pool_created_at": "2026-02-05T09:01:05Z",
+          "token_price_usd": "0.000456429179261329131661376044899415751234821506616744177476608541",
+          "fdv_usd": "460895.623380555",
+          "market_cap_usd": "460895.623380555",
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "-4.05",
+            "m30": "-5.04",
+            "h1": "-2.54",
+            "h6": "11.79",
+            "h24": "55.56"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 1,
+              "sells": 0,
+              "buyers": 1,
+              "sellers": 0,
+              "unique_traders": 1
+            },
+            "m15": {
+              "buys": 45,
+              "sells": 25,
+              "buyers": 38,
+              "sellers": 24,
+              "unique_traders": 59
+            },
+            "m30": {
+              "buys": 59,
+              "sells": 43,
+              "buyers": 48,
+              "sellers": 38,
+              "unique_traders": 81
+            },
+            "h1": {
+              "buys": 99,
+              "sells": 73,
+              "buyers": 71,
+              "sellers": 63,
+              "unique_traders": 119
+            },
+            "h6": {
+              "buys": 1076,
+              "sells": 956,
+              "buyers": 557,
+              "sellers": 466,
+              "unique_traders": 710
+            },
+            "h24": {
+              "buys": 2271,
+              "sells": 2143,
+              "buyers": 987,
+              "sellers": 944,
+              "unique_traders": 1294
+            }
+          },
+          "volume_usd": {
+            "m5": "119.8971677913",
+            "m15": "4455.0491620101",
+            "m30": "6266.7284201788",
+            "h1": "8699.4690212744",
+            "h6": "138181.607275423",
+            "h24": "307673.662219452"
+          },
+          "reserve_in_usd": "139042.4952"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "pumpswap",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_HwqqwSU2vmSmsRMLCWguHs1ps9PCpLyqYSpky1y6FesN",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.0000035482297691343738323924288741541796895086381543960356430478544",
+          "base_token_price_native_currency": "0.0000000577667090131713",
+          "quote_token_price_usd": "0.0004809784413225591512510154240693574953193891471390124538853104",
+          "quote_token_price_native_currency": "0.0000080596433075451",
+          "base_token_price_quote_token": "0.007167402676",
+          "quote_token_price_base_token": "139.5205550953",
+          "address": "HwqqwSU2vmSmsRMLCWguHs1ps9PCpLyqYSpky1y6FesN",
+          "name": "PFP / Punch",
+          "pool_created_at": "2026-12-09T07:52:40Z",
+          "token_price_usd": "0.0004809784413225591512510154240693574953193891471390124538853104",
+          "fdv_usd": "480835.966030487",
+          "market_cap_usd": "480835.966030487",
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "0",
+            "m30": "-0.87",
+            "h1": "-0.87",
+            "h6": "-12.74",
+            "h24": "36.75"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m15": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m30": {
+              "buys": 0,
+              "sells": 2,
+              "buyers": 0,
+              "sellers": 1,
+              "unique_traders": 1
+            },
+            "h1": {
+              "buys": 0,
+              "sells": 2,
+              "buyers": 0,
+              "sellers": 1,
+              "unique_traders": 1
+            },
+            "h6": {
+              "buys": 25,
+              "sells": 42,
+              "buyers": 18,
+              "sellers": 23,
+              "unique_traders": 23
+            },
+            "h24": {
+              "buys": 26,
+              "sells": 43,
+              "buyers": 18,
+              "sellers": 23,
+              "unique_traders": 23
+            }
+          },
+          "volume_usd": {
+            "m5": "0.0",
+            "m15": "0.0",
+            "m30": "98.8581732178",
+            "h1": "98.8581732178",
+            "h6": "2873.5873757099",
+            "h24": "2882.8274385396"
+          },
+          "reserve_in_usd": "2727.5801"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_4w392qXm5q9D3JnkDvZrftWd7MYxZprvkznfk57Ypump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "pump-fun",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_9nSZXjzvZawTgm2YbSxzhF6oh8Vz3HSkZTBKCPEkiXiN",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.00000467002693729670601969783406072980008900601497619744329464824617",
+          "base_token_price_native_currency": "0.0000000778876807976123",
+          "quote_token_price_usd": "0.0004597736922043605260662532325996472859611586328603058845493617",
+          "quote_token_price_native_currency": "0.00000765357491653275",
+          "base_token_price_quote_token": "0.01017664054",
+          "quote_token_price_base_token": "98.2642548623",
+          "address": "9nSZXjzvZawTgm2YbSxzhF6oh8Vz3HSkZTBKCPEkiXiN",
+          "name": "Sakura / Punch",
+          "pool_created_at": "2026-11-13T08:04:52Z",
+          "token_price_usd": "0.0004597736922043605260662532325996472859611586328603058845493617",
+          "fdv_usd": "459637.498176821",
+          "market_cap_usd": "459637.498176821",
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "0",
+            "m30": "0",
+            "h1": "0",
+            "h6": "-4.53",
+            "h24": "-4.53"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m15": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m30": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "h1": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "h6": {
+              "buys": 1,
+              "sells": 5,
+              "buyers": 1,
+              "sellers": 1,
+              "unique_traders": 1
+            },
+            "h24": {
+              "buys": 1,
+              "sells": 5,
+              "buyers": 1,
+              "sellers": 1,
+              "unique_traders": 1
+            }
+          },
+          "volume_usd": {
+            "m5": "0.0",
+            "m15": "0.0",
+            "m30": "0.0",
+            "h1": "0.0",
+            "h6": "254.9971669928",
+            "h24": "254.9971669928"
+          },
+          "reserve_in_usd": "3735.6771"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_FinccVMEparEDvihrZ5wfwXfrX96LiF196weHHbipump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "pump-fun",
+              "type": "dex"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "info": {
+    "data": {
+      "id": "solana_NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+      "type": "token",
+      "attributes": {
+        "address": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+        "name": "パンチ",
+        "symbol": "Punch",
+        "decimals": 6,
+        "image_url": "https://coin-images.coingecko.com/coins/images/102171922/large/resized-custom_%281%29.jpg?1770780738",
+        "image": {
+          "thumb": "https://coin-images.coingecko.com/coins/images/102171922/thumb/resized-custom_%281%29.jpg?1770780738",
+          "small": "https://coin-images.coingecko.com/coins/images/102171922/small/resized-custom_%281%29.jpg?1770780738",
+          "large": "https://coin-images.coingecko.com/coins/images/102171922/large/resized-custom_%281%29.jpg?1770780738"
+        },
+        "banner_image_url": "https://assets.geckoterminal.com/9993fkah4pehmeh2662p2kg8nt1c",
+        "coingecko_coin_id": "punch-2",
+        "websites": [
+          "https://punchonsolana.live",
+          "https://x.com/i/communities/2020059771030892626"
+        ],
+        "discord_url": null,
+        "farcaster_url": null,
+        "zora_url": null,
+        "telegram_handle": "punchverif",
+        "twitter_handle": "punch_on_sol",
+        "description": "A baby Japanese macaque born just recently, who was abandoned right after birth and somehow survived thanks to six months of hand-rearing (artificial feeding) at a Japanese zoo. His name is Punch. The sight of him together with his stuffed monkey companion is now captivating so many people and going viral. Just like how he held on with the tiniest bit of hope and survived, may this become a meme that survives and thrives even in this brutal bear market.",
+        "gt_score": 76.44465584415585,
+        "gt_score_details": {
+          "pool": 77.143,
+          "transaction": 64,
+          "creation": 100,
+          "info": 100,
+          "holders": 87.5
+        },
+        "gt_verified": true,
+        "categories": [
+          "Animal",
+          "Japanese",
+          "Meme",
+          "The Zoo"
+        ],
+        "gt_category_ids": [
+          "animal",
+          "japanese",
+          "meme",
+          "the-zoo"
+        ],
+        "holders": {
+          "count": 23944,
+          "distribution_percentage": {
+            "top_10": "35.5875",
+            "11_20": "8.9149",
+            "21_40": "11.5801",
+            "rest": "43.9175"
+          },
+          "last_updated": "2026-12-10T14:25:20Z"
+        },
+        "mint_authority": "no",
+        "freeze_authority": "no",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "developer_address": "A8Z1ejQGk45EJibBPJviWnM3UvwKSuYun53nSCkWKM52",
+        "developer_holding_percentage": "0.0",
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-02-05T09:01:05.000Z",
+          "migrated_destination_pool_address": "A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq"
+        }
+      }
+    }
+  }
+}

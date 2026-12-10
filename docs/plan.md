@@ -1,0 +1,35 @@
+# 推しスカウト 実装計画
+
+- 作成：2026-12-10 23:20 JST
+- 前提：[product-brief.md](./product-brief.md)。提出トラックは Consumer Apps
+- 完成の判定：審査員が README だけで動かせ、デモで「銘柄入力 → キャラ登場（根拠の数値つき）→ 不調（デモ再生データと明示）→ 承認 → mainnet 少額の売却 Tx」が一続きで動くこと
+
+## 既存リポジトリとの対応
+brief の案とディレクトリ名が違うので、既存の名前に合わせる。
+| brief | このリポジトリ |
+|---|---|
+| apps/web | apps/frontend |
+| apps/api | apps/backend（Hono on Lambda） |
+| infra | apps/cdk |
+| packages/core | packages/core（空の packages/shared を改名） |
+
+## フェーズ（危険度の高い不明点から順に）
+| ID | 内容 | 依存 | 状態 |
+|---|---|---|---|
+| P1 | packages/core：zod スキーマ、CoinGecko 応答 → TokenSnapshot、Personality、Mood の純粋関数と Vitest | なし | 完了（19テスト合格・型チェック通過） |
+| P4 | packages/character：コンセプトシートの SVG パーツ移植と組み立て関数 | P1 の型名のみ | 着手（P1 と並行） |
+| P2 | 実データ確認：実在の Solana 銘柄10個の応答を fixture として保存し、P1 の閾値を合わせる | P1、CoinGecko キーとネットワーク | 完了（10銘柄で閾値を調整） |
+| P3 | apps/backend：`/scout`・`/health-check` を zod から OpenAPI 生成、フロント用クライアント生成 | P1 | 完了（backend 12 + openapi 2 テスト合格） |
+| P5 | apps/frontend：ノベルゲーム風画面、Lism、推し登録（localStorage）、ポーリング、デモ再生モード | P3, P4 | 未着手 |
+| P6 | 売却：Wallet Adapter ＋ Jupiter Swap API（order → 署名 → execute） | P5 | 未着手 |
+| P8 | apps/cdk：API Gateway ＋ Lambda ＋ SSM、Vercel 接続 | P3 | 未着手（デプロイは要確認） |
+| P9 | README（How CoinGecko / How Solana、.env.example、スクショ）、帰属表示、デモ動画 | 全部 | 未着手 |
+| P7 | Strands ＋ Bedrock の会話ストリーミング | P3 | 後回し候補 |
+
+## 判断の記録
+- 2026-12-10：Consumer Apps で出すので、会話エージェント（P7）は A・B が動いてから。Consumer Apps の審査は「初心者が手助けなしで使えるか」で、会話は主役ではない
+- 2026-12-10：保有者の偏りは `/onchain/networks/solana/tokens/{address}/info` の `holders.distribution_percentage.top_10` で取れる（docs で確認、実データは P2 で確認）
+- 2026-12-10：このセッションの実行環境から api.coingecko.com / api.geckoterminal.com / jup.ag には届かない。P2 と P6 の実通信はユーザーの手元か、許可ドメインの追加が必要
+- 2026-12-10：P1 完了。10銘柄に当てると moody が6銘柄で 1.00 に張り付き、selfish はミームで 0〜0.26（top10 が 18〜36%）。閾値（`THRESHOLDS`）の調整は P2 の残り。QEPE・QNTS は top10 が null（保有者データなし）
+- 2026-12-10：P2 完了。moody の24時間値動きを対数化（+3%〜+1000%）、selfish を top10 15〜50%、popular を出来高 $100k〜$10M に変更。10銘柄で moody 0.02〜1.00、selfish 0〜1.00 に散った。smug は24時間 +50% 以上、smile は +10% 以上。QEPE・QNTS は保有者データなしで selfish 0 のまま（画面では「データなし」と出す）
+- 2026-12-10：P3 完了。`@hono/zod-openapi` で `/scout`・`/health-check`・`/health` を定義し、`pnpm --filter backend openapi` で `packages/openapi/openapi.json` を生成する。フロント用クライアントは OpenAPI Generator（Java 11 以上が要るが環境は Java 1.8）をやめ、openapi-typescript ＋ openapi-fetch にした。`pnpm --filter backend openapi` → `pnpm --filter openapi generate` で `packages/openapi/src/schema.d.ts` を作り、`createApiClient(baseUrl)` で使う。openapi-typescript は TS の JS API を使うため、packages/openapi だけ TypeScript 5.9 に固定している（リポジトリは TS 7）。実通信（CoinGecko 本物）はこの環境から届かないので、fake の fetcher で検証した

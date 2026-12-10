@@ -1,0 +1,422 @@
+{
+  "fetchedAt": "2026-12-10T14:26:05.567Z",
+  "token": {
+    "data": {
+      "id": "solana_J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump",
+      "type": "token",
+      "attributes": {
+        "address": "J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump",
+        "name": "Tung Tung Tung Sahur",
+        "symbol": "TripleT",
+        "decimals": 6,
+        "image_url": "https://coin-images.coingecko.com/coins/images/102172342/large/TripleT.png?1772991763",
+        "coingecko_coin_id": "tung-tung-tung-sahur-2",
+        "total_supply": "999864728087529.0",
+        "normalized_total_supply": "999864728.087529",
+        "price_usd": "0.002212830144",
+        "fdv_usd": "2212530.80975614",
+        "total_reserve_in_usd": "173284.520485035557332528796394",
+        "volume_usd": {
+          "h24": "899842.179737329"
+        },
+        "market_cap_usd": "2212530.80975614",
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-07-12T19:44:37.000Z",
+          "migrated_destination_pool_address": "3KFCgJ5R3zshW8hTDbzjSrrKSRYmKvsMfhc4Vo4iddxD"
+        }
+      },
+      "relationships": {
+        "top_pools": {
+          "data": [
+            {
+              "id": "solana_3KFCgJ5R3zshW8hTDbzjSrrKSRYmKvsMfhc4Vo4iddxD",
+              "type": "pool"
+            },
+            {
+              "id": "solana_3WY9N19nTtPSqrbWTeaFn2HfJ9MfdyLRSrRvy97GnDgY",
+              "type": "pool"
+            },
+            {
+              "id": "solana_3Ws3QdaJKVnBbXBRjkbBW1jPpdcYYsRAft9yUgLS1rAd",
+              "type": "pool"
+            }
+          ]
+        }
+      }
+    },
+    "included": [
+      {
+        "id": "solana_3KFCgJ5R3zshW8hTDbzjSrrKSRYmKvsMfhc4Vo4iddxD",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.002212830143521631635941357243818134725117526737147005584405485",
+          "base_token_price_native_currency": "0.0000364204485225973",
+          "quote_token_price_usd": "60.605166234229880225867057437760677792482910845",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.00003642044852",
+          "quote_token_price_base_token": "27457.1028245175",
+          "address": "3KFCgJ5R3zshW8hTDbzjSrrKSRYmKvsMfhc4Vo4iddxD",
+          "name": "TripleT / SOL",
+          "pool_created_at": "2026-02-24T08:43:46Z",
+          "token_price_usd": "0.002212830143521631635941357243818134725117526737147005584405485",
+          "fdv_usd": "2212530.81023445",
+          "market_cap_usd": "2212530.81023445",
+          "price_change_percentage": {
+            "m5": "0.1",
+            "m15": "-0.3",
+            "m30": "-0.37",
+            "h1": "-1.2",
+            "h6": "-8.2",
+            "h24": "23.18"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 3,
+              "sells": 1,
+              "buyers": 3,
+              "sellers": 1,
+              "unique_traders": 4
+            },
+            "m15": {
+              "buys": 22,
+              "sells": 9,
+              "buyers": 19,
+              "sellers": 9,
+              "unique_traders": 26
+            },
+            "m30": {
+              "buys": 44,
+              "sells": 18,
+              "buyers": 35,
+              "sellers": 14,
+              "unique_traders": 46
+            },
+            "h1": {
+              "buys": 80,
+              "sells": 59,
+              "buyers": 61,
+              "sellers": 47,
+              "unique_traders": 98
+            },
+            "h6": {
+              "buys": 637,
+              "sells": 511,
+              "buyers": 347,
+              "sellers": 337,
+              "unique_traders": 520
+            },
+            "h24": {
+              "buys": 5325,
+              "sells": 4237,
+              "buyers": 1995,
+              "sellers": 1742,
+              "unique_traders": 2619
+            }
+          },
+          "volume_usd": {
+            "m5": "0.3869456069",
+            "m15": "657.0555973847",
+            "m30": "2275.8010517064",
+            "h1": "5117.9566012185",
+            "h6": "72665.516520063",
+            "h24": "771161.446418188"
+          },
+          "reserve_in_usd": "270734.0475"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "pumpswap",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_3WY9N19nTtPSqrbWTeaFn2HfJ9MfdyLRSrRvy97GnDgY",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.00218944119598664454298227382056368015370017331312198105592084581",
+          "base_token_price_native_currency": "0.000036512236184113",
+          "quote_token_price_usd": "60.369685934235626152949425543539226245947018999",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.00003651223618",
+          "quote_token_price_base_token": "27388.078751394",
+          "address": "3WY9N19nTtPSqrbWTeaFn2HfJ9MfdyLRSrRvy97GnDgY",
+          "name": "TripleT / SOL",
+          "pool_created_at": "2026-03-02T14:46:24Z",
+          "token_price_usd": "0.00218944119598664454298227382056368015370017331312198105592084581",
+          "fdv_usd": "2186407.08151928",
+          "market_cap_usd": "2186407.08151928",
+          "price_change_percentage": {
+            "m5": "-0.35",
+            "m15": "-0.18",
+            "m30": "-1.38",
+            "h1": "-2.87",
+            "h6": "-9.08",
+            "h24": "22.54"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 0,
+              "sells": 4,
+              "buyers": 0,
+              "sellers": 4,
+              "unique_traders": 4
+            },
+            "m15": {
+              "buys": 0,
+              "sells": 7,
+              "buyers": 0,
+              "sellers": 7,
+              "unique_traders": 7
+            },
+            "m30": {
+              "buys": 1,
+              "sells": 22,
+              "buyers": 1,
+              "sellers": 20,
+              "unique_traders": 21
+            },
+            "h1": {
+              "buys": 2,
+              "sells": 26,
+              "buyers": 2,
+              "sellers": 24,
+              "unique_traders": 26
+            },
+            "h6": {
+              "buys": 57,
+              "sells": 80,
+              "buyers": 42,
+              "sellers": 64,
+              "unique_traders": 101
+            },
+            "h24": {
+              "buys": 653,
+              "sells": 554,
+              "buyers": 342,
+              "sellers": 362,
+              "unique_traders": 611
+            }
+          },
+          "volume_usd": {
+            "m5": "51.3873279666",
+            "m15": "79.114869196",
+            "m30": "622.3521096348",
+            "h1": "877.2239346188",
+            "h6": "14184.729022113",
+            "h24": "96903.4664068106"
+          },
+          "reserve_in_usd": "56687.0264"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "meteora",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_3Ws3QdaJKVnBbXBRjkbBW1jPpdcYYsRAft9yUgLS1rAd",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.00000343014401577636300136554898152094357929570997723319665260751035",
+          "base_token_price_native_currency": "0.0000000555342971177424",
+          "quote_token_price_usd": "0.002085226217307840657800625100477974771889230248230902266867052",
+          "quote_token_price_native_currency": "0.0000337599738603016",
+          "base_token_price_quote_token": "0.00164497453",
+          "quote_token_price_base_token": "607.9121482122",
+          "address": "3Ws3QdaJKVnBbXBRjkbBW1jPpdcYYsRAft9yUgLS1rAd",
+          "name": "TRIPLEL / TripleT",
+          "pool_created_at": "2026-12-09T20:30:59Z",
+          "token_price_usd": "0.002085226217307840657800625100477974771889230248230902266867052",
+          "fdv_usd": "2084944.14476949",
+          "market_cap_usd": "2084944.14476949",
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "0",
+            "m30": "0",
+            "h1": "0",
+            "h6": "0",
+            "h24": "-5.44"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m15": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m30": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "h1": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "h6": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "h24": {
+              "buys": 56,
+              "sells": 66,
+              "buyers": 37,
+              "sellers": 56,
+              "unique_traders": 56
+            }
+          },
+          "volume_usd": {
+            "m5": "0.0",
+            "m15": "0.0",
+            "m30": "0.0",
+            "h1": "0.0",
+            "h6": "0.0",
+            "h24": "6891.5347147232"
+          },
+          "reserve_in_usd": "2660.9895"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_894dxqUi16qPcYszrMA4v9jueDdJhejmoHDTdb7Gpump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "pump-fun",
+              "type": "dex"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "info": {
+    "data": {
+      "id": "solana_J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump",
+      "type": "token",
+      "attributes": {
+        "address": "J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump",
+        "name": "Tung Tung Tung Sahur",
+        "symbol": "TripleT",
+        "decimals": 6,
+        "image_url": "https://coin-images.coingecko.com/coins/images/102172342/large/TripleT.png?1772991763",
+        "image": {
+          "thumb": "https://coin-images.coingecko.com/coins/images/102172342/thumb/TripleT.png?1772991763",
+          "small": "https://coin-images.coingecko.com/coins/images/102172342/small/TripleT.png?1772991763",
+          "large": "https://coin-images.coingecko.com/coins/images/102172342/large/TripleT.png?1772991763"
+        },
+        "banner_image_url": null,
+        "coingecko_coin_id": "tung-tung-tung-sahur-2",
+        "websites": [
+          "https://triplet.site",
+          "https://x.com/tripletonpump"
+        ],
+        "discord_url": null,
+        "farcaster_url": null,
+        "zora_url": null,
+        "telegram_handle": null,
+        "twitter_handle": "TripleTonpump",
+        "description": "Tung Tung Tung Sahur ($TripleT) is a community-driven memecoin on Solana, launched fairly via pump.fun with no pre-mints. It draws from a viral TikTok \"brainrot\" meme featuring an AI-generated wooden creature that mimics \"tung tung tung\" drum sounds to wake people for Sahur during Ramadan in Indonesia and Malaysia. Blending cultural tradition with absurd horror-comedy, it became a sensation with tens of millions of views, UGC, and crossovers into NBA, Roblox, Fortnite, and potential films. As the longest-lasting brainrot character, $TripleT celebrates meme culture's virality, fostering a loyal holder base for fun, hype, and potential growth in the AI-meme space.",
+        "gt_score": 82.28230519480519,
+        "gt_score_details": {
+          "pool": 77.143,
+          "transaction": 80,
+          "creation": 100,
+          "info": 100,
+          "holders": 87.5
+        },
+        "gt_verified": true,
+        "categories": [
+          "Pump Fun",
+          "Tiktok Memes",
+          "Meme",
+          "Urban Dictionary"
+        ],
+        "gt_category_ids": [
+          "pump-fun",
+          "tiktok-memes",
+          "meme",
+          "urban-dictionary"
+        ],
+        "holders": {
+          "count": 25265,
+          "distribution_percentage": {
+            "top_10": "25.4296",
+            "11_20": "9.5833",
+            "21_40": "11.6328",
+            "rest": "53.3543"
+          },
+          "last_updated": "2026-12-10T14:25:56Z"
+        },
+        "mint_authority": "no",
+        "freeze_authority": "no",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "developer_address": "E167VuSkzyxkpoWe2ZcHSEP7ApypZTSQcAz3BttAWhFF",
+        "developer_holding_percentage": "0.0",
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-07-12T19:44:37.000Z",
+          "migrated_destination_pool_address": "3KFCgJ5R3zshW8hTDbzjSrrKSRYmKvsMfhc4Vo4iddxD"
+        }
+      }
+    }
+  }
+}

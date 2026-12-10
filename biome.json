@@ -9,7 +9,10 @@
       "!docs/architecture/*.drawio",
       "!.claude",
       "!.serena",
-      "!pnpm-lock.yaml"
+      "!pnpm-lock.yaml",
+      "!packages/openapi/openapi.json",
+      "!packages/openapi/src/schema.d.ts",
+      "!**/test/fixtures"
     ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },

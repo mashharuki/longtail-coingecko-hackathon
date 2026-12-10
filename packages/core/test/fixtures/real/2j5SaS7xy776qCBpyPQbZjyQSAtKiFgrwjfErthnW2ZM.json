@@ -1,0 +1,411 @@
+{
+  "fetchedAt": "2026-12-10T14:26:05.567Z",
+  "token": {
+    "data": {
+      "id": "solana_2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+      "type": "token",
+      "attributes": {
+        "address": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+        "name": "Claudia",
+        "symbol": "CLAUDIA",
+        "decimals": 6,
+        "image_url": "https://coin-images.coingecko.com/coins/images/102179377/large/claudia.png?1795766808",
+        "coingecko_coin_id": "claudia-2",
+        "total_supply": "946211310807751.0",
+        "normalized_total_supply": "946211310.807751",
+        "price_usd": "0.013545031",
+        "fdv_usd": "12816461.5392136",
+        "total_reserve_in_usd": "368298.803213843711057358666631",
+        "volume_usd": {
+          "h24": "1834607.96623465"
+        },
+        "market_cap_usd": "12816461.5467516",
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-10-07T01:44:30.000Z",
+          "migrated_destination_pool_address": "Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr"
+        }
+      },
+      "relationships": {
+        "top_pools": {
+          "data": [
+            {
+              "id": "solana_Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr",
+              "type": "pool"
+            },
+            {
+              "id": "solana_4XtavTkbwQpoTiQWswbyvBF3z4Cj5CjjfGGiDMZFk116",
+              "type": "pool"
+            },
+            {
+              "id": "solana_GvR6ZGhxFrh2MDdzX2wLtEhCwaFKZPCRE1e2Hn4gFhtr",
+              "type": "pool"
+            }
+          ]
+        }
+      }
+    },
+    "included": [
+      {
+        "id": "solana_Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.01354503100187273882176571911251670911282837329462013450963636",
+          "base_token_price_native_currency": "0.0002254433968307",
+          "quote_token_price_usd": "60.399532983930185824412216383925636197325778235",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.0002254433968",
+          "quote_token_price_base_token": "4435.703214457",
+          "address": "Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr",
+          "name": "CLAUDIA / SOL",
+          "pool_created_at": "2026-10-07T01:44:30Z",
+          "token_price_usd": "0.01354503100187273882176571911251670911282837329462013450963636",
+          "fdv_usd": "12816461.5374416",
+          "market_cap_usd": "12816461.5449796",
+          "price_change_percentage": {
+            "m5": "-0.7",
+            "m15": "-1.46",
+            "m30": "-1.35",
+            "h1": "5.21",
+            "h6": "6.14",
+            "h24": "-5.45"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 9,
+              "sells": 4,
+              "buyers": 8,
+              "sellers": 4,
+              "unique_traders": 12
+            },
+            "m15": {
+              "buys": 83,
+              "sells": 119,
+              "buyers": 46,
+              "sellers": 82,
+              "unique_traders": 115
+            },
+            "m30": {
+              "buys": 129,
+              "sells": 229,
+              "buyers": 71,
+              "sellers": 150,
+              "unique_traders": 196
+            },
+            "h1": {
+              "buys": 219,
+              "sells": 444,
+              "buyers": 125,
+              "sellers": 238,
+              "unique_traders": 320
+            },
+            "h6": {
+              "buys": 1134,
+              "sells": 1415,
+              "buyers": 456,
+              "sellers": 551,
+              "unique_traders": 800
+            },
+            "h24": {
+              "buys": 5103,
+              "sells": 5397,
+              "buyers": 1501,
+              "sellers": 1889,
+              "unique_traders": 2632
+            }
+          },
+          "volume_usd": {
+            "m5": "546.6596403161",
+            "m15": "32953.2607192847",
+            "m30": "49792.4749368284",
+            "h1": "95790.7358664233",
+            "h6": "295045.038011682",
+            "h24": "1227438.88119721"
+          },
+          "reserve_in_usd": "546236.1773"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "pumpswap",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_4XtavTkbwQpoTiQWswbyvBF3z4Cj5CjjfGGiDMZFk116",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.0135930262678983212884789626679226092914260546574953476096204431",
+          "base_token_price_native_currency": "0.000225303031180124",
+          "quote_token_price_usd": "60.545899900663970764470879465664031785601572359",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.0002253030312",
+          "quote_token_price_base_token": "4438.466694221",
+          "address": "4XtavTkbwQpoTiQWswbyvBF3z4Cj5CjjfGGiDMZFk116",
+          "name": "CLAUDIA / SOL",
+          "pool_created_at": "2026-10-15T22:33:50Z",
+          "token_price_usd": "0.0135930262678983212884789626679226092914260546574953476096204431",
+          "fdv_usd": "12861875.2047809",
+          "market_cap_usd": "12861875.2123455",
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "-2.66",
+            "m30": "-1.48",
+            "h1": "6.07",
+            "h6": "6.49",
+            "h24": "-3.62"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 0,
+              "sells": 1,
+              "buyers": 0,
+              "sellers": 1,
+              "unique_traders": 1
+            },
+            "m15": {
+              "buys": 9,
+              "sells": 7,
+              "buyers": 7,
+              "sellers": 7,
+              "unique_traders": 14
+            },
+            "m30": {
+              "buys": 19,
+              "sells": 8,
+              "buyers": 16,
+              "sellers": 8,
+              "unique_traders": 24
+            },
+            "h1": {
+              "buys": 31,
+              "sells": 50,
+              "buyers": 25,
+              "sellers": 39,
+              "unique_traders": 61
+            },
+            "h6": {
+              "buys": 213,
+              "sells": 111,
+              "buyers": 145,
+              "sellers": 85,
+              "unique_traders": 213
+            },
+            "h24": {
+              "buys": 763,
+              "sells": 439,
+              "buyers": 406,
+              "sellers": 280,
+              "unique_traders": 604
+            }
+          },
+          "volume_usd": {
+            "m5": "391.8914468671",
+            "m15": "4267.0003078305",
+            "m30": "6980.0916727671",
+            "h1": "21852.604116281",
+            "h6": "98424.8143876721",
+            "h24": "343645.438677073"
+          },
+          "reserve_in_usd": "227295.1507"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "meteora",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_GvR6ZGhxFrh2MDdzX2wLtEhCwaFKZPCRE1e2Hn4gFhtr",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.0135496092020689951573449691407791920393693262170194709177443221",
+          "base_token_price_native_currency": "0.000225810015458367",
+          "quote_token_price_usd": "60.510883445011487335995078221287438749489254957",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.0002258100155",
+          "quote_token_price_base_token": "4428.501534665",
+          "address": "GvR6ZGhxFrh2MDdzX2wLtEhCwaFKZPCRE1e2Hn4gFhtr",
+          "name": "CLAUDIA / SOL",
+          "pool_created_at": "2026-12-01T18:17:27Z",
+          "token_price_usd": "0.0135496092020689951573449691407791920393693262170194709177443221",
+          "fdv_usd": "12820793.4820648",
+          "market_cap_usd": "12820793.4896052",
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "-1.85",
+            "m30": "-1.6",
+            "h1": "5.42",
+            "h6": "6.1",
+            "h24": "-5.84"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 0,
+              "sells": 1,
+              "buyers": 0,
+              "sellers": 1,
+              "unique_traders": 1
+            },
+            "m15": {
+              "buys": 13,
+              "sells": 14,
+              "buyers": 10,
+              "sellers": 13,
+              "unique_traders": 22
+            },
+            "m30": {
+              "buys": 20,
+              "sells": 17,
+              "buyers": 15,
+              "sellers": 15,
+              "unique_traders": 29
+            },
+            "h1": {
+              "buys": 34,
+              "sells": 35,
+              "buyers": 24,
+              "sellers": 32,
+              "unique_traders": 54
+            },
+            "h6": {
+              "buys": 190,
+              "sells": 104,
+              "buyers": 113,
+              "sellers": 77,
+              "unique_traders": 172
+            },
+            "h24": {
+              "buys": 631,
+              "sells": 511,
+              "buyers": 307,
+              "sellers": 319,
+              "unique_traders": 546
+            }
+          },
+          "volume_usd": {
+            "m5": "0.01214798343",
+            "m15": "1215.540071708",
+            "m30": "1866.5241345836",
+            "h1": "5448.1126171533",
+            "h6": "21970.2478362891",
+            "h24": "73991.4344839868"
+          },
+          "reserve_in_usd": "44018.521"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "meteora",
+              "type": "dex"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "info": {
+    "data": {
+      "id": "solana_2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+      "type": "token",
+      "attributes": {
+        "address": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+        "name": "Claudia",
+        "symbol": "CLAUDIA",
+        "decimals": 6,
+        "image_url": "https://coin-images.coingecko.com/coins/images/102179377/large/claudia.png?1795766808",
+        "image": {
+          "thumb": "https://coin-images.coingecko.com/coins/images/102179377/thumb/claudia.png?1795766808",
+          "small": "https://coin-images.coingecko.com/coins/images/102179377/small/claudia.png?1795766808",
+          "large": "https://coin-images.coingecko.com/coins/images/102179377/large/claudia.png?1795766808"
+        },
+        "banner_image_url": null,
+        "coingecko_coin_id": "claudia-2",
+        "websites": [
+          "https://claudia.gallery"
+        ],
+        "discord_url": null,
+        "farcaster_url": null,
+        "zora_url": null,
+        "telegram_handle": null,
+        "twitter_handle": "SolClaudia_",
+        "description": "Claudia is a viral AI star created by the user @anabology. All fees generated by $CLAUDIA are directed to anabology, the man who provided Claudia with a soul, and produces the viral artwork.\n\nClaudia aims to become the Hatsune Miku of the AI era, and her open sourced soul allows anyone to create their own Claudia inspired films. She is a popstar / influencer who aims to go mainstream, and is succeeding thus far.\n\nFees fund future films. \n\nExpect to see much more Claudia on your timeline.",
+        "gt_score": 93.24675324675324,
+        "gt_score_details": {
+          "pool": 88.571,
+          "transaction": 100,
+          "creation": 100,
+          "info": 100,
+          "holders": 93.75
+        },
+        "gt_verified": true,
+        "categories": [],
+        "gt_category_ids": [],
+        "holders": {
+          "count": 19476,
+          "distribution_percentage": {
+            "top_10": "20.2846",
+            "11_20": "9.806",
+            "21_40": "12.975",
+            "rest": "56.9344"
+          },
+          "last_updated": "2026-12-10T14:25:41Z"
+        },
+        "mint_authority": "no",
+        "freeze_authority": "no",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "developer_address": "bwamJzztZsepfkteWRChggmXuiiCQvpLqPietdNfSXa",
+        "developer_holding_percentage": "0.0",
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-10-07T01:44:30.000Z",
+          "migrated_destination_pool_address": "Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,715 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "推しスカウト API",
+    "version": "0.1.0",
+    "description": "CoinGecko のデータから、銘柄ごとのキャラ（性格・機嫌）を作る。"
+  },
+  "components": {
+    "schemas": {
+      "CharacterReport": {
+        "type": "object",
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/TokenSnapshot"
+          },
+          "personality": {
+            "$ref": "#/components/schemas/Personality"
+          },
+          "mood": {
+            "$ref": "#/components/schemas/Mood"
+          },
+          "attribution": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "url"
+            ]
+          }
+        },
+        "required": [
+          "snapshot",
+          "personality",
+          "mood",
+          "attribution"
+        ]
+      },
+      "TokenSnapshot": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "coingeckoCoinId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "meme",
+              "defi",
+              "stable",
+              "tokenized_stock",
+              "other"
+            ]
+          },
+          "fetchedAt": {
+            "type": "string"
+          },
+          "priceUsd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "liquidityUsd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "volume24hUsd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "top10HolderPct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "holderCount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "priceChange": {
+            "type": "object",
+            "properties": {
+              "h1": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "h6": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "h24": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "h1",
+              "h6",
+              "h24"
+            ]
+          },
+          "trades1h": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "buys": {
+                "type": "number"
+              },
+              "sells": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "buys",
+              "sells"
+            ]
+          },
+          "poolCreatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "address",
+          "name",
+          "symbol",
+          "imageUrl",
+          "coingeckoCoinId",
+          "category",
+          "fetchedAt",
+          "priceUsd",
+          "liquidityUsd",
+          "volume24hUsd",
+          "top10HolderPct",
+          "holderCount",
+          "priceChange",
+          "trades1h",
+          "poolCreatedAt"
+        ]
+      },
+      "Personality": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "meme",
+              "defi",
+              "stable",
+              "tokenized_stock",
+              "other"
+            ]
+          },
+          "hue": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360
+          },
+          "traits": {
+            "type": "object",
+            "properties": {
+              "shy": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "selfish": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "moody": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "newborn": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "popular": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "trait": {
+                  "type": "string",
+                  "enum": [
+                    "shy",
+                    "selfish",
+                    "moody",
+                    "newborn",
+                    "popular"
+                  ]
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "label": {
+                  "type": "string"
+                },
+                "display": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "trait",
+                "score",
+                "label",
+                "display",
+                "source"
+              ]
+            }
+          }
+        },
+        "required": [
+          "address",
+          "name",
+          "symbol",
+          "category",
+          "hue",
+          "traits",
+          "evidence"
+        ]
+      },
+      "Mood": {
+        "type": "object",
+        "properties": {
+          "expression": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "smile",
+              "shy",
+              "smug",
+              "anxious",
+              "teary",
+              "sleepy",
+              "sick"
+            ]
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "warning",
+              "critical"
+            ]
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "liquidity_drain",
+                    "heavy_selling"
+                  ]
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "warning",
+                    "critical"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "severity",
+                "message"
+              ]
+            }
+          },
+          "suggestRetreat": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expression",
+          "health",
+          "alerts",
+          "suggestRetreat"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "死活確認",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/scout": {
+      "get": {
+        "operationId": "scout",
+        "summary": "銘柄からキャラ（性格・機嫌・根拠の数値）を作る",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "銘柄名・シンボル・Solana のトークンアドレス",
+              "example": "TSLAx"
+            },
+            "required": true,
+            "description": "銘柄名・シンボル・Solana のトークンアドレス",
+            "name": "q",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "キャラ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharacterReport"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "銘柄が見つからない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバー設定の不備",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "CoinGecko からの取得に失敗",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health-check": {
+      "post": {
+        "operationId": "healthCheck",
+        "summary": "推しの体調を、前回の TokenSnapshot と比べて判定する",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "minLength": 32,
+                    "maxLength": 44
+                  },
+                  "previous": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "address": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "symbol": {
+                        "type": "string"
+                      },
+                      "imageUrl": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "coingeckoCoinId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "category": {
+                        "type": "string",
+                        "enum": [
+                          "meme",
+                          "defi",
+                          "stable",
+                          "tokenized_stock",
+                          "other"
+                        ]
+                      },
+                      "fetchedAt": {
+                        "type": "string"
+                      },
+                      "priceUsd": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "liquidityUsd": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "volume24hUsd": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "top10HolderPct": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "holderCount": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "priceChange": {
+                        "type": "object",
+                        "properties": {
+                          "h1": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "h6": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "h24": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "h1",
+                          "h6",
+                          "h24"
+                        ]
+                      },
+                      "trades1h": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "buys": {
+                            "type": "number"
+                          },
+                          "sells": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "buys",
+                          "sells"
+                        ]
+                      },
+                      "poolCreatedAt": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "address",
+                      "name",
+                      "symbol",
+                      "imageUrl",
+                      "coingeckoCoinId",
+                      "category",
+                      "fetchedAt",
+                      "priceUsd",
+                      "liquidityUsd",
+                      "volume24hUsd",
+                      "top10HolderPct",
+                      "holderCount",
+                      "priceChange",
+                      "trades1h",
+                      "poolCreatedAt"
+                    ],
+                    "description": "前回の TokenSnapshot。localStorage に保存したものを渡す。初回は null"
+                  }
+                },
+                "required": [
+                  "address",
+                  "previous"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "いまの機嫌と体調",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharacterReport"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "銘柄が見つからない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバー設定の不備",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "CoinGecko からの取得に失敗",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

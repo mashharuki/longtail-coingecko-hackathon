@@ -1,0 +1,408 @@
+{
+  "fetchedAt": "2026-12-10T14:26:05.567Z",
+  "token": {
+    "data": {
+      "id": "solana_A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL",
+      "type": "token",
+      "attributes": {
+        "address": "A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL",
+        "name": "Quantum Pepe",
+        "symbol": "QEPE",
+        "decimals": 6,
+        "image_url": "https://assets.geckoterminal.com/sw0fw9thlxak2tzzevt84bio2smz",
+        "coingecko_coin_id": null,
+        "total_supply": "966066099311973.0",
+        "normalized_total_supply": "966066099.311973",
+        "price_usd": "0.0005994546563",
+        "fdv_usd": "579112.821563533",
+        "total_reserve_in_usd": "52758.2139161028109951802244154",
+        "volume_usd": {
+          "h24": "7011346.93397074"
+        },
+        "market_cap_usd": null,
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-12-09T23:20:45.000Z",
+          "migrated_destination_pool_address": "ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG"
+        }
+      },
+      "relationships": {
+        "top_pools": {
+          "data": [
+            {
+              "id": "solana_ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG",
+              "type": "pool"
+            },
+            {
+              "id": "solana_5VwtPKDteHUsxxMo51Jv7gKY62LkR5ufKjUEvhNoM4Wk",
+              "type": "pool"
+            },
+            {
+              "id": "solana_AkJmympdRVvirm7UtMTfyMzt9zUDAZkndxDZqvAypSeL",
+              "type": "pool"
+            }
+          ]
+        }
+      }
+    },
+    "included": [
+      {
+        "id": "solana_ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.000599454656338706331306996103368359017094602139177908791184962528",
+          "base_token_price_native_currency": "0.00000995116351864739",
+          "quote_token_price_usd": "48473.71985577766715656208777107540767038649952235157972829944",
+          "quote_token_price_native_currency": "802.569047794208",
+          "base_token_price_quote_token": "0.00000001239913693",
+          "quote_token_price_base_token": "80650774.7853084",
+          "address": "ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG",
+          "name": "QEPE / WBTC",
+          "pool_created_at": "2026-12-09T23:20:45Z",
+          "token_price_usd": "0.000599454656338706331306996103368359017094602139177908791184962528",
+          "fdv_usd": "579057.381987506",
+          "market_cap_usd": null,
+          "price_change_percentage": {
+            "m5": "-0.38",
+            "m15": "-4.76",
+            "m30": "-3.92",
+            "h1": "-7.98",
+            "h6": "12.86",
+            "h24": "1420.67"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 18,
+              "sells": 10,
+              "buyers": 16,
+              "sellers": 7,
+              "unique_traders": 22
+            },
+            "m15": {
+              "buys": 156,
+              "sells": 86,
+              "buyers": 101,
+              "sellers": 64,
+              "unique_traders": 154
+            },
+            "m30": {
+              "buys": 392,
+              "sells": 278,
+              "buyers": 232,
+              "sellers": 200,
+              "unique_traders": 383
+            },
+            "h1": {
+              "buys": 1038,
+              "sells": 700,
+              "buyers": 519,
+              "sellers": 451,
+              "unique_traders": 809
+            },
+            "h6": {
+              "buys": 6584,
+              "sells": 5037,
+              "buyers": 2259,
+              "sellers": 2244,
+              "unique_traders": 3341
+            },
+            "h24": {
+              "buys": 63790,
+              "sells": 43671,
+              "buyers": 12364,
+              "sellers": 10264,
+              "unique_traders": 13876
+            }
+          },
+          "volume_usd": {
+            "m5": "694.2438139431",
+            "m15": "10705.4236918467",
+            "m30": "37720.161021256",
+            "h1": "117224.217539252",
+            "h6": "706159.665176798",
+            "h24": "5730193.08339163"
+          },
+          "reserve_in_usd": "94548.5091"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "pumpswap",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_5VwtPKDteHUsxxMo51Jv7gKY62LkR5ufKjUEvhNoM4Wk",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.000600953076998675674505868049208516714401315544770552442185752883",
+          "base_token_price_native_currency": "0.00000995116356202789",
+          "quote_token_price_usd": "60.390232345449418144959135696508414506807027209",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.000009951163562",
+          "quote_token_price_base_token": "100490.761082035",
+          "address": "5VwtPKDteHUsxxMo51Jv7gKY62LkR5ufKjUEvhNoM4Wk",
+          "name": "QEPE / SOL",
+          "pool_created_at": "2026-12-10T00:50:42Z",
+          "token_price_usd": "0.000600953076998675674505868049208516714401315544770552442185752883",
+          "fdv_usd": "580560.394966918",
+          "market_cap_usd": null,
+          "price_change_percentage": {
+            "m5": "-4.05",
+            "m15": "1.25",
+            "m30": "3.26",
+            "h1": "-6.28",
+            "h6": "3.85",
+            "h24": "37.91"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 10,
+              "sells": 9,
+              "buyers": 9,
+              "sellers": 8,
+              "unique_traders": 16
+            },
+            "m15": {
+              "buys": 26,
+              "sells": 49,
+              "buyers": 21,
+              "sellers": 39,
+              "unique_traders": 59
+            },
+            "m30": {
+              "buys": 37,
+              "sells": 69,
+              "buyers": 30,
+              "sellers": 57,
+              "unique_traders": 84
+            },
+            "h1": {
+              "buys": 95,
+              "sells": 129,
+              "buyers": 74,
+              "sellers": 90,
+              "unique_traders": 151
+            },
+            "h6": {
+              "buys": 657,
+              "sells": 780,
+              "buyers": 370,
+              "sellers": 451,
+              "unique_traders": 734
+            },
+            "h24": {
+              "buys": 4040,
+              "sells": 3621,
+              "buyers": 1632,
+              "sellers": 1542,
+              "unique_traders": 2606
+            }
+          },
+          "volume_usd": {
+            "m5": "1016.972717788",
+            "m15": "6135.9300955407",
+            "m30": "9375.0200751498",
+            "h1": "25537.154615095",
+            "h6": "120387.381852974",
+            "h24": "692015.579414524"
+          },
+          "reserve_in_usd": "44183.0037"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "meteora",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_AkJmympdRVvirm7UtMTfyMzt9zUDAZkndxDZqvAypSeL",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.00060790834899677838353423264467303099741447330536897547002275952",
+          "base_token_price_native_currency": "0.00000998307652089362",
+          "quote_token_price_usd": "60.460388009810481824974422139731039180188539536",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.000009983076521",
+          "quote_token_price_base_token": "100169.521680726",
+          "address": "AkJmympdRVvirm7UtMTfyMzt9zUDAZkndxDZqvAypSeL",
+          "name": "QEPE / SOL",
+          "pool_created_at": "2026-12-10T00:44:36Z",
+          "token_price_usd": "0.00060790834899677838353423264467303099741447330536897547002275952",
+          "fdv_usd": "591458.379025651",
+          "market_cap_usd": null,
+          "price_change_percentage": {
+            "m5": "0.74",
+            "m15": "7.37",
+            "m30": "3.21",
+            "h1": "-6.89",
+            "h6": "3.31",
+            "h24": "88.92"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 9,
+              "sells": 8,
+              "buyers": 9,
+              "sellers": 7,
+              "unique_traders": 15
+            },
+            "m15": {
+              "buys": 26,
+              "sells": 35,
+              "buyers": 23,
+              "sellers": 25,
+              "unique_traders": 46
+            },
+            "m30": {
+              "buys": 46,
+              "sells": 53,
+              "buyers": 39,
+              "sellers": 39,
+              "unique_traders": 73
+            },
+            "h1": {
+              "buys": 138,
+              "sells": 148,
+              "buyers": 100,
+              "sellers": 96,
+              "unique_traders": 179
+            },
+            "h6": {
+              "buys": 873,
+              "sells": 1014,
+              "buyers": 390,
+              "sellers": 514,
+              "unique_traders": 800
+            },
+            "h24": {
+              "buys": 5650,
+              "sells": 5269,
+              "buyers": 1671,
+              "sellers": 1718,
+              "unique_traders": 2832
+            }
+          },
+          "volume_usd": {
+            "m5": "87.7363178351",
+            "m15": "763.0201324178",
+            "m30": "1135.3117047379",
+            "h1": "3240.4371024999",
+            "h6": "15119.7758512629",
+            "h24": "140594.462173204"
+          },
+          "reserve_in_usd": "2986.7346"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "meteora-dlmm-pro",
+              "type": "dex"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "info": {
+    "data": {
+      "id": "solana_A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL",
+      "type": "token",
+      "attributes": {
+        "address": "A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL",
+        "name": "Quantum Pepe",
+        "symbol": "QEPE",
+        "decimals": 6,
+        "image_url": "https://assets.geckoterminal.com/sw0fw9thlxak2tzzevt84bio2smz",
+        "image": {
+          "thumb": "https://assets.geckoterminal.com/3vfozgtqvo75namc1755btxi20uk",
+          "small": "https://assets.geckoterminal.com/6esjtl6h7kjyog6szk341v8orf1n",
+          "large": "https://assets.geckoterminal.com/sw0fw9thlxak2tzzevt84bio2smz"
+        },
+        "banner_image_url": null,
+        "coingecko_coin_id": null,
+        "websites": [],
+        "discord_url": null,
+        "farcaster_url": null,
+        "zora_url": null,
+        "telegram_handle": null,
+        "twitter_handle": "i/status/2130803819655360619",
+        "description": null,
+        "gt_score": 57.66233766233766,
+        "gt_score_details": {
+          "pool": 37.143,
+          "transaction": 100,
+          "creation": 0,
+          "info": 40,
+          "holders": 62.5
+        },
+        "gt_verified": false,
+        "categories": [
+          "Pepe"
+        ],
+        "gt_category_ids": [
+          "pepe"
+        ],
+        "holders": {
+          "count": null,
+          "distribution_percentage": null,
+          "last_updated": "2026-12-10T14:25:49Z"
+        },
+        "mint_authority": null,
+        "freeze_authority": null,
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "developer_address": "FZE77ZL6k7GhmBfwcxJSUkGAMKzCXiJ3RNcrbbRUPLJh",
+        "developer_holding_percentage": "0.0",
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-12-09T23:20:45.000Z",
+          "migrated_destination_pool_address": "ctAdHpqLb6XFdKMjhKHRnv28uP6pe3f66ABUDv7CKhG"
+        }
+      }
+    }
+  }
+}

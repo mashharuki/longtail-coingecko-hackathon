@@ -1,0 +1,415 @@
+{
+  "fetchedAt": "2026-12-10T14:26:05.567Z",
+  "token": {
+    "data": {
+      "id": "solana_63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
+      "type": "token",
+      "attributes": {
+        "address": "63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
+        "name": "Lean Directory",
+        "symbol": "LDR",
+        "decimals": 6,
+        "image_url": "https://coin-images.coingecko.com/coins/images/102180638/large/3wayc6rm6j1rrlmuc50femsmkflj.?1796871465",
+        "coingecko_coin_id": "lean-directory",
+        "total_supply": "950223353739181.0",
+        "normalized_total_supply": "950223353.739181",
+        "price_usd": "0.00009725189644",
+        "fdv_usd": "92411.0231957146",
+        "total_reserve_in_usd": "12017.6523629430909906759097694",
+        "volume_usd": {
+          "h24": "355002.375208743"
+        },
+        "market_cap_usd": "92411.0231957146",
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-12-09T05:45:25.000Z",
+          "migrated_destination_pool_address": "BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ"
+        }
+      },
+      "relationships": {
+        "top_pools": {
+          "data": [
+            {
+              "id": "solana_BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ",
+              "type": "pool"
+            },
+            {
+              "id": "solana_C9HVctNcuypfDrG7D9oMczfnKzrvihUctzFW6UM7eJW1",
+              "type": "pool"
+            },
+            {
+              "id": "solana_D6thCAeayBq4M24VACurZrqJqAc3s1TfkTY5xJubzaCj",
+              "type": "pool"
+            }
+          ]
+        }
+      }
+    },
+    "included": [
+      {
+        "id": "solana_BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.000097251896443159554006654522523453625250490157104904755493697224",
+          "base_token_price_native_currency": "0.00000159624250987682",
+          "quote_token_price_usd": "60.594644741094519907199175917574877485652129208",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.00000159624251",
+          "quote_token_price_base_token": "626471.224649423",
+          "address": "BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ",
+          "name": "LDR / SOL",
+          "pool_created_at": "2026-12-09T05:45:26Z",
+          "token_price_usd": "0.000097251896443159554006654522523453625250490157104904755493697224",
+          "fdv_usd": "92411.0231927123",
+          "market_cap_usd": "92411.0231927123",
+          "price_change_percentage": {
+            "m5": "1.1",
+            "m15": "-3.07",
+            "m30": "-9.53",
+            "h1": "-12.47",
+            "h6": "6.5",
+            "h24": "-50.8"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 4,
+              "sells": 1,
+              "buyers": 4,
+              "sellers": 1,
+              "unique_traders": 5
+            },
+            "m15": {
+              "buys": 17,
+              "sells": 9,
+              "buyers": 16,
+              "sellers": 8,
+              "unique_traders": 24
+            },
+            "m30": {
+              "buys": 24,
+              "sells": 26,
+              "buyers": 21,
+              "sellers": 19,
+              "unique_traders": 38
+            },
+            "h1": {
+              "buys": 73,
+              "sells": 69,
+              "buyers": 52,
+              "sellers": 51,
+              "unique_traders": 87
+            },
+            "h6": {
+              "buys": 480,
+              "sells": 467,
+              "buyers": 228,
+              "sellers": 276,
+              "unique_traders": 392
+            },
+            "h24": {
+              "buys": 4115,
+              "sells": 3537,
+              "buyers": 1454,
+              "sellers": 1442,
+              "unique_traders": 1896
+            }
+          },
+          "volume_usd": {
+            "m5": "98.1621144025",
+            "m15": "1320.9016590342",
+            "m30": "2196.5029363286",
+            "h1": "4938.862995255",
+            "h6": "35845.0186211805",
+            "h24": "333466.153383222"
+          },
+          "reserve_in_usd": "21271.8431"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "pumpswap",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_C9HVctNcuypfDrG7D9oMczfnKzrvihUctzFW6UM7eJW1",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.000095104786627953540157779506911884476324266099554973466697855874",
+          "base_token_price_native_currency": "0.0000015965822914673",
+          "quote_token_price_usd": "60.426504506632067171702506324588433571641901922",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.000001596582291",
+          "quote_token_price_base_token": "626337.900241255",
+          "address": "C9HVctNcuypfDrG7D9oMczfnKzrvihUctzFW6UM7eJW1",
+          "name": "LDR / SOL",
+          "pool_created_at": "2026-12-09T08:54:29Z",
+          "token_price_usd": "0.000095104786627953540157779506911884476324266099554973466697855874",
+          "fdv_usd": "90370.7893082078",
+          "market_cap_usd": "90370.7893082078",
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "-8.95",
+            "m30": "-8.84",
+            "h1": "-16.03",
+            "h6": "3.06",
+            "h24": "-53.91"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m15": {
+              "buys": 0,
+              "sells": 6,
+              "buyers": 0,
+              "sellers": 6,
+              "unique_traders": 6
+            },
+            "m30": {
+              "buys": 3,
+              "sells": 8,
+              "buyers": 3,
+              "sellers": 8,
+              "unique_traders": 11
+            },
+            "h1": {
+              "buys": 13,
+              "sells": 16,
+              "buyers": 10,
+              "sellers": 14,
+              "unique_traders": 23
+            },
+            "h6": {
+              "buys": 106,
+              "sells": 75,
+              "buyers": 58,
+              "sellers": 60,
+              "unique_traders": 101
+            },
+            "h24": {
+              "buys": 662,
+              "sells": 547,
+              "buyers": 334,
+              "sellers": 296,
+              "unique_traders": 505
+            }
+          },
+          "volume_usd": {
+            "m5": "0.0",
+            "m15": "117.4836957435",
+            "m30": "201.5017951106",
+            "h1": "413.1926460591",
+            "h6": "2573.9245740427",
+            "h24": "20388.1973604375"
+          },
+          "reserve_in_usd": "931.7808"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "meteora",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_D6thCAeayBq4M24VACurZrqJqAc3s1TfkTY5xJubzaCj",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "0.00009728086974743303823329250512720318595809149666417887227646646",
+          "base_token_price_native_currency": "0.0000015965822914673",
+          "quote_token_price_usd": "60.426504506632067171702506324588433571641901922",
+          "quote_token_price_native_currency": "1.0",
+          "base_token_price_quote_token": "0.000001596582291",
+          "quote_token_price_base_token": "626337.900241255",
+          "address": "D6thCAeayBq4M24VACurZrqJqAc3s1TfkTY5xJubzaCj",
+          "name": "LDR / SOL",
+          "pool_created_at": "2026-12-10T06:37:48Z",
+          "token_price_usd": "0.00009728086974743303823329250512720318595809149666417887227646646",
+          "fdv_usd": "92438.5543085094",
+          "market_cap_usd": "92438.5543085094",
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "-8.49",
+            "m30": "-8.87",
+            "h1": "-8.23",
+            "h6": "6.92",
+            "h24": "0.58"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m15": {
+              "buys": 0,
+              "sells": 3,
+              "buyers": 0,
+              "sellers": 3,
+              "unique_traders": 3
+            },
+            "m30": {
+              "buys": 3,
+              "sells": 5,
+              "buyers": 3,
+              "sellers": 5,
+              "unique_traders": 8
+            },
+            "h1": {
+              "buys": 6,
+              "sells": 6,
+              "buyers": 6,
+              "sellers": 6,
+              "unique_traders": 11
+            },
+            "h6": {
+              "buys": 22,
+              "sells": 9,
+              "buyers": 15,
+              "sellers": 9,
+              "unique_traders": 22
+            },
+            "h24": {
+              "buys": 58,
+              "sells": 47,
+              "buyers": 40,
+              "sellers": 40,
+              "unique_traders": 71
+            }
+          },
+          "volume_usd": {
+            "m5": "0.0",
+            "m15": "32.5941961513",
+            "m30": "54.9790071211",
+            "h1": "61.4088292643",
+            "h6": "145.2597528712",
+            "h24": "421.8018103225"
+          },
+          "reserve_in_usd": "1080.6319"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_So11111111111111111111111111111111111111112",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "meteora-damm-v2",
+              "type": "dex"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "info": {
+    "data": {
+      "id": "solana_63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
+      "type": "token",
+      "attributes": {
+        "address": "63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
+        "name": "Lean Directory",
+        "symbol": "LDR",
+        "decimals": 6,
+        "image_url": "https://coin-images.coingecko.com/coins/images/102180638/large/3wayc6rm6j1rrlmuc50femsmkflj.?1796871465",
+        "image": {
+          "thumb": "https://coin-images.coingecko.com/coins/images/102180638/thumb/3wayc6rm6j1rrlmuc50femsmkflj.?1796871465",
+          "small": "https://coin-images.coingecko.com/coins/images/102180638/small/3wayc6rm6j1rrlmuc50femsmkflj.?1796871465",
+          "large": "https://coin-images.coingecko.com/coins/images/102180638/large/3wayc6rm6j1rrlmuc50femsmkflj.?1796871465"
+        },
+        "banner_image_url": null,
+        "coingecko_coin_id": "lean-directory",
+        "websites": [
+          "https://lean.directory"
+        ],
+        "discord_url": null,
+        "farcaster_url": null,
+        "zora_url": null,
+        "telegram_handle": null,
+        "twitter_handle": "leandirectory",
+        "description": "",
+        "gt_score": 68.93506493506494,
+        "gt_score_details": {
+          "pool": 54.286,
+          "transaction": 64,
+          "creation": 0,
+          "info": 100,
+          "holders": 78.75
+        },
+        "gt_verified": true,
+        "categories": [
+          "Pump Fun"
+        ],
+        "gt_category_ids": [
+          "pump-fun"
+        ],
+        "holders": {
+          "count": 1060,
+          "distribution_percentage": {
+            "top_10": "27.2765",
+            "11_20": "11.1807",
+            "21_40": "14.2624",
+            "rest": "47.2804"
+          },
+          "last_updated": "2026-12-10T14:25:56Z"
+        },
+        "mint_authority": "no",
+        "freeze_authority": "no",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "developer_address": "95jiSVB3VGV3TXQMEP9DbhC8ANtxTgfKcGNwsPRcdbYK",
+        "developer_holding_percentage": "0.0",
+        "launchpad_details": {
+          "graduation_percentage": 100,
+          "completed": true,
+          "completed_at": "2026-12-09T05:45:25.000Z",
+          "migrated_destination_pool_address": "BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ"
+        }
+      }
+    }
+  }
+}

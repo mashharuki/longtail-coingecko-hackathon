@@ -1,4 +1,8 @@
-import { handle } from '@hono/aws-lambda'
-import app from './app'
+import { handle } from "@hono/aws-lambda";
+import { createApp } from "./app.ts";
+import { createCoinGeckoClient } from "./coingecko-client.ts";
 
-export const handler = handle(app)
+const apiKey = process.env.COINGECKO_API_KEY;
+export const handler = handle(
+  createApp({ client: apiKey ? createCoinGeckoClient({ apiKey }) : null }),
+);

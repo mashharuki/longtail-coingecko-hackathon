@@ -1,0 +1,405 @@
+{
+  "fetchedAt": "2026-12-10T14:26:05.567Z",
+  "token": {
+    "data": {
+      "id": "solana_XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+      "type": "token",
+      "attributes": {
+        "address": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+        "name": "Tesla xStock",
+        "symbol": "TSLAx",
+        "decimals": 8,
+        "image_url": "https://coin-images.coingecko.com/coins/images/55638/large/Ticker_TSLA__Company_Name_Tesla_Inc.__size_200x200_2x.png?1746863299",
+        "coingecko_coin_id": "tesla-xstock",
+        "total_supply": "22963263993078.0",
+        "normalized_total_supply": "229632.63993078",
+        "price_usd": "350.8200030294",
+        "fdv_usd": "80559723.4361753",
+        "total_reserve_in_usd": "2015870.1137898103354912084",
+        "volume_usd": {
+          "h24": "2837273.27802675"
+        },
+        "market_cap_usd": "56180661.2255774"
+      },
+      "relationships": {
+        "top_pools": {
+          "data": [
+            {
+              "id": "solana_8aDaBQkTrS6HVMjyc6EZebgdiaXhLYGriDWKWWp1NpFF",
+              "type": "pool"
+            },
+            {
+              "id": "solana_HHQUnUbmWLrYzkscDY1C3deEFbGtiGBGoHjpANogmvum",
+              "type": "pool"
+            },
+            {
+              "id": "solana_8k2c9Kiavx5pbWc2dmzhL7vFp11sLgMcKFfSueq8haAh",
+              "type": "pool"
+            }
+          ]
+        }
+      }
+    },
+    "included": [
+      {
+        "id": "solana_8aDaBQkTrS6HVMjyc6EZebgdiaXhLYGriDWKWWp1NpFF",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "350.82000302944333481707954237850917877325786",
+          "base_token_price_native_currency": "5.81342586073458",
+          "quote_token_price_usd": "1.00592177671298800056998962680219882835002315",
+          "quote_token_price_native_currency": "0.0165854006546061",
+          "base_token_price_quote_token": "350.5146472974",
+          "quote_token_price_base_token": "0.002852947823",
+          "address": "8aDaBQkTrS6HVMjyc6EZebgdiaXhLYGriDWKWWp1NpFF",
+          "name": "TSLAx / USDC",
+          "pool_created_at": "2026-02-11T11:43:11Z",
+          "token_price_usd": "350.82000302944333481707954237850917877325786",
+          "fdv_usd": "80559723.4361654",
+          "market_cap_usd": "56180661.2255705",
+          "price_change_percentage": {
+            "m5": "0.63",
+            "m15": "0.27",
+            "m30": "0.34",
+            "h1": "-0.31",
+            "h6": "-0.3",
+            "h24": "-2.98"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 83,
+              "sells": 30,
+              "buyers": 7,
+              "sellers": 5,
+              "unique_traders": 8
+            },
+            "m15": {
+              "buys": 83,
+              "sells": 82,
+              "buyers": 7,
+              "sellers": 6,
+              "unique_traders": 9
+            },
+            "m30": {
+              "buys": 91,
+              "sells": 104,
+              "buyers": 8,
+              "sellers": 7,
+              "unique_traders": 11
+            },
+            "h1": {
+              "buys": 188,
+              "sells": 279,
+              "buyers": 12,
+              "sellers": 18,
+              "unique_traders": 25
+            },
+            "h6": {
+              "buys": 813,
+              "sells": 898,
+              "buyers": 100,
+              "sellers": 122,
+              "unique_traders": 157
+            },
+            "h24": {
+              "buys": 4229,
+              "sells": 4379,
+              "buyers": 496,
+              "sellers": 594,
+              "unique_traders": 755
+            }
+          },
+          "volume_usd": {
+            "m5": "15754.334630935",
+            "m15": "27126.0034623794",
+            "m30": "31080.1939659589",
+            "h1": "88943.9275461437",
+            "h6": "471817.727761584",
+            "h24": "1972509.70358329"
+          },
+          "reserve_in_usd": "1905735.1015"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "raydium-clmm",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_HHQUnUbmWLrYzkscDY1C3deEFbGtiGBGoHjpANogmvum",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "348.70805625894861061375009232631257372934915",
+          "base_token_price_native_currency": "5.78448255097695",
+          "quote_token_price_usd": "0.99976891378273344020107809193499866720061376",
+          "quote_token_price_native_currency": "0.0165850863447672",
+          "base_token_price_quote_token": "348.7761492904",
+          "quote_token_price_base_token": "0.002867168532",
+          "address": "HHQUnUbmWLrYzkscDY1C3deEFbGtiGBGoHjpANogmvum",
+          "name": "TSLAx / USDC",
+          "pool_created_at": "2025-06-27T12:59:33Z",
+          "token_price_usd": "348.70805625894861061375009232631257372934915",
+          "fdv_usd": "80074751.5238622",
+          "market_cap_usd": "55842451.9871709",
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "-0.33",
+            "m30": "-0.26",
+            "h1": "-0.68",
+            "h6": "-0.9",
+            "h24": "-3.57"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m15": {
+              "buys": 0,
+              "sells": 22,
+              "buyers": 0,
+              "sellers": 3,
+              "unique_traders": 3
+            },
+            "m30": {
+              "buys": 0,
+              "sells": 27,
+              "buyers": 0,
+              "sellers": 3,
+              "unique_traders": 3
+            },
+            "h1": {
+              "buys": 13,
+              "sells": 68,
+              "buyers": 6,
+              "sellers": 5,
+              "unique_traders": 8
+            },
+            "h6": {
+              "buys": 58,
+              "sells": 145,
+              "buyers": 12,
+              "sellers": 11,
+              "unique_traders": 19
+            },
+            "h24": {
+              "buys": 467,
+              "sells": 646,
+              "buyers": 55,
+              "sellers": 54,
+              "unique_traders": 87
+            }
+          },
+          "volume_usd": {
+            "m5": "0.0",
+            "m15": "1051.0558559952",
+            "m30": "1115.7780711664",
+            "h1": "4977.3867316837",
+            "h6": "9584.9732621823",
+            "h24": "75000.2598897288"
+          },
+          "reserve_in_usd": "305322.458"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "raydium-clmm",
+              "type": "dex"
+            }
+          }
+        }
+      },
+      {
+        "id": "solana_8k2c9Kiavx5pbWc2dmzhL7vFp11sLgMcKFfSueq8haAh",
+        "type": "pool",
+        "attributes": {
+          "base_token_price_usd": "349.406029072521143597952186962090601330456698834382278576422278",
+          "base_token_price_native_currency": "5.77940265368798",
+          "quote_token_price_usd": "349.51277797404138356738476562130906223700967671840506233644316",
+          "quote_token_price_native_currency": "5.78295117657204",
+          "base_token_price_quote_token": "0.999386382",
+          "quote_token_price_base_token": "1.0006139947",
+          "address": "8k2c9Kiavx5pbWc2dmzhL7vFp11sLgMcKFfSueq8haAh",
+          "name": "TSLA / TSLAx",
+          "pool_created_at": "2026-10-28T03:25:27Z",
+          "token_price_usd": "349.51277797404138356738476562130906223700967671840506233644316",
+          "fdv_usd": "80259541.8957197",
+          "market_cap_usd": "55971320.9161625",
+          "price_change_percentage": {
+            "m5": "0",
+            "m15": "-0.21",
+            "m30": "-0.54",
+            "h1": "-1.2",
+            "h6": "-0.79",
+            "h24": "-3.31"
+          },
+          "transactions": {
+            "m5": {
+              "buys": 0,
+              "sells": 0,
+              "buyers": 0,
+              "sellers": 0,
+              "unique_traders": 0
+            },
+            "m15": {
+              "buys": 9,
+              "sells": 1,
+              "buyers": 7,
+              "sellers": 1,
+              "unique_traders": 8
+            },
+            "m30": {
+              "buys": 9,
+              "sells": 2,
+              "buyers": 7,
+              "sellers": 2,
+              "unique_traders": 9
+            },
+            "h1": {
+              "buys": 17,
+              "sells": 10,
+              "buyers": 11,
+              "sellers": 3,
+              "unique_traders": 13
+            },
+            "h6": {
+              "buys": 71,
+              "sells": 54,
+              "buyers": 39,
+              "sellers": 10,
+              "unique_traders": 42
+            },
+            "h24": {
+              "buys": 635,
+              "sells": 413,
+              "buyers": 142,
+              "sellers": 83,
+              "unique_traders": 173
+            }
+          },
+          "volume_usd": {
+            "m5": "0.0",
+            "m15": "835.41664079",
+            "m30": "835.9673313079",
+            "h1": "7213.0456981768",
+            "h6": "29374.0597555125",
+            "h24": "302139.742514459"
+          },
+          "reserve_in_usd": "63124.5544"
+        },
+        "relationships": {
+          "base_token": {
+            "data": {
+              "id": "solana_TSLAqBbv4CNCnzWFeB7LmydAyEiNMJtve7DYKLpdK4S",
+              "type": "token"
+            }
+          },
+          "quote_token": {
+            "data": {
+              "id": "solana_XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+              "type": "token"
+            }
+          },
+          "dex": {
+            "data": {
+              "id": "meteora",
+              "type": "dex"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "info": {
+    "data": {
+      "id": "solana_XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+      "type": "token",
+      "attributes": {
+        "address": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+        "name": "Tesla xStock",
+        "symbol": "TSLAx",
+        "decimals": 8,
+        "image_url": "https://coin-images.coingecko.com/coins/images/55638/large/Ticker_TSLA__Company_Name_Tesla_Inc.__size_200x200_2x.png?1746863299",
+        "image": {
+          "thumb": "https://coin-images.coingecko.com/coins/images/55638/thumb/Ticker_TSLA__Company_Name_Tesla_Inc.__size_200x200_2x.png?1746863299",
+          "small": "https://coin-images.coingecko.com/coins/images/55638/small/Ticker_TSLA__Company_Name_Tesla_Inc.__size_200x200_2x.png?1746863299",
+          "large": "https://coin-images.coingecko.com/coins/images/55638/large/Ticker_TSLA__Company_Name_Tesla_Inc.__size_200x200_2x.png?1746863299"
+        },
+        "banner_image_url": null,
+        "coingecko_coin_id": "tesla-xstock",
+        "websites": [
+          "https://xstocks.com",
+          "https://backed.fi",
+          "https://assets.backed.fi"
+        ],
+        "discord_url": null,
+        "farcaster_url": null,
+        "zora_url": null,
+        "telegram_handle": "xstocksfi",
+        "twitter_handle": "xStocksFi",
+        "description": "\"For too long, investing has come with barriers. Borders. Brokers. Limitations. It’s been complicated, costly, and — for millions — out of reach. xStocks were created to change that.\n\nxStocks are tokenized stocks. They’re backed 1:1 by the underlying assets, composable with DeFi protocols, compliant with EU regulations, accessible to non-US users, and provide a legal claim to the value of the stock.\n\nxStocks enable easy access to 57 US Stocks and ETFs to regular users through top centralized and decentralized exchanges, and can be integrated with other DeFi protocols like any other token.\"",
+        "gt_score": 79.22077922077922,
+        "gt_score_details": {
+          "pool": 57.143,
+          "transaction": 100,
+          "creation": 100,
+          "info": 100,
+          "holders": 87.5
+        },
+        "gt_verified": true,
+        "categories": [
+          "Tokenized Stocks"
+        ],
+        "gt_category_ids": [
+          "tokenized-stocks"
+        ],
+        "holders": {
+          "count": 70982,
+          "distribution_percentage": {
+            "top_10": "65.9416",
+            "11_20": "9.1182",
+            "21_40": "6.1165",
+            "rest": "18.8237"
+          },
+          "last_updated": "2026-12-10T14:24:19Z"
+        },
+        "mint_authority": "yes",
+        "freeze_authority": "yes",
+        "is_honeypot": "unknown",
+        "is_nsfw": false,
+        "developer_address": "AHzD1qr4c1EUppf55kxLTXf5zPdRLE9RpRwYxwwQMpnU",
+        "developer_holding_percentage": "0.0"
+      }
+    }
+  }
+}
