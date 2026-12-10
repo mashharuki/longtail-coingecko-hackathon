@@ -23,7 +23,7 @@ brief の案とディレクトリ名が違うので、既存の名前に合わ�
 | P5 | apps/frontend：ノベルゲーム風画面、Lism、推し登録（localStorage）、ポーリング、デモ再生モード | P3, P4 | ほぼ完了（画面・登録・ポーリング・デモ再生。ウォレットと売却は P6） |
 | P6 | 売却：Wallet Adapter ＋ Jupiter Swap API（order → 署名 → execute） | P5 | 実装済み（本物の売却は未検証。JUPITER_API_KEY と、トークンを持つウォレットが必要） |
 | P8 | apps/cdk：API Gateway ＋ Lambda ＋ SSM、Vercel 接続 | P3 | 実装済み（synth とテストまで。デプロイは未実施・要確認） |
-| P9 | README（How CoinGecko / How Solana、.env.example、スクショ）、帰属表示、デモ動画 | 全部 | 未着手 |
+| P9 | README（How CoinGecko / How Solana、.env.example、スクショ）、帰属表示、デモ動画 | 全部 | README・スクリーンショット・帰属表示は完了。デモ動画と提出が残り |
 | P7 | Strands ＋ Bedrock の会話ストリーミング | P3 | 後回し候補 |
 
 ## 判断の記録
@@ -36,3 +36,4 @@ brief の案とディレクトリ名が違うので、既存の名前に合わ�
 - 2026-12-10：P5 実装。`pnpm --filter backend dev` と `pnpm --filter frontend dev` でローカル起動（キー無しは fixture モード）。台詞は P7 まで `apps/frontend/src/lib/dialogue.ts` の定型文（性格・機嫌の数値から決まる）。推しは1体で、登録時の TokenSnapshot を基準に60秒ごとに体調確認。撤退の提案までは出るが、承認ボタンと売却は P6。フォントは Google Fonts の M PLUS Rounded 1c
 - 2026-12-10：P6 実装。Jupiter Swap V2 は API キー必須なので、フロントから直接は呼ばず backend の `POST /sell/order`・`POST /sell/execute` で中継する（キーは `JUPITER_API_KEY`）。売る額はサーバー側で上限 $10、フロントは $3 固定。売る数量は core の `sellAmountRaw`（TokenSnapshot に `decimals` を追加）。ウォレットは skill の方針に従い wallet-adapter ではなく Wallet Standard を直接使う（署名だけ依頼し、送信は Jupiter の execute）。この環境では偽のウォレットで接続・承認・注文拒否の画面までを確認した。実際の取引は行っていない
 - 2026-12-11：P8 実装。`apps/cdk` に API Gateway（REST、Lambda プロキシ）＋ Lambda（Node.js 22、ARM）。キーは CDK で作らず、デプロイ前に SSM Parameter Store の SecureString（`/oshi-scout/coingecko-api-key`、`/oshi-scout/jupiter-api-key`）を手で置き、Lambda がコールドスタートで読む。CORS は Lambda 側（Hono）で `https://*.vercel.app` を既定で許可（`-c allowedOrigins=...` で変更）。ステージに 5 rps / burst 10 の絞り。削除ポリシーは全て DESTROY、ログ1日。アカウント共通の CloudWatch ロールは作らない。`cdk synth --strict` は通過。実際のデプロイと、実環境での SSM 読み込みは未検証
+- 2026-12-11：P9 の README を作成（英語。キー無しで3分で試せる手順、How CoinGecko / How Solana、スクリーンショット3枚、正直な未検証点）。残り：本物の mainnet 売却の確認、CDK の実デプロイ、Vercel 接続、デモ動画（3分以内）、Superteam Earn への提出
