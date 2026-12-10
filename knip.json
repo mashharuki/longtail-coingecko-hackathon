@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": [".claude/**"],
+  "ignoreBinaries": ["lake", "nargo"],
+  "workspaces": {
+    "packages/openapi": {},
+    "apps/api": {
+      "entry": ["scripts/*.ts"]
+    }
+  }
+}
