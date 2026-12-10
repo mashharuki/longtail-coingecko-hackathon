@@ -2,8 +2,8 @@ import type { Expression } from "../types.ts";
 
 export type BrowId = "n" | "w" | "c" | "t";
 /** open: plain eyes. lidded: half-closed lids. smileArc / closedArc: eyes drawn as one curve. */
-export type EyeState = "open" | "lidded" | "smileArc" | "closedArc";
-export type FaceFx = "tear" | "sweat" | "sheet" | "zzz" | "spark" | "lines";
+type EyeState = "open" | "lidded" | "smileArc" | "closedArc";
+type FaceFx = "tear" | "sweat" | "sheet" | "zzz" | "spark" | "lines";
 
 export interface Face {
   eyes: EyeState;

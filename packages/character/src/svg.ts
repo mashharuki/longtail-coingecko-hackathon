@@ -1,7 +1,7 @@
 const CENTER_X2 = 240;
 
 /** Mirrors an absolute M/L/Q/C/Z path across the character's vertical center line. */
-export function mirrorX(d: string): string {
+function mirrorX(d: string): string {
   if (/[^MLQCZ\d\s.-]/.test(d)) throw new Error(`mirrorX supports absolute M/L/Q/C/Z only: ${d}`);
   return d.replace(/([MLQCZ])([^MLQCZ]*)/g, (_, cmd: string, args: string) => {
     const nums = args.trim() === "" ? [] : args.trim().split(/\s+/).map(Number);

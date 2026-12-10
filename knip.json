@@ -1,11 +1,11 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignore": [".claude/**"],
-  "ignoreBinaries": ["lake", "nargo"],
   "workspaces": {
+    ".": { "entry": ["scripts/*.mjs"] },
     "packages/openapi": {},
-    "apps/api": {
-      "entry": ["scripts/*.ts"]
+    "apps/backend": {
+      "entry": ["scripts/*.ts"],
+      "ignoreDependencies": ["@hono/cli"]
     }
   }
 }

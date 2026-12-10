@@ -18,6 +18,11 @@ export interface Deps {
 
 const json = <T extends z.ZodType>(schema: T) => ({ "application/json": { schema } });
 const errorBody = json(errorSchema);
+const errorResponses = {
+  404: { description: "銘柄が見つからない", content: errorBody },
+  500: { description: "サーバー設定の不備", content: errorBody },
+  502: { description: "CoinGecko からの取得に失敗", content: errorBody },
+};
 
 const scoutRoute = createRoute({
   method: "get",
@@ -27,9 +32,7 @@ const scoutRoute = createRoute({
   request: { query: scoutQuerySchema },
   responses: {
     200: { description: "キャラ", content: json(characterReportSchema) },
-    404: { description: "銘柄が見つからない", content: errorBody },
-    500: { description: "サーバー設定の不備", content: errorBody },
-    502: { description: "CoinGecko からの取得に失敗", content: errorBody },
+    ...errorResponses,
   },
 });
 
@@ -41,9 +44,7 @@ const healthCheckRoute = createRoute({
   request: { body: { required: true, content: json(healthCheckBodySchema) } },
   responses: {
     200: { description: "いまの機嫌と体調", content: json(characterReportSchema) },
-    404: { description: "銘柄が見つからない", content: errorBody },
-    500: { description: "サーバー設定の不備", content: errorBody },
-    502: { description: "CoinGecko からの取得に失敗", content: errorBody },
+    ...errorResponses,
   },
 });
 
