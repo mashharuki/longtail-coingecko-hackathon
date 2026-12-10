@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "integrating-jupiter": {
+      "commit": "a2211e3f6a7caa03310c7a9a8d816e723b0bdc5f",
+      "computedHash": "1c152972d26766ab594c65e38c6e4914dc500feb30daa84653bbadcc11e9e612",
+      "skillPath": "skills/integrating-jupiter/SKILL.md",
+      "source": "jup-ag/agent-skills",
+      "sourceType": "github"
+    },
+    "jupiter-lend": {
+      "commit": "a2211e3f6a7caa03310c7a9a8d816e723b0bdc5f",
+      "computedHash": "d6abe3b488b90f64253d9d36aa0ead603969986fc60bc9a6a96c462b5d36b4c4",
+      "skillPath": "skills/jupiter-lend/SKILL.md",
+      "source": "jup-ag/agent-skills",
+      "sourceType": "github"
+    },
+    "jupiter-swap-migration": {
+      "commit": "a2211e3f6a7caa03310c7a9a8d816e723b0bdc5f",
+      "computedHash": "ecff67763e3b744d45535b1aa208b12d9145010fafb35efec8a2fe46c6bb4d8f",
+      "skillPath": "skills/jupiter-swap-migration/SKILL.md",
+      "source": "jup-ag/agent-skills",
+      "sourceType": "github"
+    },
+    "jupiter-vrfd": {
+      "commit": "a2211e3f6a7caa03310c7a9a8d816e723b0bdc5f",
+      "computedHash": "6bef6cc75511a08b876348574e3391b02bab9b3ccf539113151974a036731ba8",
+      "skillPath": "skills/jupiter-vrfd/SKILL.md",
+      "source": "jup-ag/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
