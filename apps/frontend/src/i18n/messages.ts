@@ -6,7 +6,7 @@ export const ja = {
   "network.mainnet": "Mainnet",
   "network.devnet": "テストネット（devnet）",
   "network.banner":
-    "テストネットモード：撤退は devnet のテスト取引になり、何も売りません。相場データは mainnet のものです",
+    "テストネットモード：撤退は devnet のテストスワップ（{sol} SOL → devUSDC）になります。テスト用のトークンで、価値はありません。相場データは mainnet のものです",
   "menu.open": "メニューを開く",
   "menu.close": "メニューを閉じる",
   "menu.source": "ソースコード",
@@ -59,9 +59,9 @@ export const ja = {
   "retreat.connect": "{wallet} を接続",
   "retreat.noWallet": "Solana ウォレット（Phantom など）が見つかりません。",
   "retreat.testBody":
-    "{symbol} の撤退を、devnet のテスト取引として記録します。何も売らず、トークンも動きません。ウォレットでの署名と送信までを試せます。",
-  "retreat.testApprove": "テスト取引に署名",
-  "retreat.testSent": "テスト取引を送信しました。",
+    "{symbol} を手放す代わりに、Orca の devnet のテスト用プールで、{sol} SOL（devnet）を devUSDC に替えます。本物のスワップですが、テスト用のトークンで価値はありません。",
+  "retreat.testApprove": "テストスワップに署名",
+  "retreat.testSent": "テストスワップを送信しました（{in} SOL → 約 {out} devUSDC）。",
   "retreat.faucet": "手数料用の devnet SOL が必要です。",
   "retreat.noWalletDevnet": "devnet に対応した Solana ウォレットが見つかりません。",
   "retreat.approve": "売却を承認",
@@ -83,7 +83,11 @@ export const ja = {
   "err.executeFailed": "売却を実行できませんでした",
   "err.swapFailed": "売却に失敗しました（コード {code}）",
   "err.rejected": "署名されませんでした。売却は行われていません",
-  "err.testTxFailed": "テスト取引に失敗しました。手数料用の devnet SOL が足りないかもしれません",
+  "err.testTxFailed":
+    "テストスワップに失敗しました。devnet SOL が足りないか、プールの状態が変わったかもしれません",
+  "err.devnetSolShort":
+    "devnet SOL が足りません（約 0.02 SOL が必要）。下の faucet で受け取ってください",
+  "err.noTestPool": "devnet に使えるテスト用プールが見つかりませんでした",
   "err.walletConnect": "ウォレットに接続できませんでした",
 } as const;
 
@@ -96,7 +100,7 @@ export const en: Record<MessageKey, string> = {
   "network.mainnet": "Mainnet",
   "network.devnet": "Testnet (devnet)",
   "network.banner":
-    "Testnet mode: retreat sends a test transaction on devnet and sells nothing. Market data is from mainnet.",
+    "Testnet mode: retreat sends a test swap on devnet ({sol} SOL → devUSDC) with test tokens that have no value. Market data is from mainnet.",
   "menu.open": "Open menu",
   "menu.close": "Close menu",
   "menu.source": "Source code",
@@ -150,9 +154,9 @@ export const en: Record<MessageKey, string> = {
   "retreat.connect": "Connect {wallet}",
   "retreat.noWallet": "No Solana wallet (Phantom, etc.) found.",
   "retreat.testBody":
-    "Record the retreat for {symbol} as a test transaction on devnet. Nothing is sold and no tokens move. It lets you try wallet signing and sending.",
-  "retreat.testApprove": "Sign test transaction",
-  "retreat.testSent": "Test transaction sent.",
+    "Instead of selling {symbol}, swap {sol} devnet SOL into devUSDC on Orca's test pool. It is a real swap on devnet, but with test tokens that have no value.",
+  "retreat.testApprove": "Sign test swap",
+  "retreat.testSent": "Test swap sent ({in} SOL → about {out} devUSDC).",
   "retreat.faucet": "You need a little devnet SOL for the fee.",
   "retreat.noWalletDevnet": "No Solana wallet with devnet support found.",
   "retreat.approve": "Approve sale",
@@ -174,6 +178,9 @@ export const en: Record<MessageKey, string> = {
   "err.executeFailed": "Couldn't execute the sale",
   "err.swapFailed": "The sale failed (code {code})",
   "err.rejected": "Not signed. Nothing was sold",
-  "err.testTxFailed": "The test transaction failed. You may be out of devnet SOL for the fee",
+  "err.testTxFailed": "The test swap failed. You may be out of devnet SOL, or the pool changed",
+  "err.devnetSolShort":
+    "Not enough devnet SOL (about 0.02 SOL needed). Get some from the faucet below",
+  "err.noTestPool": "No usable test pool was found on devnet",
   "err.walletConnect": "Couldn't connect to the wallet",
 };

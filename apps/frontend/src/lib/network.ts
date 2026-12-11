@@ -1,8 +1,8 @@
 /**
  * 取引をどのネットワークに出すか。
  * - mainnet：本物の売却（Jupiter）。
- * - devnet（テストネット）：テスト取引。Jupiter は devnet で動かない（流動性がない）ので、スワップはせず、
- *   Memo を書くだけの取引を署名・送信して、ウォレットと送信までの流れを無料で通せるようにする。
+ * - devnet（テストネット）：テストスワップ。Jupiter は devnet にプログラムがない（README）ので、
+ *   Orca のテスト用プールで、少額の devnet SOL を devUSDC に替える。本物のスワップだが、価値のないテスト用トークン。
  * 相場データ（CoinGecko）は、どちらでも mainnet のもの。
  */
 export const NETWORKS = ["mainnet", "devnet"] as const;
@@ -24,9 +24,4 @@ export function explorerTxUrl(signature: string, network: Network): string {
   return network === "devnet"
     ? `https://explorer.solana.com/tx/${signature}?cluster=devnet`
     : `https://solscan.io/tx/${signature}`;
-}
-
-/** テスト取引に残す文字列。長すぎると Memo の上限を超えるので切る。 */
-export function testMemo(symbol: string): string {
-  return `oshi-scout:test-retreat:${symbol}`.slice(0, 100);
 }

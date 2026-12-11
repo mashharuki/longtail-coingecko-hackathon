@@ -14,6 +14,8 @@ type ErrorKind =
   | "swapFailed"
   | "rejected"
   | "testTxFailed"
+  | "devnetSolShort"
+  | "noTestPool"
   | "walletConnect";
 
 export interface AppError {

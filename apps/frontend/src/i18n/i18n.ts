@@ -19,6 +19,8 @@ export interface I18n {
   pct: (n: number) => string;
   /** 符号つき。-0.31 -> "-0.31%"、5 -> "+5%" */
   signedPct: (n: number) => string;
+  /** 数量（小数は最大 `maxFraction` 桁）。例: 0.2243 */
+  amount: (n: number, maxFraction?: number) => string;
   /** 0..1 の比率を整数のパーセントに */
   ratio: (n: number) => string;
   days: (n: number) => string;
@@ -46,6 +48,8 @@ export function createI18n(lang: Lang): I18n {
       }).format(n),
     pct: (n) => percent(n),
     signedPct: (n) => percent(n, "exceptZero"),
+    amount: (n, maxFraction = 4) =>
+      new Intl.NumberFormat(locale, { maximumFractionDigits: maxFraction }).format(n),
     ratio: (n) =>
       new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(n),
     days: (n) => t(n === 1 ? "value.day" : "value.days", { n }),

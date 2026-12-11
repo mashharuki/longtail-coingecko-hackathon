@@ -12,6 +12,7 @@ import { IDLE_PARAMS, stageParams } from "./gl/params.ts";
 import { useI18n } from "./i18n/react.tsx";
 import { healthCheck, scout } from "./lib/api.ts";
 import { demoReports } from "./lib/demo.ts";
+import { DEVNET_SWAP_LAMPORTS } from "./lib/devnetSwap.ts";
 import { introLines, moodLines } from "./lib/dialogue.ts";
 import { type AppError, errorKey } from "./lib/errors.ts";
 import type { Report } from "./lib/report.ts";
@@ -122,7 +123,7 @@ export function App() {
 
       {network === "devnet" && (
         <Text as="p" className="c--demoBanner" fz="s">
-          {t("network.banner")}
+          {t("network.banner", { sol: i18n.amount(Number(DEVNET_SWAP_LAMPORTS) / 1e9, 2) })}
         </Text>
       )}
 
