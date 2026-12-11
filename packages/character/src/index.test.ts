@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, type CharacterInput, EXPRESSIONS, renderCharacterSvg } from "./index.ts";
+import { POSES } from "./parts/accessories.ts";
 
 const base: CharacterInput = {
   seed: "So11111111111111111111111111111111111111112",
@@ -35,6 +36,17 @@ describe("renderCharacterSvg", () => {
     expect(calm).not.toContain("oshi-ahoge--wobbly");
     expect(moody).toContain("oshi-ahoge--wobbly");
   });
+
+  it.each(["hand-over-heart", "reach-out", "wave"] as const)(
+    "uses the %s gesture in place of the trait's pose",
+    (pose) => {
+      const input = { ...base, traits: { ...base.traits, shy: 0.9 } };
+      expect(renderCharacterSvg(input)).toContain(POSES.chest.front);
+      const reaction = renderCharacterSvg({ ...input, pose });
+      expect(reaction).not.toContain(POSES.chest.front);
+      expect(reaction).toContain(POSES[pose].front);
+    },
+  );
 });
 
 describe("aria-label", () => {

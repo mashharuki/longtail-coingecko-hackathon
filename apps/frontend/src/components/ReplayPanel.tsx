@@ -34,6 +34,7 @@ export function ReplayPanel({ replay, replyPending, onAdvance, onChoice }: Repla
   const { t, usd, ratio } = i18n;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
+    if (replay.phase === "reply") return; // この場面では立ち絵と台詞にフォーカスする
     heading.current?.focus({ preventScroll: replay.phase !== "opening" });
   }, [replay.phase]);
 

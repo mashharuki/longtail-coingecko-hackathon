@@ -5,8 +5,6 @@ export const ja = {
   "network.label": "ネットワーク",
   "network.mainnet": "Mainnet",
   "network.devnet": "テストネット（devnet）",
-  "network.banner":
-    "テストネットモード：撤退は devnet のテストスワップ（{sol} SOL → devUSDC）になります。テスト用のトークンで、価値はありません。相場データは mainnet のものです",
   "menu.open": "メニューを開く",
   "menu.close": "メニューを閉じる",
   "menu.source": "ソースコード",
@@ -44,9 +42,13 @@ export const ja = {
   "replay.line.opening": "今日は私と一緒に練習しよ。何かあったら、どうするか聞かせてね。",
   "replay.line.decision": "ちょっと不安になってきた。今の私を見て、どうする？",
   "replay.reply.pending": "……ちょっと、考えさせてね。",
-  "replay.reply.wait": "うん、もう少し様子を見よう。次の値動き、一緒に確かめようね。",
-  "replay.reply.half": "半分だけ手放すんだね。そのくらいなら見守れそう、って思ったのかな。",
-  "replay.reply.exit": "ここで全部手放すんだね。うん、決めてくれてありがとう。また話しに来てね。",
+  "replay.reply.wait": "もう少し様子を見るんだね。……私も、もうちょっとだけ隣にいたいな。",
+  "replay.reply.half":
+    "半分だけ手放すんだね。うん、聞いてるよ。残りのことも、ここで一緒に見届けよう。",
+  "replay.reply.exit": "ここで全部手放すんだね。また話しに来てくれたら、うれしいな。",
+  "replay.gesture.wait": "照れた表情で胸に手を当てる推し",
+  "replay.gesture.half": "穏やかな表情で手を差し出す推し",
+  "replay.gesture.exit": "笑顔で手を振る推し",
   "replay.line.decline.wait":
     "あのあと、もう一段下がっちゃった。待つと決めたときに何が見えていたか、覚えておこうね。",
   "replay.line.decline.half": "下がったね。半分だけ手放したから、下落の影響が残った半分に出てる。",
@@ -132,11 +134,12 @@ export const ja = {
     "{symbol} を約 {usd} 分、USDC に替えて手放します。Solana mainnet での実際の取引です。",
   "retreat.connect": "{wallet} を接続",
   "retreat.noWallet": "Solana ウォレット（Phantom など）が見つかりません。",
+  "retreat.testTitle": "テストスワップ",
   "retreat.testBody":
-    "{symbol} を手放す代わりに、Orca の devnet のテスト用プールで、{sol} SOL（devnet）を devUSDC に替えます。本物のスワップですが、テスト用のトークンで価値はありません。",
+    "Solana Devnet の Orca プールで、{sol} devnet SOL を devUSDC に替えます。使うのは価値のないテスト用トークンです。",
   "retreat.testApprove": "テストスワップに署名",
   "retreat.testSent": "テストスワップを送信しました（{in} SOL → 約 {out} devUSDC）。",
-  "retreat.faucet": "手数料用の devnet SOL が必要です。",
+  "retreat.faucet": "スワップと手数料用の devnet SOL は、ここで入手できます。",
   "retreat.noWalletDevnet": "devnet に対応した Solana ウォレットが見つかりません。",
   "retreat.approve": "売却を承認",
   "retreat.sold": "売却しました。",
@@ -189,8 +192,6 @@ export const en: Record<MessageKey, string> = {
   "network.label": "Network",
   "network.mainnet": "Mainnet",
   "network.devnet": "Testnet (devnet)",
-  "network.banner":
-    "Testnet mode: retreat sends a test swap on devnet ({sol} SOL → devUSDC) with test tokens that have no value. Market data is from mainnet.",
   "menu.open": "Open menu",
   "menu.close": "Close menu",
   "menu.source": "Source code",
@@ -230,11 +231,15 @@ export const en: Record<MessageKey, string> = {
     "Let's practice together today. If anything happens, tell me what you'd do.",
   "replay.line.decision": "I'm starting to get worried. Seeing me like this, what would you do?",
   "replay.reply.pending": "…Give me a moment to think.",
-  "replay.reply.wait": "Okay, let's wait a little longer. We'll see where it goes together.",
+  "replay.reply.wait":
+    "You're waiting a little longer. …I'd like to stay beside you a little longer, too.",
   "replay.reply.half":
-    "You're letting half go. Does that feel like an amount you can keep watching?",
+    "You're letting half go. I hear you. I'll be right here while we see what comes next.",
   "replay.reply.exit":
-    "You're letting it all go here. Thanks for making the call. Come talk to me again sometime.",
+    "You're letting it all go here. I'd be happy if you came back to talk sometime.",
+  "replay.gesture.wait": "Your oshi looks bashful with a hand over her heart",
+  "replay.gesture.half": "Your oshi calmly reaches out a hand",
+  "replay.gesture.exit": "Your oshi smiles and waves",
   "replay.line.decline.wait":
     "It fell again after that. Let's remember what we could see when you chose to wait.",
   "replay.line.decline.half":
@@ -325,11 +330,12 @@ export const en: Record<MessageKey, string> = {
     "Swap about {usd} of {symbol} into USDC and let it go. This is a real trade on Solana mainnet.",
   "retreat.connect": "Connect {wallet}",
   "retreat.noWallet": "No Solana wallet (Phantom, etc.) found.",
+  "retreat.testTitle": "Test swap",
   "retreat.testBody":
-    "Instead of selling {symbol}, swap {sol} devnet SOL into devUSDC on Orca's test pool. It is a real swap on devnet, but with test tokens that have no value.",
+    "Swap {sol} devnet SOL into devUSDC in an Orca pool on Solana Devnet. The test tokens have no monetary value.",
   "retreat.testApprove": "Sign test swap",
   "retreat.testSent": "Test swap sent ({in} SOL → about {out} devUSDC).",
-  "retreat.faucet": "You need a little devnet SOL for the fee.",
+  "retreat.faucet": "Get devnet SOL for the swap and fees here.",
   "retreat.noWalletDevnet": "No Solana wallet with devnet support found.",
   "retreat.approve": "Approve sale",
   "retreat.sold": "Sold.",

@@ -17,6 +17,8 @@ export const EXPRESSIONS = [
 ] as const;
 export type Expression = (typeof EXPRESSIONS)[number];
 
+export type Pose = "side" | "chest" | "hand-over-heart" | "reach-out" | "wave";
+
 export interface CharacterInput {
   /** Token address. */
   seed: string;
@@ -26,4 +28,5 @@ export interface CharacterInput {
   /** Each score is 0..1. */
   traits: Record<TraitId, number>;
   expression: Expression;
+  pose?: Pose;
 }

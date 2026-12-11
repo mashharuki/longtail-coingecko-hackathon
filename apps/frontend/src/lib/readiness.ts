@@ -1,7 +1,6 @@
 import { sellAmountRaw, type TokenSnapshot } from "core";
 import type { Balance } from "./balance.ts";
 import { DEVNET_MIN_BALANCE_LAMPORTS } from "./devnetSwap.ts";
-import type { Network } from "./network.ts";
 
 /** 手数料と、受け取りの USDC の口座を作る賃料（約 0.002 SOL）を見込んだ目安 */
 export const MAINNET_MIN_LAMPORTS = 3_000_000n;
@@ -20,14 +19,13 @@ export interface Readiness {
  * - devnet：テストスワップに使う SOL があるか（売るものは SOL なので、トークンは関係しない）。
  * 残高を確認できなかった（unknown）ときは、止めずに、確認できなかったと伝える。
  */
-export function tradeReadiness(p: {
-  network: Network;
-  balance: Balance | null;
-  loading: boolean;
-  snapshot: TokenSnapshot;
-  usd: number;
-}): Readiness {
-  const { network, balance, loading, snapshot, usd } = p;
+export function tradeReadiness(
+  p: {
+    balance: Balance | null;
+    loading: boolean;
+  } & ({ network: "devnet" } | { network: "mainnet"; snapshot: TokenSnapshot; usd: number }),
+): Readiness {
+  const { network, balance, loading } = p;
   if (balance === null) return { kind: loading ? "loading" : "unknown" };
 
   if (network === "devnet") {
@@ -38,7 +36,7 @@ export function tradeReadiness(p: {
 
   const held = balance.token?.amount ?? 0n;
   if (held <= 0n) return { kind: "noToken" };
-  const need = sellAmountRaw(snapshot, usd);
+  const need = sellAmountRaw(p.snapshot, p.usd);
   if (need !== null && held < need) return { kind: "tokenShort", need };
   if (balance.lamports < MAINNET_MIN_LAMPORTS)
     return { kind: "solShort", need: MAINNET_MIN_LAMPORTS };

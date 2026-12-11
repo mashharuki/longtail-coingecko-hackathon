@@ -1,7 +1,5 @@
 import type { Paint } from "../color.ts";
-import type { TraitId } from "../types.ts";
-
-export type Pose = "side" | "chest";
+import type { Pose, TraitId } from "../types.ts";
 
 const SKIN = "#FFEDE3";
 const SKIN_LINE = "#F2B8A2";
@@ -39,6 +37,31 @@ export const POSES: Record<Pose, { back: string; front: string }> = {
         [113, 223],
         [127, 223],
       ]),
+  },
+  "hand-over-heart": {
+    back: arm("M162 206 Q171 228 166 250"),
+    front:
+      arm("M80 206 Q89 230 111 214") +
+      hands(6.5, [
+        [113, 212],
+        [166, 252],
+      ]),
+  },
+  "reach-out": {
+    back: arm("M78 206 Q69 228 74 250"),
+    front:
+      arm("M160 206 Q173 230 192 213") +
+      hands(6.5, [
+        [74, 252],
+        [195, 211],
+      ]),
+  },
+  wave: {
+    back: arm("M78 206 Q69 228 74 250"),
+    front:
+      arm("M160 206 Q187 213 190 180") +
+      hands(6.5, [[74, 252]]) +
+      `<path d="M185 180 Q180 178 181 174 Q183 172 186 176 L187 166 Q190 162 192 166 L192 172 L195 166 Q198 164 199 168 L198 175 L201 172 Q204 172 203 176 Q199 184 193 186 Q188 186 185 180 Z" fill="${SKIN}" stroke="${SKIN_LINE}" stroke-width="1.5" stroke-linejoin="round"/>`,
   },
 };
 

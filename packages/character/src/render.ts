@@ -77,7 +77,7 @@ export function renderCharacterSvg(input: CharacterInput, label?: string): strin
     (t) => ACCESSORIES[t],
   );
 
-  const pose = POSES[accessories.find((a) => a.pose)?.pose ?? "side"];
+  const pose = POSES[input.pose ?? accessories.find((a) => a.pose)?.pose ?? "side"];
   const eyesOpen = face.eyes === "open" || face.eyes === "lidded";
   const gaze =
     eyesOpen && face.gaze[0] === 0 && accessories.some((a) => a.gazeAway)

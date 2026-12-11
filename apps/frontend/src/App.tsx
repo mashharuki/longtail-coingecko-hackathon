@@ -1,7 +1,7 @@
-import { characterCss } from "character";
+import { type CharacterInput, characterCss } from "character";
 import type { TokenSnapshot } from "core";
 import { Cluster, Flex, Lism, Stack, Text, WithSide } from "lism-css/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HeaderMenu } from "./components/HeaderMenu.tsx";
 import { PageBackdrop } from "./components/PageBackdrop.tsx";
 import { Profile } from "./components/Profile.tsx";
@@ -17,9 +17,10 @@ import type { Lang } from "./i18n/i18n.ts";
 import { useI18n } from "./i18n/react.tsx";
 import { healthCheck, requestReplayDialogue, scout } from "./lib/api.ts";
 import { demoReports, type Replay, type ReplayChoice, replayRecord } from "./lib/demo.ts";
-import { DEVNET_SWAP_LAMPORTS, DEVNET_USDC_DECIMALS } from "./lib/devnetSwap.ts";
+import { DEVNET_USDC_DECIMALS } from "./lib/devnetSwap.ts";
 import { introLines, moodLines, replayLines } from "./lib/dialogue.ts";
 import { type AppError, errorKey } from "./lib/errors.ts";
+import { prefersReducedMotion } from "./lib/motion.ts";
 import { readPushNotice } from "./lib/push-notice.ts";
 import { type Report, toCharacterInput } from "./lib/report.ts";
 import {
@@ -36,6 +37,12 @@ import { useWallet } from "./wallet/react.tsx";
 import { useBalance } from "./wallet/useBalance.ts";
 
 const POLL_MS = 60_000;
+
+const REPLAY_REACTIONS = {
+  wait: { expression: "shy", pose: "hand-over-heart" },
+  half: { expression: "normal", pose: "reach-out" },
+  exit: { expression: "smile", pose: "wave" },
+} satisfies Record<ReplayChoice, Pick<CharacterInput, "expression" | "pose">>;
 
 interface GeneratedReply {
   replay: Replay;
@@ -60,6 +67,7 @@ export function App() {
   const [demo, setDemo] = useState<Replay | null>(null);
   const [generatedReply, setGeneratedReply] = useState<GeneratedReply | null>(null);
   const [burstAt, setBurstAt] = useState<number | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   // スマホで画面下に固定した部品が、画面キーボードに隠れないように、その高さを `--kb` に入れる
   useEffect(() => watchKeyboardInset(), []);
@@ -79,6 +87,7 @@ export function App() {
       ? generatedReply
       : null;
   const replyPending = demo?.phase === "reply" && reply === null;
+  const reaction = demo?.phase === "reply" && !replyPending ? demo.choice : undefined;
 
   const registered = baseline !== null && shown?.snapshot.address === baseline.address;
   const balance = useBalance(
@@ -155,6 +164,11 @@ export function App() {
   function chooseReplay(choice: ReplayChoice) {
     if (demo?.phase !== "decision") return;
     setDemo({ ...demo, phase: "reply", choice });
+    stageRef.current?.focus({ preventScroll: true });
+    stageRef.current?.scrollIntoView({
+      block: "start",
+      behavior: prefersReducedMotion() ? "instant" : "smooth",
+    });
   }
 
   function advanceReplay() {
@@ -238,11 +252,7 @@ export function App() {
         </Cluster>
       </Flex>
 
-      {network === "devnet" && !demo && (
-        <Text as="p" className="c--demoBanner" fz="s">
-          {t("network.banner", { sol: i18n.amount(Number(DEVNET_SWAP_LAMPORTS) / 1e9, 2) })}
-        </Text>
-      )}
+      {network === "devnet" && !demo && <RetreatPanel network="devnet" balance={balance} />}
 
       {error && (
         <Text as="p" role="alert" className="c--error">
@@ -259,13 +269,19 @@ export function App() {
                 {t("demo.banner")}
               </Text>
             )}
-            <Stage
-              character={toCharacterInput(shown)}
-              speaker={`${shown.personality.name}（${shown.personality.symbol}）`}
-              health={shown.mood.health}
-              lines={lines}
-              animationKey={animationKey}
-            />
+            <div className="c--stage_anchor" ref={stageRef} tabIndex={-1}>
+              <Stage
+                character={{
+                  ...toCharacterInput(shown),
+                  ...(reaction && REPLAY_REACTIONS[reaction]),
+                }}
+                reaction={reaction}
+                speaker={`${shown.personality.name}（${shown.personality.symbol}）`}
+                health={shown.mood.health}
+                lines={lines}
+                animationKey={animationKey}
+              />
+            </div>
             {demo && (
               <ReplayPanel
                 replay={demo}
@@ -274,8 +290,13 @@ export function App() {
                 onChoice={chooseReplay}
               />
             )}
-            {!demo && shown.mood.suggestRetreat && (
-              <RetreatPanel key={network} report={shown} balance={balance} />
+            {network === "mainnet" && !demo && shown.mood.suggestRetreat && (
+              <RetreatPanel
+                key={shown.snapshot.address}
+                network="mainnet"
+                snapshot={shown.snapshot}
+                balance={balance}
+              />
             )}
             {demo && (
               <Cluster g="10">

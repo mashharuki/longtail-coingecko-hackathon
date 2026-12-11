@@ -185,6 +185,9 @@
       rotateX(calc(var(--py, 0) * -4deg));
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .c--stage_anchor {
+    scroll-margin-block-start: var(--s20);
+  }
   .c--stage_chara {
     width: min(100%, 16rem);
     margin-inline: auto;
@@ -208,6 +211,17 @@
     display: block;
     width: 100%;
     height: auto;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .c--stage_chara[data-reaction] svg {
+      transform-origin: 50% 95%;
+      animation: charaReact 0.45s ease-out;
+    }
+  }
+  @keyframes charaReact {
+    35% {
+      transform: translateY(-4px) rotate(-2deg);
+    }
   }
   .c--dialog {
     background: var(--base);

@@ -1,4 +1,4 @@
-import { toUiAmount } from "core";
+import { type TokenSnapshot, toUiAmount } from "core";
 import { Cluster, Lism, Stack, Text } from "lism-css/react";
 import { useState } from "react";
 import type { I18n } from "../i18n/i18n.ts";
@@ -13,11 +13,9 @@ import {
 import { type AppError, errorKey } from "../lib/errors.ts";
 import { DEVNET_RPC_URL, explorerTxUrl, FAUCET_URL } from "../lib/network.ts";
 import { canApprove, type Readiness, tradeReadiness } from "../lib/readiness.ts";
-import type { Report } from "../lib/report.ts";
 import { runSell, SELL_USD, type SellStep } from "../lib/sell.ts";
 import { runTestSwap, type TestStep } from "../lib/testTx.ts";
 import { signAndSendTransaction, signTransaction } from "../lib/wallet.ts";
-import { useNetwork } from "../network/react.tsx";
 import { useWallet } from "../wallet/react.tsx";
 import type { BalanceState } from "../wallet/useBalance.ts";
 
@@ -69,16 +67,20 @@ function readinessMessage(
 }
 
 /**
- * 不調のとき推しが出す撤退の提案。承認（ウォレットの署名）があるまで何も起きない。
- * mainnet は本物の売却、テストネット（devnet）はテスト取引（何も売らない）。
+ * mainnet の撤退と、テストネットでいつでも試せるスワップ。どちらもウォレットでの署名が必要。
  * ウォレットの接続と残高は、画面全体で共有している（ヘッダーのウォレット表示と同じもの）。
  * 取引できる状態（持っている数量、手数料用の SOL）を、承認の前に伝え、足りなければ承認を押せなくする。
  */
-export function RetreatPanel({ report, balance }: { report: Report; balance: BalanceState }) {
+export function RetreatPanel(
+  props: { balance: BalanceState } & (
+    | { network: "devnet" }
+    | { network: "mainnet"; snapshot: TokenSnapshot }
+  ),
+) {
   const { t, usd, amount } = useI18n();
-  const { network } = useNetwork();
-  const test = network === "devnet";
-  const { symbol, address, decimals } = report.snapshot;
+  const { balance, network } = props;
+  const snapshot = props.network === "mainnet" ? props.snapshot : null;
+  const test = snapshot === null;
   const { wallets, connected, supported, failed, connect } = useWallet();
   const [step, setStep] = useState<Step | null>(null);
   const [result, setResult] = useState<{
@@ -88,18 +90,18 @@ export function RetreatPanel({ report, balance }: { report: Report; balance: Bal
   const [error, setError] = useState<AppError | null>(null);
 
   const readiness = tradeReadiness({
-    network,
+    ...(props.network === "mainnet"
+      ? { network: props.network, snapshot: props.snapshot, usd: SELL_USD }
+      : { network: props.network }),
     balance: balance.balance,
     loading: balance.loading,
-    snapshot: report.snapshot,
-    usd: SELL_USD,
   });
   const readyText = readinessMessage(readiness, {
     t,
     amount,
-    symbol,
+    symbol: snapshot?.symbol ?? "",
     balance: balance.balance,
-    decimals,
+    decimals: snapshot?.decimals ?? null,
     test,
   });
 
@@ -109,7 +111,7 @@ export function RetreatPanel({ report, balance }: { report: Report; balance: Bal
     const { wallet, account } = connected;
     const done = () => balance.refresh();
 
-    if (test) {
+    if (snapshot === null) {
       const res = await runTestSwap(
         {
           // 重い SDK は、devnet で承認したときだけ読み込む
@@ -138,7 +140,7 @@ export function RetreatPanel({ report, balance }: { report: Report; balance: Bal
         execute: sellExecute,
         sign: (tx) => signTransaction(wallet, account, tx),
       },
-      { address, taker: account.address, usd: SELL_USD },
+      { address: snapshot.address, taker: account.address, usd: SELL_USD },
       setStep,
     );
     setStep(null);
@@ -151,12 +153,12 @@ export function RetreatPanel({ report, balance }: { report: Report; balance: Bal
   return (
     <Stack className="c--retreat" g="15" p="25" bdrs="30">
       <Lism as="h2" fz="l" fw="bold">
-        {t("retreat.title")}
+        {t(test ? "retreat.testTitle" : "retreat.title")}
       </Lism>
       <Text as="p">
-        {test
-          ? t("retreat.testBody", { symbol, sol: amount(Number(DEVNET_SWAP_LAMPORTS) / 1e9, 2) })
-          : t("retreat.body", { symbol, usd: usd(SELL_USD) })}
+        {snapshot === null
+          ? t("retreat.testBody", { sol: amount(Number(DEVNET_SWAP_LAMPORTS) / 1e9, 2) })
+          : t("retreat.body", { symbol: snapshot.symbol, usd: usd(SELL_USD) })}
       </Text>
       {test && (
         <Text as="p" fz="s" c="text-2">
@@ -207,7 +209,7 @@ export function RetreatPanel({ report, balance }: { report: Report; balance: Bal
         </Stack>
       ) : connected ? (
         <Text as="p" fz="s" role="alert">
-          {t("wallet.unsupported", { network: t(test ? "network.devnet" : "network.mainnet") })}
+          {t("wallet.unsupported", { network: t(`network.${network}`) })}
         </Text>
       ) : wallets.length > 0 ? (
         <Stack g="10">
