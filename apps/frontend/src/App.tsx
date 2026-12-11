@@ -16,6 +16,7 @@ import { introLines, moodLines } from "./lib/dialogue.ts";
 import { type AppError, errorKey } from "./lib/errors.ts";
 import type { Report } from "./lib/report.ts";
 import { clearOshi, loadOshi, saveOshi } from "./lib/storage.ts";
+import { watchKeyboardInset } from "./lib/viewport.ts";
 
 const POLL_MS = 60_000;
 const DEMO_STEP_MS = 5_000;
@@ -35,6 +36,9 @@ export function App() {
   const [justScouted, setJustScouted] = useState(false);
   const [demo, setDemo] = useState<Demo | null>(null);
   const [burstAt, setBurstAt] = useState<number | null>(null);
+
+  // スマホで画面下に固定した部品が、画面キーボードに隠れないように、その高さを `--kb` に入れる
+  useEffect(() => watchKeyboardInset(), []);
 
   const shown = demo ? (demo.steps[demo.index] ?? null) : report;
   const registered = baseline !== null && shown?.snapshot.address === baseline.address;

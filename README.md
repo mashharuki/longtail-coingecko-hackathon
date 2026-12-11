@@ -22,9 +22,11 @@ The point: you do not have to read a liquidity chart to see that a token is in t
 - Respects `prefers-reduced-motion` (no typing, no tilt, one still frame instead of animation) and falls back to the plain CSS gradient when WebGL is unavailable. The animation pauses while the tab is hidden, and the canvas is capped at 1.25x pixel ratio.
 - No graphics library: one fragment shader in `apps/frontend/src/gl`, and the data-to-parameter mapping and the easing are pure, tested functions (`params.ts`).
 
-## Menu
+## Menu and phone layout
 
-The header keeps the title and the token search. Everything else (language switch, source code, CoinGecko attribution) lives in a hamburger menu. On desktop it sits at the top right of the header; on a phone it is a button at the bottom right, within thumb reach, and the panel opens upward. Click outside or press Escape to close it.
+On desktop the header keeps the title and the token search, and everything else (language switch, source code, CoinGecko attribution) lives in a hamburger menu at the top right.
+
+On a phone the controls move to the bottom of the screen, where a thumb reaches: the search bar is fixed at the bottom with the menu button at its right, and the menu panel opens upward. The bar lifts above the on-screen keyboard instead of hiding behind it. Click outside or press Escape to close the menu.
 
 ## Install as an app (PWA)
 

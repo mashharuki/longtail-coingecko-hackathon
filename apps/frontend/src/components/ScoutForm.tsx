@@ -13,6 +13,7 @@ export function ScoutForm({ busy, onScout }: Props) {
   return (
     <Flex
       as="form"
+      className="c--scoutForm"
       g="10"
       onSubmit={(e) => {
         e.preventDefault();

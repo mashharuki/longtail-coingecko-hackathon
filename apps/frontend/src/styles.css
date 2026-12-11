@@ -103,8 +103,30 @@
     .c--menu {
       position: fixed;
       right: var(--s20);
-      bottom: calc(var(--s20) + env(safe-area-inset-bottom, 0px));
+      bottom: calc(var(--s20) + env(safe-area-inset-bottom, 0px) + var(--kb, 0px));
       z-index: 30;
+    }
+    /* 検索も親指が届く画面の下に。右下のメニューのボタンの隣に並べる */
+    .c--scoutForm {
+      position: fixed;
+      left: var(--s20);
+      right: calc(var(--s20) + 44px + var(--s10));
+      bottom: calc(var(--s20) + env(safe-area-inset-bottom, 0px) + var(--kb, 0px));
+      z-index: 30;
+      padding: var(--s5);
+      border-radius: var(--bdrs--99);
+      background: var(--base);
+      border: 1px solid var(--divider);
+      box-shadow: var(--bxsh--20);
+    }
+    .c--scoutForm .c--input {
+      min-width: 0;
+      padding-inline: var(--s15);
+      border: 0;
+      background: transparent;
+    }
+    .c--scoutForm .c--button {
+      padding-inline: var(--s15);
     }
     .c--menu_button {
       background: var(--brand);
@@ -123,7 +145,7 @@
     }
     /* 右下のボタンが、いちばん下の文字に重ならないように */
     .c--app_end {
-      margin-bottom: var(--s45);
+      margin-bottom: calc(var(--s45) + var(--s20));
     }
   }
   .c--stage_tilt {
