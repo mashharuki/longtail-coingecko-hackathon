@@ -11,6 +11,7 @@ import { z } from "zod";
 import { type CoinGeckoClient, CoinGeckoError } from "./coingecko-client.ts";
 import { isAllowedOrigin } from "./cors.ts";
 import { type JupiterClient, JupiterError, USDC_MINT } from "./jupiter-client.ts";
+import { type RpcClient, RpcError } from "./rpc-client.ts";
 import {
   ATTRIBUTION,
   type CharacterReport,
@@ -22,6 +23,8 @@ import {
   sellExecuteResponseSchema,
   sellOrderBodySchema,
   sellOrderResponseSchema,
+  walletBalanceQuerySchema,
+  walletBalanceResponseSchema,
 } from "./schemas.ts";
 
 export interface Deps {
@@ -29,6 +32,8 @@ export interface Deps {
   client: CoinGeckoClient | null;
   /** キーが未設定なら null（売却の経路だけ 500 になる） */
   jupiter?: JupiterClient | null;
+  /** 残高の中継（mainnet）。未設定なら null で、その経路だけ 500 になる */
+  rpc?: RpcClient | null;
   /** CORS で許可する Origin のパターン。空なら CORS ヘッダーを付けない */
   allowedOrigins?: readonly string[];
 }
@@ -73,6 +78,20 @@ const healthRoute = createRoute({
   responses: { 200: { description: "OK", content: json(z.object({ ok: z.literal(true) })) } },
 });
 
+const balanceRoute = createRoute({
+  method: "get",
+  path: "/wallet/balance",
+  operationId: "walletBalance",
+  summary: "ウォレットの SOL とトークンの残高を見る（mainnet）",
+  request: { query: walletBalanceQuerySchema },
+  responses: {
+    200: { description: "残高", content: json(walletBalanceResponseSchema) },
+    429: { description: "呼び出しが多すぎる", content: errorBody },
+    500: { description: "サーバー設定の不備", content: errorBody },
+    502: { description: "上流の失敗", content: errorBody },
+  },
+});
+
 const sellOrderRoute = createRoute({
   method: "post",
   path: "/sell/order",
@@ -113,7 +132,7 @@ function report(prev: TokenSnapshot | null, snapshot: TokenSnapshot): CharacterR
   };
 }
 
-export function createApp({ client, jupiter = null, allowedOrigins = [] }: Deps) {
+export function createApp({ client, jupiter = null, rpc = null, allowedOrigins = [] }: Deps) {
   const app = new OpenAPIHono();
   if (allowedOrigins.length > 0) {
     app.use(
@@ -137,6 +156,10 @@ export function createApp({ client, jupiter = null, allowedOrigins = [] }: Deps)
       if (err.status === 422) return c.json({ error: "no swap route for this token" }, 422);
       return c.json({ error: "failed to reach Jupiter" }, 502);
     }
+    if (err instanceof RpcError) {
+      if (err.status === 429) return c.json({ error: "rate limited, try again shortly" }, 429);
+      return c.json({ error: "failed to reach the Solana RPC" }, 502);
+    }
     // zod が通った後の想定外（応答の形が変わった等）。詳細はログにだけ出す。
     console.error(err);
     return c.json({ error: "unexpected upstream data" }, 502);
@@ -158,6 +181,19 @@ export function createApp({ client, jupiter = null, allowedOrigins = [] }: Deps)
     const { address, previous } = c.req.valid("json");
     const snapshot = toSnapshot(await client.fetchBundle(address));
     return c.json(report(previous, snapshot), 200);
+  });
+
+  app.openapi(balanceRoute, async (c) => {
+    if (!rpc) return c.json({ error: "RPC is not configured" }, 500);
+    const { owner, mint } = c.req.valid("query");
+    const { lamports, token } = await rpc.balance({ owner, mint });
+    return c.json(
+      {
+        lamports: lamports.toString(),
+        token: token && { amount: token.amount.toString(), decimals: token.decimals },
+      },
+      200,
+    );
   });
 
   app.openapi(sellOrderRoute, async (c) => {

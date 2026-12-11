@@ -6,11 +6,14 @@ import {
   computePersonality,
   hueFromAddress,
   moodSchema,
+  parseLamports,
   personalitySchema,
   sellAmountRaw,
+  sumTokenAccounts,
   type TokenSnapshot,
   tokenSnapshotSchema,
   toSnapshot,
+  toUiAmount,
 } from "../src/index.ts";
 import tsla from "./fixtures/frozen/tslax.json";
 
@@ -300,5 +303,43 @@ describe("sellAmountRaw", () => {
     expect(sellAmountRaw(snap({ decimals: null }), 3)).toBeNull();
     expect(sellAmountRaw(snap(), 0)).toBeNull();
     expect(sellAmountRaw(snap({ priceUsd: 1e12 }), 3)).toBeNull();
+  });
+});
+
+describe("残高（RPC の応答の読み取り）", () => {
+  const acct = (amount: string, decimals = 6) => ({
+    account: { data: { parsed: { info: { tokenAmount: { amount, decimals } } } } },
+  });
+
+  it("getBalance の応答から lamports を取り出す", () => {
+    expect(parseLamports({ result: { value: 480434661 } })).toBe(480434661n);
+    expect(parseLamports({ result: { value: 0 } })).toBe(0n);
+  });
+
+  it("口座が複数あれば合計し、無ければ 0（小数桁は不明）", () => {
+    expect(sumTokenAccounts({ result: { value: [acct("1500000"), acct("500000")] } })).toEqual({
+      amount: 2_000_000n,
+      decimals: 6,
+    });
+    expect(sumTokenAccounts({ result: { value: [] } })).toEqual({ amount: 0n, decimals: null });
+  });
+
+  it("大きな数量も桁あふれせずに合計できる", () => {
+    const big = "123456789012345678901234";
+    expect(sumTokenAccounts({ result: { value: [acct(big, 9), acct("1", 9)] } }).amount).toBe(
+      123456789012345678901235n,
+    );
+  });
+
+  it("形が違う応答（エラー、負の値、数字でない数量）は例外にする", () => {
+    expect(() => parseLamports({ error: { code: -32005, message: "rate limited" } })).toThrow();
+    expect(() => parseLamports({ result: { value: -1 } })).toThrow();
+    expect(() => sumTokenAccounts({ result: { value: [acct("12abc")] } })).toThrow();
+    expect(() => sumTokenAccounts({ result: {} })).toThrow();
+  });
+
+  it("表示用の数に戻す", () => {
+    expect(toUiAmount(2_500_000n, 6)).toBe(2.5);
+    expect(toUiAmount(480434661n, 9)).toBeCloseTo(0.480434661, 9);
   });
 });

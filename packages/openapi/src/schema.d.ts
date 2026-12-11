@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/wallet/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ウォレットの SOL とトークンの残高を見る（mainnet） */
+        get: operations["walletBalance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sell/order": {
         parameters: {
             query?: never;
@@ -345,6 +362,74 @@ export interface operations {
                 };
             };
             /** @description CoinGecko からの取得に失敗 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    walletBalance: {
+        parameters: {
+            query: {
+                /** @description 残高を見るウォレットのアドレス */
+                owner: string;
+                /** @description あわせて数量を見るトークンのアドレス */
+                mint?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 残高 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description SOL の残高（lamports、整数の文字列） */
+                        lamports: string;
+                        /** @description mint を指定しなかったときは null */
+                        token: {
+                            /** @description トークンの数量（最小単位、整数の文字列） */
+                            amount: string;
+                            /** @description 口座が無ければ null */
+                            decimals: number | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description 呼び出しが多すぎる */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description サーバー設定の不備 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description 上流の失敗 */
             502: {
                 headers: {
                     [name: string]: unknown;

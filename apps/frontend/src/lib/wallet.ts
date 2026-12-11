@@ -4,21 +4,23 @@ import {
 } from "@solana/wallet-standard-features";
 import { getWallets } from "@wallet-standard/app";
 import type { Wallet, WalletAccount } from "@wallet-standard/base";
-import { StandardConnect } from "@wallet-standard/features";
+import { StandardConnect, StandardDisconnect, StandardEvents } from "@wallet-standard/features";
 import { CHAIN, type Network } from "./network.ts";
 
 /**
  * 使えるウォレット。mainnet は署名だけ頼む（送信は Jupiter の execute が行う）。
  * devnet はウォレットに署名と送信まで頼み、そのネットワークに対応しているものだけを出す。
  */
+export function supportsNetwork(w: Wallet, network: Network): boolean {
+  if (!(StandardConnect in w.features)) return false;
+  if (network === "mainnet") return SolanaSignTransaction in w.features;
+  return SolanaSignAndSendTransaction in w.features && w.chains.includes(CHAIN.devnet);
+}
+
 export function solanaWallets(network: Network = "mainnet"): readonly Wallet[] {
   return getWallets()
     .get()
-    .filter((w) => {
-      if (!(StandardConnect in w.features)) return false;
-      if (network === "mainnet") return SolanaSignTransaction in w.features;
-      return SolanaSignAndSendTransaction in w.features && w.chains.includes(CHAIN.devnet);
-    });
+    .filter((w) => supportsNetwork(w, network));
 }
 
 /** ウォレットの追加（拡張機能の読み込み）を購読する。戻り値で購読解除。 */
@@ -30,12 +32,19 @@ export function watchWallets(onChange: () => void): () => void {
   };
 }
 
-export async function connectWallet(wallet: Wallet): Promise<WalletAccount> {
+/**
+ * 接続する。`silent` は、以前に許可済みのときだけ、確認の画面なしでつなぐ（画面を開いたときの自動接続用）。
+ * 許可がなければ、アカウントが返らず例外になる。
+ */
+export async function connectWallet(
+  wallet: Wallet,
+  { silent = false }: { silent?: boolean } = {},
+): Promise<WalletAccount> {
   const feature = wallet.features[StandardConnect] as
-    | { connect: () => Promise<{ accounts: readonly WalletAccount[] }> }
+    | { connect: (input?: { silent?: boolean }) => Promise<{ accounts: readonly WalletAccount[] }> }
     | undefined;
   if (!feature) throw new Error("このウォレットは接続に対応していません");
-  const { accounts } = await feature.connect();
+  const { accounts } = await feature.connect(silent ? { silent: true } : undefined);
   const account = accounts[0];
   if (!account) throw new Error("ウォレットのアカウントが選ばれませんでした");
   return account;
@@ -85,4 +94,35 @@ export async function signAndSendTransaction(
   });
   if (!out) throw new Error("署名が返りませんでした");
   return out.signature;
+}
+
+/** ウォレット側でアカウントが切り替わった、または切断されたときに呼ぶ。戻り値で購読解除。 */
+export function watchAccounts(
+  wallet: Wallet,
+  onChange: (accounts: readonly WalletAccount[]) => void,
+): () => void {
+  const feature = wallet.features[StandardEvents] as
+    | {
+        on: (
+          event: "change",
+          listener: (p: { accounts?: readonly WalletAccount[] }) => void,
+        ) => () => void;
+      }
+    | undefined;
+  if (!feature) return () => {};
+  return feature.on("change", ({ accounts }) => {
+    if (accounts) onChange(accounts);
+  });
+}
+
+/** ウォレットに切断を頼む（対応していなければ何もしない）。失敗しても、こちらの接続状態は外せる。 */
+export async function disconnectWallet(wallet: Wallet): Promise<void> {
+  const feature = wallet.features[StandardDisconnect] as
+    | { disconnect: () => Promise<void> }
+    | undefined;
+  try {
+    await feature?.disconnect();
+  } catch {
+    // 切断に失敗しても、アプリ側は切断済みとして扱う
+  }
 }

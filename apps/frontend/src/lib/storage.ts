@@ -23,3 +23,18 @@ export function saveOshi(storage: Pick<Storage, "setItem">, baseline: TokenSnaps
 export function clearOshi(storage: Pick<Storage, "removeItem">): void {
   storage.removeItem(KEY);
 }
+
+const WALLET_KEY = "oshi-scout:wallet";
+
+/** 最後につないだウォレットの名前。次に開いたとき、確認なしでつなぎ直すのに使う（アドレスは保存しない）。 */
+export function loadWalletName(storage: Pick<Storage, "getItem">): string | null {
+  return storage.getItem(WALLET_KEY) || null;
+}
+
+export function saveWalletName(storage: Pick<Storage, "setItem">, name: string): void {
+  storage.setItem(WALLET_KEY, name);
+}
+
+export function clearWalletName(storage: Pick<Storage, "removeItem">): void {
+  storage.removeItem(WALLET_KEY);
+}

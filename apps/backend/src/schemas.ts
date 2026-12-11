@@ -47,6 +47,22 @@ const MAX_SELL_USD = 10;
 
 const solanaAddress = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
 
+export const walletBalanceQuerySchema = z.object({
+  owner: solanaAddress.openapi({ description: "残高を見るウォレットのアドレス" }),
+  mint: solanaAddress.optional().openapi({ description: "あわせて数量を見るトークンのアドレス" }),
+});
+
+export const walletBalanceResponseSchema = z.object({
+  lamports: z.string().openapi({ description: "SOL の残高（lamports、整数の文字列）" }),
+  token: z
+    .object({
+      amount: z.string().openapi({ description: "トークンの数量（最小単位、整数の文字列）" }),
+      decimals: z.number().nullable().openapi({ description: "口座が無ければ null" }),
+    })
+    .nullable()
+    .openapi({ description: "mint を指定しなかったときは null" }),
+});
+
 export const sellOrderBodySchema = z.object({
   address: solanaAddress.openapi({ description: "売るトークンのアドレス" }),
   taker: solanaAddress.openapi({ description: "署名するウォレットのアドレス" }),

@@ -98,6 +98,8 @@ Attribution: every screen shows "Data provided by CoinGecko" linking to coingeck
 
 - **Wallet:** the app discovers wallets through [Wallet Standard](https://github.com/wallet-standard/wallet-standard) (no wallet-adapter). The user sees and approves every transaction in their own wallet.
 - **Data:** all tokens are Solana tokens; CoinGecko network id `solana`.
+- **Connected from the start, with a balance:** a wallet chip in the header shows the wallet, its address and its SOL balance; click it for the oshi token's amount, refresh and disconnect. The first time, you press "Connect wallet" once (a browser cannot connect a wallet by itself). After that the app remembers only the wallet's **name** (never the address or any key) and reconnects silently when the page opens (`standard:connect` with `silent: true`), and follows account switches and disconnects made in the wallet (`standard:events`).
+- **Balance:** on mainnet the backend relays `GET /wallet/balance` to a Solana RPC (`SOLANA_RPC_URL`, default the public endpoint), because the public mainnet RPC answers browser requests with 403 (checked 2026-12-11; the same call without an `Origin` header works). On devnet the browser reads the devnet RPC directly (CORS is open). Both read SOL plus one token: the oshi token on mainnet, devUSDC on devnet. The retreat panel tells you, before you approve, whether you can trade: on mainnet whether you hold enough of the oshi token for the sale and about 0.003 SOL for fees and the USDC account; on devnet whether you have about 0.02 SOL. If it is not enough, the approve button stays disabled and says why; if the balance could not be read, you can still approve and the transaction decides.
 - **Two networks, switched in the menu** (the choice is remembered; the default is mainnet):
 
 | | Mainnet (default) | Testnet (devnet) |
@@ -116,6 +118,7 @@ Attribution: every screen shows "Data provided by CoinGecko" linking to coingeck
 
 ## Honest notes
 
+- **Balances come from a public RPC.** It rate-limits, so the balance is read when you connect, when you switch network or token, every 60 seconds, and after a trade. The 0.003 SOL figure is a rough guide, not a quote. Set `SOLANA_RPC_URL` on the backend (and `VITE_SOLANA_DEVNET_RPC` on the frontend) for a private RPC.
 - **Watching is not real time.** A registered oshi is checked every 60 seconds, only while the page is open (and once when you open it again). There is no push and no WebSocket, so a change can take up to about a minute to show, plus CoinGecko's own data delay (not measured). Her lines say "I'll keep checking every minute", not "right away". CoinGecko does offer a WebSocket (beta, paid plans, e.g. `OnchainPoolStats` pushes rolling buy/sell stats about 7 seconds after a swap); using it would need a server-side relay, because the key cannot sit in the browser and Lambda cannot hold a connection.
 - The **demo replay** is generated from the token's current data and is labeled as such on screen. It never pretends to be live data.
 - Her **lines are templates** chosen from the numbers, written in both languages (see `apps/frontend/src/lib/dialogue.ts` and `apps/frontend/src/i18n/messages.ts`). The Strands/Bedrock conversation layer in the product brief is not built.

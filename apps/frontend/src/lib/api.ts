@@ -1,5 +1,6 @@
 import { moodSchema, personalitySchema, tokenSnapshotSchema } from "core";
 import { createApiClient } from "openapi";
+import type { Balance } from "./balance.ts";
 import { type AppError, executeError, orderError } from "./errors.ts";
 import type { Report } from "./report.ts";
 
@@ -61,5 +62,22 @@ export async function sellExecute(input: { signedTransaction: string; requestId:
     return { ok: false as const, error: executeError(response.status, message) };
   } catch {
     return { ok: false as const, error: NETWORK };
+  }
+}
+
+/** mainnet の残高。公開 RPC はブラウザからの呼び出しを断るので、バックエンドが中継する。 */
+export async function walletBalance(owner: string, mint: string | null) {
+  try {
+    const { data } = await client.GET("/wallet/balance", {
+      params: { query: { owner, ...(mint ? { mint } : {}) } },
+    });
+    if (!data) return { ok: false as const };
+    const balance: Balance = {
+      lamports: BigInt(data.lamports),
+      token: data.token && { amount: BigInt(data.token.amount), decimals: data.token.decimals },
+    };
+    return { ok: true as const, balance };
+  } catch {
+    return { ok: false as const };
   }
 }

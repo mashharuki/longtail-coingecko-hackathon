@@ -4,6 +4,7 @@ import { createApp } from "./app.ts";
 import { createCoinGeckoClient } from "./coingecko-client.ts";
 import { parseOrigins } from "./cors.ts";
 import { createJupiterClient } from "./jupiter-client.ts";
+import { createRpcClient } from "./rpc-client.ts";
 import { resolveSecret } from "./secrets.ts";
 
 const env = process.env;
@@ -27,6 +28,7 @@ async function buildApp() {
   return createApp({
     client: coingecko ? createCoinGeckoClient({ apiKey: coingecko }) : null,
     jupiter: jupiter ? createJupiterClient({ apiKey: jupiter }) : null,
+    rpc: createRpcClient({ url: env.SOLANA_RPC_URL || undefined }),
     allowedOrigins: parseOrigins(env.ALLOWED_ORIGINS),
   });
 }

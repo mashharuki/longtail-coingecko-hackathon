@@ -1,3 +1,4 @@
+export { parseLamports, sumTokenAccounts, toUiAmount } from "./balance.ts";
 export { type RawTokenBundle, rawTokenBundleSchema } from "./coingecko.ts";
 export {
   ALERT_KINDS,

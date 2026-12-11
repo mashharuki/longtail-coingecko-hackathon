@@ -45,8 +45,31 @@
     width: 100%;
     height: 100%;
   }
-  .c--menu {
+  .c--menu,
+  .c--wallet {
     position: relative;
+  }
+  .c--walletPanel {
+    min-width: 17rem;
+    max-width: min(22rem, calc(100vw - var(--s40)));
+  }
+  .c--walletAddress {
+    overflow-wrap: anywhere;
+    font-family: ui-monospace, monospace;
+  }
+  .c--walletRows {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--s5) var(--s15);
+  }
+  .c--walletRows dd {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .c--walletActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s10);
   }
   .c--menu_button {
     display: grid;
@@ -87,7 +110,8 @@
   .c--menu_button[aria-expanded="true"] .c--menu_bar:nth-child(3) {
     transform: translateY(-7px) rotate(-45deg);
   }
-  .c--menu_panel {
+  .c--menu_panel,
+  .c--walletPanel {
     position: absolute;
     top: calc(100% + var(--s10));
     right: 0;
@@ -321,6 +345,7 @@
     .c--demoBanner,
     .c--error,
     .c--menu_panel,
+    .c--walletPanel,
     .c--menu_bar,
     .c--meter::after {
       animation: none;

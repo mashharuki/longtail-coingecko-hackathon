@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
 import { I18nProvider } from "./i18n/react.tsx";
 import { NetworkProvider } from "./network/react.tsx";
+import { WalletProvider } from "./wallet/react.tsx";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root not found");
@@ -13,7 +14,9 @@ createRoot(root).render(
   <StrictMode>
     <I18nProvider>
       <NetworkProvider>
-        <App />
+        <WalletProvider>
+          <App />
+        </WalletProvider>
       </NetworkProvider>
     </I18nProvider>
   </StrictMode>,

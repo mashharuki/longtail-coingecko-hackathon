@@ -1,6 +1,7 @@
 import { Lism, Stack, Text } from "lism-css/react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useI18n } from "../i18n/react.tsx";
+import { useDismiss } from "../lib/useDismiss.ts";
 import { LangSwitch } from "./LangSwitch.tsx";
 import { NetworkSwitch } from "./NetworkSwitch.tsx";
 
@@ -17,23 +18,12 @@ export function HeaderMenu() {
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      buttonRef.current?.focus();
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
+  useDismiss(
+    open,
+    rootRef,
+    () => setOpen(false),
+    () => buttonRef.current?.focus(),
+  );
 
   return (
     <div className="c--menu" ref={rootRef}>

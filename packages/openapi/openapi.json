@@ -806,6 +806,136 @@
         }
       }
     },
+    "/wallet/balance": {
+      "get": {
+        "operationId": "walletBalance",
+        "summary": "ウォレットの SOL とトークンの残高を見る（mainnet）",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
+              "description": "残高を見るウォレットのアドレス"
+            },
+            "required": true,
+            "description": "残高を見るウォレットのアドレス",
+            "name": "owner",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
+              "description": "あわせて数量を見るトークンのアドレス"
+            },
+            "required": false,
+            "description": "あわせて数量を見るトークンのアドレス",
+            "name": "mint",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "残高",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lamports": {
+                      "type": "string",
+                      "description": "SOL の残高（lamports、整数の文字列）"
+                    },
+                    "token": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "amount": {
+                          "type": "string",
+                          "description": "トークンの数量（最小単位、整数の文字列）"
+                        },
+                        "decimals": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "description": "口座が無ければ null"
+                        }
+                      },
+                      "required": [
+                        "amount",
+                        "decimals"
+                      ],
+                      "description": "mint を指定しなかったときは null"
+                    }
+                  },
+                  "required": [
+                    "lamports",
+                    "token"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "呼び出しが多すぎる",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバー設定の不備",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "上流の失敗",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/sell/order": {
       "post": {
         "operationId": "sellOrder",

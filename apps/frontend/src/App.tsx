@@ -8,17 +8,20 @@ import { Profile } from "./components/Profile.tsx";
 import { RetreatPanel } from "./components/RetreatPanel.tsx";
 import { ScoutForm } from "./components/ScoutForm.tsx";
 import { Stage } from "./components/Stage.tsx";
+import { WalletChip } from "./components/WalletChip.tsx";
 import { IDLE_PARAMS, stageParams } from "./gl/params.ts";
 import { useI18n } from "./i18n/react.tsx";
 import { healthCheck, scout } from "./lib/api.ts";
 import { demoReports } from "./lib/demo.ts";
-import { DEVNET_SWAP_LAMPORTS } from "./lib/devnetSwap.ts";
+import { DEVNET_SWAP_LAMPORTS, DEVNET_USDC_DECIMALS } from "./lib/devnetSwap.ts";
 import { introLines, moodLines } from "./lib/dialogue.ts";
 import { type AppError, errorKey } from "./lib/errors.ts";
 import type { Report } from "./lib/report.ts";
 import { clearOshi, loadOshi, saveOshi } from "./lib/storage.ts";
 import { watchKeyboardInset } from "./lib/viewport.ts";
 import { useNetwork } from "./network/react.tsx";
+import { useWallet } from "./wallet/react.tsx";
+import { useBalance } from "./wallet/useBalance.ts";
 
 const POLL_MS = 60_000;
 const DEMO_STEP_MS = 5_000;
@@ -43,8 +46,22 @@ export function App() {
   // スマホで画面下に固定した部品が、画面キーボードに隠れないように、その高さを `--kb` に入れる
   useEffect(() => watchKeyboardInset(), []);
 
+  // つないだウォレットの残高。mainnet は推しのトークンの数量も、devnet はテストの受け取り先（devUSDC）を見る
+  const { connected } = useWallet();
+
   const shown = demo ? (demo.steps[demo.index] ?? null) : report;
   const registered = baseline !== null && shown?.snapshot.address === baseline.address;
+  const balance = useBalance(
+    connected?.account.address ?? null,
+    network,
+    network === "mainnet" ? (shown?.snapshot.address ?? null) : null,
+  );
+  const tokenView =
+    network === "devnet"
+      ? { symbol: "devUSDC", decimals: DEVNET_USDC_DECIMALS }
+      : shown
+        ? { symbol: shown.snapshot.symbol, decimals: shown.snapshot.decimals ?? 0 }
+        : null;
 
   // 起動時と、ページを開いている間のポーリング。デモ再生中は本物のデータで上書きしない。
   const polling = baseline !== null && demo === null;
@@ -120,6 +137,7 @@ export function App() {
         </Lism>
         <Cluster g="20">
           <ScoutForm busy={busy} onScout={onScout} />
+          <WalletChip token={tokenView} state={balance} />
           <HeaderMenu />
         </Cluster>
       </Flex>
@@ -146,7 +164,7 @@ export function App() {
             )}
             <Stage report={shown} lines={lines} animationKey={animationKey} />
             {shown.mood.suggestRetreat && (
-              <RetreatPanel key={network} report={shown} demo={demo !== null} />
+              <RetreatPanel key={network} report={shown} demo={demo !== null} balance={balance} />
             )}
             <Cluster g="10">
               {!demo && (
