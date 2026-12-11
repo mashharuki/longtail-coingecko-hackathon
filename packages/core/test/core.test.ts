@@ -188,6 +188,68 @@ describe("computeMood", () => {
   });
 });
 
+describe("price_drop（登録時からの値下がり）", () => {
+  const personality = (s: TokenSnapshot) => computePersonality(s);
+  const base = snap({ priceUsd: 1 });
+  const at = (price: number | null) => {
+    const curr = snap({ priceUsd: price });
+    return computeMood(personality(curr), base, curr);
+  };
+
+  it("10% 下がると warning、20% 下がると critical（撤退を提案）", () => {
+    const warn = at(0.88);
+    expect(warn.health).toBe("warning");
+    expect(warn.suggestRetreat).toBe(false);
+    expect(warn.alerts[0]).toMatchObject({ kind: "price_drop", severity: "warning" });
+
+    const crit = at(0.7);
+    expect(crit.health).toBe("critical");
+    expect(crit.suggestRetreat).toBe(true);
+    expect(crit.expression).toBe("teary");
+    expect(crit.alerts[0]).toMatchObject({
+      kind: "price_drop",
+      severity: "critical",
+      previousUsd: 1,
+      currentUsd: 0.7,
+    });
+    expect(crit.alerts[0]).toHaveProperty("dropRatio", expect.closeTo(0.3, 5));
+  });
+
+  it("下がっていない・少ししか下がっていないときは何も出ない", () => {
+    expect(at(1).alerts).toEqual([]);
+    expect(at(1.5).alerts).toEqual([]);
+    expect(at(0.95).alerts).toEqual([]);
+  });
+
+  it("境界：ちょうど 10% で warning、ちょうど 20% で critical", () => {
+    expect(at(0.9).alerts[0]).toMatchObject({ severity: "warning" });
+    expect(at(0.8).alerts[0]).toMatchObject({ severity: "critical" });
+  });
+
+  it("基準（登録時）がなければ見ない。価格が取れないときも見ない", () => {
+    const s = snap({ priceUsd: 0.1 });
+    expect(computeMood(personality(s), null, s).alerts).toEqual([]);
+    expect(at(null).alerts).toEqual([]);
+    const noBasePrice = snap({ priceUsd: null });
+    const curr = snap({ priceUsd: 0.5 });
+    expect(computeMood(personality(curr), noBasePrice, curr).alerts).toEqual([]);
+  });
+
+  it("ごく小さい価格（ロングテールの銘柄）でも、割合で判定する", () => {
+    const small = snap({ priceUsd: 0.000_012_3 });
+    const curr = snap({ priceUsd: 0.000_009 });
+    const m = computeMood(personality(curr), small, curr);
+    expect(m.alerts[0]).toMatchObject({ kind: "price_drop", severity: "critical" });
+  });
+
+  it("流動性の急減と同時に起きたら、どちらも警告に出る", () => {
+    const prev = snap({ priceUsd: 1, liquidityUsd: 1_000_000 });
+    const curr = snap({ priceUsd: 0.7, liquidityUsd: 400_000 });
+    const kinds = computeMood(personality(curr), prev, curr).alerts.map((a) => a.kind);
+    expect(kinds).toEqual(["liquidity_drain", "price_drop"]);
+  });
+});
+
 describe("categorize", () => {
   it("カテゴリ名から分類する", () => {
     expect(categorize(["Tokenized Stocks"], ["tokenized-stocks"])).toBe("tokenized_stock");

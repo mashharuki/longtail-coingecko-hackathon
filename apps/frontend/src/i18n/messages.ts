@@ -48,6 +48,7 @@ export const ja = {
   "mood.warning": "ちょっと調子が悪いかも。様子を見ててね",
   "mood.retreat": "もう無理かも。ここで手放すのを提案するね。決めるのはあなただよ",
   "alert.liquidity_drain": "流動性が基準の時点から{drop}減りました（{previous} → {current}）",
+  "alert.price_drop": "価格が基準の時点から{drop}下がりました（{previous} → {current}）",
   "alert.heavy_selling":
     "直近1時間の約定の{share}が売りで、価格は{change}動きました（売り{sells}件 / 買い{buys}件）",
 
@@ -143,6 +144,7 @@ export const en: Record<MessageKey, string> = {
   "mood.retreat": "I can't take this anymore. I suggest we get out here. It's your call.",
   "alert.liquidity_drain":
     "Liquidity is down {drop} from the reference point ({previous} → {current})",
+  "alert.price_drop": "The price is down {drop} from the reference point ({previous} → {current})",
   "alert.heavy_selling":
     "{share} of the last hour's trades were sells and the price moved {change} ({sells} sells / {buys} buys)",
 

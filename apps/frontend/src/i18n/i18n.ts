@@ -15,6 +15,8 @@ export interface I18n {
   lang: Lang;
   t: (key: MessageKey, params?: Record<string, string | number>) => string;
   usd: (n: number) => string;
+  /** 価格。ロングテールの銘柄は桁が小さいので、整数ではなく有効数字 3 桁（例：$0.0000123、$349） */
+  price: (n: number) => string;
   /** 12.3 -> "12.3%"。小数は2桁まで */
   pct: (n: number) => string;
   /** 符号つき。-0.31 -> "-0.31%"、5 -> "+5%" */
@@ -45,6 +47,12 @@ export function createI18n(lang: Lang): I18n {
         style: "currency",
         currency: "USD",
         maximumFractionDigits: 0,
+      }).format(n),
+    price: (n) =>
+      new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumSignificantDigits: 3,
       }).format(n),
     pct: (n) => percent(n),
     signedPct: (n) => percent(n, "exceptZero"),

@@ -15,7 +15,7 @@ export const EXPRESSIONS = [
 export const expressionSchema = z.enum(EXPRESSIONS);
 export type Expression = z.infer<typeof expressionSchema>;
 
-export const ALERT_KINDS = ["liquidity_drain", "heavy_selling"] as const;
+export const ALERT_KINDS = ["liquidity_drain", "price_drop", "heavy_selling"] as const;
 
 const severitySchema = z.enum(["warning", "critical"]);
 
@@ -25,6 +25,14 @@ export const alertSchema = z.discriminatedUnion("kind", [
     kind: z.literal("liquidity_drain"),
     severity: severitySchema,
     /** 比べた時点からの減少率（0..1） */
+    dropRatio: z.number(),
+    previousUsd: z.number(),
+    currentUsd: z.number(),
+  }),
+  z.object({
+    kind: z.literal("price_drop"),
+    severity: severitySchema,
+    /** 登録時（比べた時点）の価格からの下落率（0..1） */
     dropRatio: z.number(),
     previousUsd: z.number(),
     currentUsd: z.number(),
@@ -55,6 +63,9 @@ export const ALERT_THRESHOLDS = {
   /** 前回比の流動性の減少率：30% で warning、50% で critical */
   liquidityDropWarn: 0.3,
   liquidityDropCritical: 0.5,
+  /** 登録時の価格からの下落率：10% で warning、20% で critical（損切りの目安。長期に見守る本来の使い方で届く） */
+  priceDropWarn: 0.1,
+  priceDropCritical: 0.2,
   /** 直近1時間の売り比率：65% かつ下落で warning、80% かつ 1時間 -10% 以下で critical */
   sellShareWarn: 0.65,
   sellShareCritical: 0.8,
@@ -63,19 +74,38 @@ export const ALERT_THRESHOLDS = {
   minTrades: 30,
 } as const;
 
+/**
+ * 閾値に届いたか。`1 - 0.9` が 0.09999999999999998 になるような小数の誤差で、ちょうど 10% の下落を
+ * 取りこぼさないよう、ごく小さな許容を持たせる。
+ */
+const reached = (value: number, threshold: number): boolean => value >= threshold - 1e-9;
+
 export function detectAlerts(prev: TokenSnapshot | null, curr: TokenSnapshot): Alert[] {
   const T = ALERT_THRESHOLDS;
   const alerts: Alert[] = [];
 
   if (prev?.liquidityUsd && curr.liquidityUsd !== null) {
     const drop = 1 - curr.liquidityUsd / prev.liquidityUsd;
-    if (drop >= T.liquidityDropWarn) {
+    if (reached(drop, T.liquidityDropWarn)) {
       alerts.push({
         kind: "liquidity_drain",
-        severity: drop >= T.liquidityDropCritical ? "critical" : "warning",
+        severity: reached(drop, T.liquidityDropCritical) ? "critical" : "warning",
         dropRatio: drop,
         previousUsd: prev.liquidityUsd,
         currentUsd: curr.liquidityUsd,
+      });
+    }
+  }
+
+  if (prev?.priceUsd && curr.priceUsd !== null) {
+    const drop = 1 - curr.priceUsd / prev.priceUsd;
+    if (reached(drop, T.priceDropWarn)) {
+      alerts.push({
+        kind: "price_drop",
+        severity: reached(drop, T.priceDropCritical) ? "critical" : "warning",
+        dropRatio: drop,
+        previousUsd: prev.priceUsd,
+        currentUsd: curr.priceUsd,
       });
     }
   }

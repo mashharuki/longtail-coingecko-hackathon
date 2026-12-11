@@ -165,6 +165,14 @@ export interface components {
                 currentUsd: number;
             } | {
                 /** @enum {string} */
+                kind: "price_drop";
+                /** @enum {string} */
+                severity: "warning" | "critical";
+                dropRatio: number;
+                previousUsd: number;
+                currentUsd: number;
+            } | {
+                /** @enum {string} */
                 kind: "heavy_selling";
                 /** @enum {string} */
                 severity: "warning" | "critical";

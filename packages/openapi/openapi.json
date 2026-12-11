@@ -364,6 +364,40 @@
                     "kind": {
                       "type": "string",
                       "enum": [
+                        "price_drop"
+                      ]
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "warning",
+                        "critical"
+                      ]
+                    },
+                    "dropRatio": {
+                      "type": "number"
+                    },
+                    "previousUsd": {
+                      "type": "number"
+                    },
+                    "currentUsd": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "severity",
+                    "dropRatio",
+                    "previousUsd",
+                    "currentUsd"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
                         "heavy_selling"
                       ]
                     },

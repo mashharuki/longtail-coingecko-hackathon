@@ -64,3 +64,16 @@ describe("createI18n", () => {
     expect(createI18n("ja").days(531)).toBe("531日");
   });
 });
+
+describe("price（ロングテールの価格）", () => {
+  it("小さい価格は有効数字 3 桁で、普通の価格は読みやすく出す", () => {
+    for (const lang of ["ja", "en"] as const) {
+      const i18n = createI18n(lang);
+      expect(i18n.price(0.0000123)).toBe("$0.0000123");
+      expect(i18n.price(0.000_012_345_6)).toBe("$0.0000123");
+      expect(i18n.price(348.6278)).toBe("$349");
+      expect(i18n.price(1)).toBe("$1");
+      expect(i18n.price(2.5)).toBe("$2.5");
+    }
+  });
+});

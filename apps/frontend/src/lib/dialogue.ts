@@ -20,6 +20,12 @@ function alertLine(a: Alert, i18n: I18n): string {
         previous: i18n.usd(a.previousUsd),
         current: i18n.usd(a.currentUsd),
       });
+    case "price_drop":
+      return i18n.t("alert.price_drop", {
+        drop: i18n.ratio(a.dropRatio),
+        previous: i18n.price(a.previousUsd),
+        current: i18n.price(a.currentUsd),
+      });
     case "heavy_selling":
       return i18n.t("alert.heavy_selling", {
         share: i18n.ratio(a.sellShare),

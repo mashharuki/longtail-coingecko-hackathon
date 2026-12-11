@@ -1,3 +1,4 @@
+import { computeMood } from "core";
 import { describe, expect, it } from "vitest";
 import { createI18n } from "../src/i18n/i18n.ts";
 import { demoReports } from "../src/lib/demo.ts";
@@ -106,5 +107,27 @@ describe("toCharacterInput", () => {
     expect(input.seed).toBe(snapshot.address);
     expect(input.expression).toBe(report.mood.expression);
     expect(input.category).toBe("tokenized_stock");
+  });
+});
+
+describe("price_drop の台詞", () => {
+  const drop = (price: number) => {
+    const curr = { ...snapshot, priceUsd: price };
+    return {
+      snapshot: curr,
+      personality,
+      mood: computeMood(personality, { ...snapshot, priceUsd: 0.0000123 }, curr),
+    };
+  };
+
+  it("下落率と、登録時・いまの価格が、日英で出る（小さい価格も潰れない）", () => {
+    const r = drop(0.0000085);
+    expect(r.mood.suggestRetreat).toBe(true);
+    const en = moodLines(r, createI18n("en")).join(" ");
+    expect(en).toContain(
+      "The price is down 31% from the reference point ($0.0000123 → $0.0000085)",
+    );
+    const ja = moodLines(r, createI18n("ja")).join("");
+    expect(ja).toContain("価格が基準の時点から31%下がりました（$0.0000123 → $0.0000085）");
   });
 });
