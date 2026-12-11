@@ -316,6 +316,7 @@ pnpm check        # biome, knip, jscpd, typecheck, tests, build
 pnpm test
 pnpm --filter backend openapi && pnpm --filter openapi generate   # after changing API schemas
 pnpm --filter frontend assets     # regenerate app icons and docs/images/cover.png from the character code
+node --env-file=.env scripts/scan-unwell.mts   # list live Solana tokens in a warning/critical state (to try the retreat panel on real data)
 pnpm --filter frontend probe:devnet   # build the devnet test swap and simulate it on the real devnet (no signing, no sending)
 ```
 
