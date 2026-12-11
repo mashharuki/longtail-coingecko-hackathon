@@ -26,6 +26,15 @@ const tokenAccountsSchema = z.object({
   }),
 });
 
+/** JSON-RPC の POST の中身（ヘッダーと本文）。バックエンドとフロントで同じ呼び方にする。 */
+export function jsonRpcInit(method: string, params: unknown[]): RequestInit {
+  return {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+  };
+}
+
 /** `getBalance` の応答 → lamports */
 export function parseLamports(json: unknown): bigint {
   return BigInt(getBalanceSchema.parse(json).result.value);

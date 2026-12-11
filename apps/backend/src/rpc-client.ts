@@ -1,7 +1,7 @@
-import { parseLamports, sumTokenAccounts } from "core";
+import { jsonRpcInit, parseLamports, sumTokenAccounts } from "core";
 
 /** 公開の mainnet RPC。ブラウザの Origin 付きの呼び出しは 403 になるため、サーバーから呼ぶ。 */
-export const DEFAULT_MAINNET_RPC = "https://api.mainnet-beta.solana.com";
+const DEFAULT_MAINNET_RPC = "https://api.mainnet-beta.solana.com";
 
 export class RpcError extends Error {
   readonly status: number;
@@ -11,7 +11,7 @@ export class RpcError extends Error {
   }
 }
 
-export interface WalletBalance {
+interface WalletBalance {
   /** SOL の残高（lamports） */
   lamports: bigint;
   /** mint を指定したときだけ。口座が無ければ amount は 0、decimals は null */
@@ -30,11 +30,7 @@ export function createRpcClient({
   fetcher?: typeof fetch;
 } = {}): RpcClient {
   async function call(method: string, params: unknown[]): Promise<unknown> {
-    const res = await fetcher(url, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-    });
+    const res = await fetcher(url, jsonRpcInit(method, params));
     // 上流の本文はそのまま返さない
     if (!res.ok) throw new RpcError(res.status, `RPC returned ${res.status} for ${method}`);
     return res.json();

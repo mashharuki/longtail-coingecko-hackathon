@@ -6,16 +6,7 @@ import { introLines, moodLines } from "../src/lib/dialogue.ts";
 import { formatEvidence } from "../src/lib/evidence.ts";
 import { toCharacterInput } from "../src/lib/report.ts";
 import { clearOshi, loadOshi, saveOshi } from "../src/lib/storage.ts";
-import { personality, report, snapshot } from "./helpers.ts";
-
-const memoryStorage = () => {
-  const m = new Map<string, string>();
-  return {
-    getItem: (k: string) => m.get(k) ?? null,
-    setItem: (k: string, v: string) => void m.set(k, v),
-    removeItem: (k: string) => void m.delete(k),
-  };
-};
+import { memoryStorage, personality, report, snapshot } from "./helpers.ts";
 
 const ja = createI18n("ja");
 const en = createI18n("en");

@@ -4,7 +4,7 @@ import { devnetBalance } from "../src/lib/balance.ts";
 import { DEVNET_MIN_BALANCE_LAMPORTS, DEVNET_USDC_MINT } from "../src/lib/devnetSwap.ts";
 import { canApprove, MAINNET_MIN_LAMPORTS, tradeReadiness } from "../src/lib/readiness.ts";
 import { clearWalletName, loadWalletName, saveWalletName } from "../src/lib/storage.ts";
-import { snapshot } from "./helpers.ts";
+import { memoryStorage, snapshot } from "./helpers.ts";
 
 const USD = 3;
 const need = sellAmountRaw(snapshot, USD) as bigint;
@@ -132,17 +132,8 @@ describe("devnet の残高", () => {
 });
 
 describe("前回のウォレットの記憶", () => {
-  const memory = () => {
-    const m = new Map<string, string>();
-    return {
-      getItem: (k: string) => m.get(k) ?? null,
-      setItem: (k: string, v: string) => void m.set(k, v),
-      removeItem: (k: string) => void m.delete(k),
-    };
-  };
-
   it("名前だけを保存し、読み出し、消せる（アドレスは保存しない）", () => {
-    const s = memory();
+    const s = memoryStorage();
     expect(loadWalletName(s)).toBeNull();
     saveWalletName(s, "Phantom");
     expect(loadWalletName(s)).toBe("Phantom");

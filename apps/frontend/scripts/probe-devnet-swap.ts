@@ -2,6 +2,7 @@
 //   pnpm --filter frontend probe:devnet [--owner <devnet のアドレス>]
 // アプリと同じ buildDevnetSwap で取引を組み立て、devnet でシミュレーションする。
 // --owner を省くと、最近 Orca のプールを使ったアドレスのうち、残高のあるものを借りる（読み取りだけ）。
+import { jsonRpcInit } from "core";
 import { buildDevnetSwap } from "../src/lib/orcaSwap.ts";
 
 const RPC = process.env.SOLANA_DEVNET_RPC ?? "https://api.devnet.solana.com";
@@ -24,11 +25,7 @@ async function retry<T>(fn: () => Promise<T>): Promise<T> {
 
 async function rpc<T>(method: string, params: unknown[]): Promise<T> {
   return retry(async () => {
-    const res = await fetch(RPC, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-    });
+    const res = await fetch(RPC, jsonRpcInit(method, params));
     if (!res.ok) throw new Error(`RPC ${res.status}`);
     const body = (await res.json()) as { result?: T; error?: { message: string } };
     if (body.error) throw new Error(body.error.message);

@@ -6,7 +6,7 @@ import type { Network } from "./network.ts";
 /** 手数料と、受け取りの USDC の口座を作る賃料（約 0.002 SOL）を見込んだ目安 */
 export const MAINNET_MIN_LAMPORTS = 3_000_000n;
 
-export type ReadinessKind = "ready" | "noToken" | "tokenShort" | "solShort" | "loading" | "unknown";
+type ReadinessKind = "ready" | "noToken" | "tokenShort" | "solShort" | "loading" | "unknown";
 
 export interface Readiness {
   kind: ReadinessKind;

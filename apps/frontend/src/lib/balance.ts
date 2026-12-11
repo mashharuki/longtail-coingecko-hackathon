@@ -1,4 +1,4 @@
-import { parseLamports, sumTokenAccounts } from "core";
+import { jsonRpcInit, parseLamports, sumTokenAccounts } from "core";
 import { walletBalance } from "./api.ts";
 import { DEVNET_USDC_MINT } from "./devnetSwap.ts";
 import { DEVNET_RPC_URL, type Network } from "./network.ts";
@@ -21,11 +21,7 @@ export async function devnetBalance(
   { url = DEVNET_RPC_URL, fetcher = fetch }: { url?: string; fetcher?: typeof fetch } = {},
 ): Promise<BalanceResult> {
   const call = async (method: string, params: unknown[]) => {
-    const res = await fetcher(url, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-    });
+    const res = await fetcher(url, jsonRpcInit(method, params));
     if (!res.ok) throw new Error(`RPC ${res.status}`);
     return res.json();
   };
