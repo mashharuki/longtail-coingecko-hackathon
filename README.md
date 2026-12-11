@@ -106,7 +106,7 @@ Attribution: every screen shows "Data provided by CoinGecko" linking to coingeck
 | Cost | The token, plus a Jupiter fee | A little devnet SOL for the fee (free from [faucet.solana.com](https://faucet.solana.com)) |
 | Result link | Solscan | Solana Explorer (`?cluster=devnet`) |
 
-  Why the testnet path does not swap: Jupiter does not run on devnet (no liquidity), and CoinGecko has no testnet data (checked on 2026-12-11: `GET /onchain/networks` lists 222 networks, none of them a testnet or devnet, and `solana` is the only Solana one), so market data is always mainnet's. The testnet mode exists so the wallet connection, signing and sending can be tried at no cost. The screen says so in a banner. Set `VITE_SOLANA_DEVNET_RPC` to use a different devnet RPC (default `https://api.devnet.solana.com`).
+  Why the testnet path does not swap: Jupiter is not on devnet (checked on 2026-12-11: `getAccountInfo` for the Jupiter v6 program `JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4` returns `executable: true` on mainnet but `executable: false` on devnet, so there is no program to call, with or without the API), and CoinGecko has no testnet data (checked on 2026-12-11: `GET /onchain/networks` lists 222 networks, none of them a testnet or devnet, and `solana` is the only Solana one), so market data is always mainnet's. The testnet mode exists so the wallet connection, signing and sending can be tried at no cost. The screen says so in a banner. Set `VITE_SOLANA_DEVNET_RPC` to use a different devnet RPC (default `https://api.devnet.solana.com`).
 
 ## Motion (every effect is tied to the data)
 
