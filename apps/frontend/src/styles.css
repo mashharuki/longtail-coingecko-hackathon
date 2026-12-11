@@ -31,6 +31,7 @@
     padding: var(--s25) var(--s25) var(--s25);
     border-radius: var(--bdrs--30);
     background: linear-gradient(180deg, var(--lavender) 0%, var(--base) 100%);
+    overflow: hidden;
     transition: filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .c--stage[data-health="warning"] {
@@ -39,9 +40,43 @@
   .c--stage[data-health="critical"] {
     filter: saturate(0.5) brightness(0.96);
   }
+  .c--stage_gl {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+  .c--stage_glCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .c--stage_tilt {
+    transform: perspective(900px) rotateY(calc(var(--px, 0) * 7deg))
+      rotateX(calc(var(--py, 0) * -4deg));
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .c--stage_chara {
     width: min(100%, 16rem);
     margin-inline: auto;
+    animation: charaIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .c--typed_rest {
+    visibility: hidden;
+  }
+  .c--srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
   .c--stage_chara svg {
     display: block;
@@ -86,6 +121,9 @@
     width: calc(var(--score) * 100%);
     border-radius: inherit;
     background: var(--brand);
+    transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: meterGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
   }
   .c--input,
   .c--button {
@@ -158,5 +196,42 @@
     border-radius: var(--bdrs--20);
     background: var(--base);
     border: 1px solid var(--brand);
+  }
+  .c--retreat,
+  .c--demoBanner,
+  .c--error {
+    animation: riseIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes charaIn {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+    }
+  }
+  @keyframes riseIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes meterGrow {
+    from {
+      width: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .c--stage,
+    .c--stage_tilt,
+    .c--stage_chara,
+    .c--retreat,
+    .c--demoBanner,
+    .c--error,
+    .c--meter::after {
+      animation: none;
+      transition: none;
+    }
+    .c--stage_tilt {
+      transform: none;
+    }
   }
 }

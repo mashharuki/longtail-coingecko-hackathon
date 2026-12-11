@@ -14,6 +14,14 @@ The point: you do not have to read a liquidity chart to see that a token is in t
 |---|---|---|
 | ![shy](docs/images/01-scout-shy.jpg) | ![stock](docs/images/02-scout-tokenized-stock.jpg) | ![retreat](docs/images/03-demo-retreat.jpg) |
 
+## Motion (every effect is tied to the data)
+
+- **Stage background (WebGL):** a shader behind her. Its color is the token's hue (the same hue as her hair), the sparkle count follows her *popular* score, and the flow speed follows her *moody* score. When she gets unwell the stage desaturates, darkens and the sparkles fade; at critical the edges pulse slowly. Scouting a token sends a ring of light across the stage.
+- **Lines are typed out** one character at a time like a visual novel. Click the dialogue to show it all. Screen readers get the full text, and switching language never retypes it.
+- Small things: she rises in when scouted, tilts slightly toward the pointer (not on touch), and the trait bars fill in.
+- Respects `prefers-reduced-motion` (no typing, no tilt, one still frame instead of animation) and falls back to the plain CSS gradient when WebGL is unavailable. The animation pauses while the tab is hidden or the stage is off screen, and the canvas is capped at 1.5x pixel ratio.
+- No graphics library: one fragment shader in `apps/frontend/src/gl`, and the data-to-parameter mapping is a pure tested function (`params.ts`).
+
 ## Install as an app (PWA)
 
 The web app is a PWA. Open the deployed site in Chrome, Edge or Safari and choose "Install app" / "Add to Home Screen". It opens full screen with its own icon. The screen itself (HTML, JS, CSS, icons) is cached, so the app opens offline; token data, health checks and sales always need the network and are never cached. The service worker only touches same-origin GET requests, so the API and wallet traffic never pass through it.
@@ -86,6 +94,7 @@ Attribution: every screen shows "Data provided by CoinGecko" linking to coingeck
 - The **demo replay** is generated from the token's current data and is labeled as such on screen. It never pretends to be live data.
 - Her **lines are templates** chosen from the numbers, written in both languages (see `apps/frontend/src/lib/dialogue.ts` and `apps/frontend/src/i18n/messages.ts`). The Strands/Bedrock conversation layer in the product brief is not built.
 - The sell path is covered by unit tests with a fake Jupiter and a fake wallet, and the screens were checked in a browser with a mock wallet. **A real mainnet sale has not been run by the author yet.** Try with a few dollars.
+- The animation was checked in a browser (desktop and phone width, both languages, healthy / warning / critical). **Frame rate was not measured** (the development browser throttles animation frames), and the CSS `prefers-reduced-motion` rules were not checked against a real OS setting; the script side (typing, tilt, WebGL) was checked with a simulated setting.
 - The service worker's logic is unit tested (offline open, install-time caching, API untouched, old cache cleanup). **Installing and the offline open have not yet been checked in a real browser by the author** (the built-in browser used for development could not register a service worker). Check Chrome DevTools > Application on the deployed site.
 - Two of the ten fixtures (QEPE, QNTS) have no holder data from CoinGecko, so `selfish` shows 0 and the card says データなし.
 - The character art is assembled from SVG parts (`packages/character`); the color comes from the token address, not from its logo.

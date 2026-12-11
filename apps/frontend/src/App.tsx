@@ -32,6 +32,7 @@ export function App() {
   const [error, setError] = useState<AppError | null>(null);
   const [justScouted, setJustScouted] = useState(false);
   const [demo, setDemo] = useState<Demo | null>(null);
+  const [burstAt, setBurstAt] = useState<number | null>(null);
 
   const shown = demo ? (demo.steps[demo.index] ?? null) : report;
   const registered = baseline !== null && shown?.snapshot.address === baseline.address;
@@ -70,6 +71,7 @@ export function App() {
     if (!res.ok) return setError(res.error);
     setReport(res.report);
     setJustScouted(true);
+    setBurstAt(performance.now());
   }
 
   function register() {
@@ -89,6 +91,12 @@ export function App() {
       ? [...introLines(shown, i18n), ...moodLines(shown, i18n)]
       : moodLines(shown, i18n)
     : [];
+
+  // 台詞を打ち直すのは、話の中身が変わったときだけ（銘柄、導入か状況か、体調、デモの進み）。
+  // 言語の切り替えや、変化のない定期確認では打ち直さない
+  const animationKey = shown
+    ? `${shown.snapshot.address}|${demo ? `demo${demo.index}` : justScouted ? "intro" : "status"}|${shown.mood.health}|${shown.mood.alerts.length}`
+    : "";
 
   return (
     <Stack className="c--app" g="30" p="30">
@@ -117,7 +125,7 @@ export function App() {
                 {t("demo.banner", { n: demo.index + 1, total: demo.steps.length })}
               </Text>
             )}
-            <Stage report={shown} lines={lines} />
+            <Stage report={shown} lines={lines} animationKey={animationKey} burstAt={burstAt} />
             {shown.mood.suggestRetreat && <RetreatPanel report={shown} demo={demo !== null} />}
             <Cluster g="10">
               {!demo && (

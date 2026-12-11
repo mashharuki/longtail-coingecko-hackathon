@@ -1,23 +1,11 @@
-import { readFileSync } from "node:fs";
-import { computeMood, computePersonality, toSnapshot } from "core";
 import { describe, expect, it } from "vitest";
 import { createI18n } from "../src/i18n/i18n.ts";
 import { demoReports } from "../src/lib/demo.ts";
 import { introLines, moodLines } from "../src/lib/dialogue.ts";
 import { formatEvidence } from "../src/lib/evidence.ts";
-import type { Report } from "../src/lib/report.ts";
 import { toCharacterInput } from "../src/lib/report.ts";
 import { clearOshi, loadOshi, saveOshi } from "../src/lib/storage.ts";
-
-const raw = JSON.parse(
-  readFileSync(
-    new URL("../../../packages/core/test/fixtures/frozen/tslax.json", import.meta.url),
-    "utf8",
-  ),
-);
-const snapshot = toSnapshot(raw);
-const personality = computePersonality(snapshot);
-const report: Report = { snapshot, personality, mood: computeMood(personality, null, snapshot) };
+import { personality, report, snapshot } from "./helpers.ts";
 
 const memoryStorage = () => {
   const m = new Map<string, string>();

@@ -14,7 +14,7 @@ export function Profile({ report }: { report: Report }) {
         {t("profile.title")}
       </Lism>
       <Stack as="ul" g="20">
-        {personality.evidence.map((e) => (
+        {personality.evidence.map((e, index) => (
           <Stack as="li" key={e.trait} g="5">
             <Flex jc="between" ai="baseline" g="10">
               <Lism as="span" fw="bold">
@@ -31,7 +31,7 @@ export function Profile({ report }: { report: Report }) {
               aria-valuemin={0}
               aria-valuemax={1}
               aria-valuenow={Number(e.score.toFixed(2))}
-              style={{ "--score": e.score }}
+              style={{ "--score": e.score, "--i": index }}
             />
             <Lism as="span" fz="xs" c="text-2">
               {t(`trait.${e.trait}.label`)}
