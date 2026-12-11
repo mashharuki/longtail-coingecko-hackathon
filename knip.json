@@ -1,11 +1,16 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
-    ".": { "entry": ["scripts/*.mjs"] },
+    ".": {
+      "entry": ["scripts/*.mjs"]
+    },
     "packages/openapi": {},
     "apps/backend": {
       "entry": ["scripts/*.ts"],
       "ignoreDependencies": ["@hono/cli"]
+    },
+    "apps/frontend": {
+      "entry": ["scripts/*.ts"]
     }
   }
 }

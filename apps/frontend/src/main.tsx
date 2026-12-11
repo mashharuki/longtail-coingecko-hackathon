@@ -15,3 +15,12 @@ createRoot(root).render(
     </I18nProvider>
   </StrictMode>,
 );
+
+// 画面の骨組みをオフラインでも開けるようにする。開発中は登録しない（古い画面が残るため）
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      // 登録できなくてもアプリは普通に動く
+    });
+  });
+}
