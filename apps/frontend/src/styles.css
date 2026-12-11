@@ -25,6 +25,14 @@
     max-width: 64rem;
     margin-inline: auto;
   }
+  .c--app[data-welcome] {
+    min-block-size: 100svh;
+  }
+  .c--welcome {
+    flex: 1;
+    inline-size: min(100%, 28rem);
+    margin-inline: auto;
+  }
   .c--stage {
     transition: filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -220,28 +228,35 @@
   .c--profile {
     border: 1px solid var(--divider);
   }
-  .c--profile_value {
+  .c--profile_table {
+    inline-size: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .c--profile_table :is(th, td) {
+    padding: var(--s10) var(--s5);
+    border-block-end: 1px solid var(--divider);
+    text-align: end;
+    vertical-align: middle;
+  }
+  .c--profile_table th:first-child {
+    inline-size: 42%;
+    padding-inline-start: 0;
+    text-align: start;
+  }
+  .c--profile_table :is(th, td):last-child {
+    padding-inline-end: 0;
+  }
+  .c--profile_details {
+    color: var(--text-2);
+  }
+  .c--profile_details summary {
+    cursor: pointer;
   }
   .c--profile_source {
     overflow-wrap: anywhere;
-  }
-  .c--meter {
-    height: var(--s10);
-    border-radius: var(--bdrs--99);
-    background: var(--base-2);
-    overflow: hidden;
-  }
-  .c--meter::after {
-    content: "";
-    display: block;
-    height: 100%;
-    width: calc(var(--score) * 100%);
-    border-radius: inherit;
-    background: var(--brand);
-    transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    animation: meterGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(var(--i, 0) * 70ms);
   }
   .c--input,
   .c--button {
@@ -332,11 +347,6 @@
       transform: translateY(8px);
     }
   }
-  @keyframes meterGrow {
-    from {
-      width: 0;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     .c--stage,
     .c--stage_tilt,
@@ -346,8 +356,7 @@
     .c--error,
     .c--menu_panel,
     .c--walletPanel,
-    .c--menu_bar,
-    .c--meter::after {
+    .c--menu_bar {
       animation: none;
       transition: none;
     }

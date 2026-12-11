@@ -806,6 +806,535 @@
         }
       }
     },
+    "/push/key": {
+      "get": {
+        "operationId": "pushKey",
+        "responses": {
+          "200": {
+            "description": "購読の公開鍵",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "publicKey": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "publicKey"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "通知が利用できない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/push/watch": {
+      "post": {
+        "operationId": "pushWatch",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "owner": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "endpoint": {
+                        "type": "string",
+                        "maxLength": 2048
+                      },
+                      "keys": {
+                        "type": "object",
+                        "properties": {
+                          "p256dh": {
+                            "type": "string",
+                            "minLength": 87,
+                            "maxLength": 87,
+                            "pattern": "^[A-Za-z0-9_-]+$"
+                          },
+                          "auth": {
+                            "type": "string",
+                            "minLength": 22,
+                            "maxLength": 22,
+                            "pattern": "^[A-Za-z0-9_-]+$"
+                          }
+                        },
+                        "required": [
+                          "p256dh",
+                          "auth"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "endpoint",
+                      "keys"
+                    ]
+                  },
+                  "baseline": {
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "string",
+                        "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "symbol": {
+                        "type": "string"
+                      },
+                      "decimals": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "imageUrl": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "coingeckoCoinId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "category": {
+                        "type": "string",
+                        "enum": [
+                          "meme",
+                          "defi",
+                          "stable",
+                          "tokenized_stock",
+                          "other"
+                        ]
+                      },
+                      "fetchedAt": {
+                        "type": "string"
+                      },
+                      "priceUsd": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "liquidityUsd": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "volume24hUsd": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "top10HolderPct": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "holderCount": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "priceChange": {
+                        "type": "object",
+                        "properties": {
+                          "h1": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "h6": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "h24": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "h1",
+                          "h6",
+                          "h24"
+                        ]
+                      },
+                      "trades1h": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "buys": {
+                            "type": "number"
+                          },
+                          "sells": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "buys",
+                          "sells"
+                        ]
+                      },
+                      "poolCreatedAt": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "address",
+                      "name",
+                      "symbol",
+                      "decimals",
+                      "imageUrl",
+                      "coingeckoCoinId",
+                      "category",
+                      "fetchedAt",
+                      "priceUsd",
+                      "liquidityUsd",
+                      "volume24hUsd",
+                      "top10HolderPct",
+                      "holderCount",
+                      "priceChange",
+                      "trades1h",
+                      "poolCreatedAt"
+                    ]
+                  },
+                  "lang": {
+                    "type": "string",
+                    "enum": [
+                      "ja",
+                      "en"
+                    ]
+                  }
+                },
+                "required": [
+                  "owner",
+                  "subscription",
+                  "baseline",
+                  "lang"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "購読を更新できない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "通知が利用できない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/push/stop": {
+      "post": {
+        "operationId": "pushStop",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "owner": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "endpoint": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "required": [
+                  "owner",
+                  "endpoint"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "購読を更新できない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "通知が利用できない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/replay/dialogue": {
+      "post": {
+        "operationId": "replayDialogue",
+        "summary": "仮想リプレイでプレイヤーが選んだ行動に推しが返事をする",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lang": {
+                    "type": "string",
+                    "enum": [
+                      "ja",
+                      "en"
+                    ]
+                  },
+                  "traits": {
+                    "type": "object",
+                    "properties": {
+                      "shy": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "selfish": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "moody": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "newborn": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "popular": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  },
+                  "choice": {
+                    "type": "string",
+                    "enum": [
+                      "wait",
+                      "half",
+                      "exit"
+                    ]
+                  },
+                  "previousChoice": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "wait",
+                      "half",
+                      "exit",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "lang",
+                  "traits",
+                  "choice",
+                  "previousChoice"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "推しの返事",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "line": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 400
+                    }
+                  },
+                  "required": [
+                    "line"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "選択または性格データが不正"
+          },
+          "503": {
+            "description": "返事の生成が利用できない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/wallet/balance": {
       "get": {
         "operationId": "walletBalance",

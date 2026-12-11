@@ -88,3 +88,60 @@ export const sellExecuteResponseSchema = z.object({
   inputAmountResult: z.string().nullable(),
   outputAmountResult: z.string().nullable(),
 });
+
+const replayChoice = z.enum(["wait", "half", "exit"]);
+
+export const replayDialogueBodySchema = z.strictObject({
+  lang: z.enum(["ja", "en"]),
+  traits: corePersonality.shape.traits,
+  choice: replayChoice,
+  previousChoice: replayChoice.nullable(),
+});
+export type ReplayDialogueBody = z.infer<typeof replayDialogueBodySchema>;
+
+export const replayDialogueResponseSchema = z.object({
+  line: z.string().trim().min(1).max(400),
+});
+
+const pushEndpoint = z
+  .string()
+  .max(2048)
+  .refine((raw) => {
+    try {
+      const url = new URL(raw);
+      const host = url.hostname;
+      return (
+        url.protocol === "https:" &&
+        !url.port &&
+        !url.username &&
+        !url.password &&
+        !url.hash &&
+        (host === "fcm.googleapis.com" ||
+          host === "updates.push.services.mozilla.com" ||
+          host.endsWith(".push.apple.com") ||
+          host.endsWith(".notify.windows.com"))
+      );
+    } catch {
+      return false;
+    }
+  });
+
+const pushOwner = z.uuidv4();
+const encodedKey = (length: number) =>
+  z
+    .string()
+    .length(length)
+    .regex(/^[A-Za-z0-9_-]+$/);
+
+export const pushWatchSchema = z.object({
+  owner: pushOwner,
+  subscription: z.object({
+    endpoint: pushEndpoint,
+    keys: z.object({ p256dh: encodedKey(87), auth: encodedKey(22) }),
+  }),
+  baseline: tokenSnapshotSchema.extend({ address: solanaAddress }),
+  lang: z.enum(["ja", "en"]),
+});
+export type PushWatchInput = z.infer<typeof pushWatchSchema>;
+export const pushStopSchema = z.object({ owner: pushOwner, endpoint: pushEndpoint });
+export type PushStopInput = z.infer<typeof pushStopSchema>;

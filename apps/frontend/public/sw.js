@@ -71,3 +71,63 @@ self.addEventListener("fetch", (event) => {
     })(),
   );
 });
+
+function noticeTarget(notice) {
+  if (
+    !notice ||
+    !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(notice.address) ||
+    !["price_drop", "liquidity_drain", "heavy_selling"].includes(notice.kind) ||
+    !["warning", "critical"].includes(notice.severity) ||
+    !Number.isInteger(notice.percent) ||
+    notice.percent < 0 ||
+    notice.percent > 100 ||
+    !Number.isSafeInteger(notice.at) ||
+    notice.at <= 0
+  )
+    return null;
+  const url = new URL("/", self.location.origin);
+  url.search = new URLSearchParams({
+    push: "1",
+    oshi: notice.address,
+    kind: notice.kind,
+    severity: notice.severity,
+    percent: String(notice.percent),
+    at: String(notice.at),
+  }).toString();
+  return url.href;
+}
+
+self.addEventListener("push", (event) => {
+  let notice;
+  try {
+    notice = event.data?.json();
+  } catch {
+    return;
+  }
+  if (!noticeTarget(notice) || typeof notice.title !== "string" || typeof notice.body !== "string")
+    return;
+
+  event.waitUntil(
+    self.registration.showNotification(notice.title.slice(0, 100), {
+      body: notice.body.slice(0, 200),
+      icon: "/icons/icon-192.png",
+      renotify: false,
+      tag: /^[A-Za-z0-9_-]{1,32}$/.test(notice.id) ? notice.id : undefined,
+      data: notice,
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = noticeTarget(event.notification.data);
+  if (!url) return;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const existing = windows.find((window) => window.url === url);
+      if (existing) await existing.focus();
+      else await self.clients.openWindow(url);
+    })(),
+  );
+});

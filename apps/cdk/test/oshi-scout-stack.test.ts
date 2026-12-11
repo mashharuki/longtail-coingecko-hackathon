@@ -22,6 +22,7 @@ describe("OshiScoutStack", () => {
           COINGECKO_API_KEY_PARAM: "/oshi-scout/coingecko-api-key",
           JUPITER_API_KEY_PARAM: "/oshi-scout/jupiter-api-key",
           ALLOWED_ORIGINS: "https://*.vercel.app",
+          BEDROCK_MODEL_ID: "global.amazon.nova-2-lite-v1:0",
         },
       },
     });
@@ -47,6 +48,39 @@ describe("OshiScoutStack", () => {
     });
   });
 
+  it("Nova 2 Lite の推論プロファイルだけを使える", () => {
+    const t = template({ env: { account: "111111111111", region: "ap-northeast-1" } });
+    const bedrockArn = (suffix: string) => ({
+      "Fn::Join": ["", ["arn:", { Ref: "AWS::Partition" }, `:bedrock:${suffix}`]],
+    });
+    const profile = bedrockArn(
+      "ap-northeast-1:111111111111:inference-profile/global.amazon.nova-2-lite-v1:0",
+    );
+    t.hasResourceProperties("AWS::IAM::Policy", {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: "bedrock:InvokeModel",
+            Resource: profile,
+            Condition: { StringEquals: { "aws:RequestedRegion": "ap-northeast-1" } },
+          }),
+          ...["ap-northeast-1", ""].map((region) =>
+            Match.objectLike({
+              Action: "bedrock:InvokeModel",
+              Resource: bedrockArn(`${region}::foundation-model/amazon.nova-2-lite-v1:0`),
+              Condition: {
+                StringEquals: {
+                  "aws:RequestedRegion": region || "unspecified",
+                  "bedrock:InferenceProfileArn": profile,
+                },
+              },
+            }),
+          ),
+        ]),
+      },
+    });
+  });
+
   it("REST API は全パスを Lambda に渡し、絞りをかける", () => {
     const t = template();
     t.resourceCountIs("AWS::ApiGateway::RestApi", 1);
@@ -57,6 +91,30 @@ describe("OshiScoutStack", () => {
         Match.objectLike({ ThrottlingRateLimit: 5, ThrottlingBurstLimit: 10 }),
       ]),
     });
+  });
+
+  it("optionally schedules the watch monitor once a minute without exposing the private key", () => {
+    const t = template({
+      webPush: { publicKey: "public-key", subject: "mailto:push@example.org" },
+    });
+    t.hasResourceProperties("AWS::Scheduler::Schedule", {
+      ScheduleExpression: "rate(1 minute)",
+      FlexibleTimeWindow: { Mode: "OFF" },
+    });
+    t.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
+      KeySchema: [{ AttributeName: "id", KeyType: "HASH" }],
+    });
+    t.hasResourceProperties("AWS::Lambda::Function", {
+      Handler: "push-monitor.handler",
+      ReservedConcurrentExecutions: 1,
+      Environment: {
+        Variables: Match.objectLike({
+          WEB_PUSH_PUBLIC_KEY: "public-key",
+          WEB_PUSH_PRIVATE_KEY_PARAM: "/oshi-scout/web-push-private-key",
+        }),
+      },
+    });
+    expect(JSON.stringify(t.toJSON())).not.toContain('"WEB_PUSH_PRIVATE_KEY":');
   });
 
   it("ログは1日で消え、削除ポリシーはどれも DESTROY（cdk destroy で全部消える）", () => {

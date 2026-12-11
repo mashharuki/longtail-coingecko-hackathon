@@ -74,15 +74,7 @@ function readinessMessage(
  * ウォレットの接続と残高は、画面全体で共有している（ヘッダーのウォレット表示と同じもの）。
  * 取引できる状態（持っている数量、手数料用の SOL）を、承認の前に伝え、足りなければ承認を押せなくする。
  */
-export function RetreatPanel({
-  report,
-  demo,
-  balance,
-}: {
-  report: Report;
-  demo: boolean;
-  balance: BalanceState;
-}) {
+export function RetreatPanel({ report, balance }: { report: Report; balance: BalanceState }) {
   const { t, usd, amount } = useI18n();
   const { network } = useNetwork();
   const test = network === "devnet";
@@ -165,7 +157,6 @@ export function RetreatPanel({
         {test
           ? t("retreat.testBody", { symbol, sol: amount(Number(DEVNET_SWAP_LAMPORTS) / 1e9, 2) })
           : t("retreat.body", { symbol, usd: usd(SELL_USD) })}
-        {demo && ` ${t(test ? "retreat.demoNoteTest" : "retreat.demoNote")}`}
       </Text>
       {test && (
         <Text as="p" fz="s" c="text-2">

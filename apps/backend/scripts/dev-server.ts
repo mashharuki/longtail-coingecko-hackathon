@@ -11,6 +11,7 @@ import {
 } from "../src/coingecko-client.ts";
 
 import { createJupiterClient } from "../src/jupiter-client.ts";
+import { createReplayDialogue } from "../src/replay-dialogue.ts";
 import { createRpcClient } from "../src/rpc-client.ts";
 
 const PORT = Number(process.env.PORT ?? 8787);
@@ -49,6 +50,7 @@ if (!jupiterKey) console.log("JUPITER_API_KEY が無いので、売却の経路�
 const app = createApp({
   client: apiKey ? createCoinGeckoClient({ apiKey }) : fixtureClient(),
   jupiter: jupiterKey ? createJupiterClient({ apiKey: jupiterKey }) : null,
+  replayDialogue: createReplayDialogue(process.env.BEDROCK_MODEL_ID, process.env.AWS_REGION),
   rpc: createRpcClient({ url: process.env.SOLANA_RPC_URL || undefined }),
   allowedOrigins: ["http://localhost:*"],
 });

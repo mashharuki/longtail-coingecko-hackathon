@@ -55,17 +55,28 @@ function harness() {
   };
 
   const calls = { skipWaiting: 0, claim: 0 };
+  const notifications: [string, NotificationOptions][] = [];
+  const opened: string[] = [];
   const self = {
     location: { origin: ORIGIN },
     addEventListener: (type: string, fn: Listener) => void listeners.set(type, fn),
     skipWaiting: async () => void calls.skipWaiting++,
-    clients: { claim: async () => void calls.claim++ },
+    registration: {
+      showNotification: async (title: string, options: NotificationOptions) =>
+        void notifications.push([title, options]),
+    },
+    clients: {
+      claim: async () => void calls.claim++,
+      matchAll: async () => [],
+      openWindow: async (url: string) => void opened.push(url),
+    },
   };
   new Function("self", "caches", "fetch", code)(self, fakeCaches, fakeFetch);
 
-  const waitUntilEvent = async (type: string) => {
+  const waitUntilEvent = async (type: string, event?: object) => {
     let done: Promise<unknown> = Promise.resolve();
     listeners.get(type)?.({
+      ...event,
       waitUntil: (p: Promise<unknown>) => {
         done = p;
       },
@@ -92,6 +103,9 @@ function harness() {
     install: () => waitUntilEvent("install"),
     activate: () => waitUntilEvent("activate"),
     request,
+    notifications,
+    opened,
+    waitUntilEvent,
   };
 }
 
@@ -197,4 +211,30 @@ describe("service worker", () => {
     expect([...h.stores.keys()].sort()).toEqual(["oshi-scout-v1", "other-app"]);
     expect(h.calls.claim).toBe(1);
   });
+});
+
+it("shows a tagged notification and opens the matching profile with its alert details", async () => {
+  const h = harness();
+  const notice = {
+    id: "event1",
+    title: "TEST · Warning",
+    body: "Liquidity is down 35%",
+    address: "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+    kind: "liquidity_drain",
+    severity: "warning",
+    percent: 35,
+    at: 1796947200000,
+    url: "https://other.test/",
+  };
+  await h.waitUntilEvent("push", { data: { json: () => notice } });
+  expect(h.notifications[0]).toMatchObject([notice.title, { tag: notice.id, data: notice }]);
+  await h.waitUntilEvent("notificationclick", { notification: { data: notice, close: () => {} } });
+  const target = new URL(h.opened[0] ?? "");
+  expect(target.origin).toBe(ORIGIN);
+  expect(target.searchParams.get("oshi")).toBe(notice.address);
+  expect(target.searchParams.get("percent")).toBe("35");
+  await h.waitUntilEvent("notificationclick", {
+    notification: { data: { ...notice, address: "https://other.test" }, close: () => {} },
+  });
+  expect(h.opened).toHaveLength(1);
 });

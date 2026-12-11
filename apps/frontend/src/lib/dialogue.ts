@@ -1,5 +1,6 @@
 import { type Alert, TRAIT_IDS, type TraitId } from "core";
 import type { I18n } from "../i18n/i18n.ts";
+import type { Replay, ReplayRecord } from "./demo.ts";
 import { formatEvidence } from "./evidence.ts";
 import type { Report } from "./report.ts";
 
@@ -53,4 +54,21 @@ export function moodLines(r: Report, i18n: I18n, watching = false): string[] {
   if (mood.suggestRetreat) return [...alerts, i18n.t("mood.retreat")];
   if (mood.health === "warning") return [...alerts, i18n.t("mood.warning")];
   return [i18n.t(watching ? "mood.okWatching" : "mood.ok")];
+}
+
+export function replayLines(replay: Replay, report: Report, i18n: I18n, previous?: ReplayRecord) {
+  const { t } = i18n;
+  switch (replay.phase) {
+    case "opening":
+      return [t(previous ? `replay.memory.${previous.choice}` : "replay.line.opening")];
+    case "decision":
+      return [
+        ...report.mood.alerts.map((alert) => alertLine(alert, i18n)),
+        t("replay.line.decision"),
+      ];
+    case "reply":
+      return [t(`replay.reply.${replay.choice}`)];
+    case "outcome":
+      return [t(`replay.line.${replay.scenario}.${replay.choice}`)];
+  }
 }

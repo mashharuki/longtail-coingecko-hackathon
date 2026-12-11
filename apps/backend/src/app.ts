@@ -11,6 +11,8 @@ import { z } from "zod";
 import { type CoinGeckoClient, CoinGeckoError } from "./coingecko-client.ts";
 import { isAllowedOrigin } from "./cors.ts";
 import { type JupiterClient, JupiterError, USDC_MINT } from "./jupiter-client.ts";
+import type { PushApi } from "./push.ts";
+import type { ReplayDialogue } from "./replay-dialogue.ts";
 import { type RpcClient, RpcError } from "./rpc-client.ts";
 import {
   ATTRIBUTION,
@@ -18,6 +20,10 @@ import {
   characterReportSchema,
   errorSchema,
   healthCheckBodySchema,
+  pushStopSchema,
+  pushWatchSchema,
+  replayDialogueBodySchema,
+  replayDialogueResponseSchema,
   scoutQuerySchema,
   sellExecuteBodySchema,
   sellExecuteResponseSchema,
@@ -34,6 +40,8 @@ export interface Deps {
   jupiter?: JupiterClient | null;
   /** 残高の中継（mainnet）。未設定なら null で、その経路だけ 500 になる */
   rpc?: RpcClient | null;
+  replayDialogue?: ReplayDialogue | null;
+  push?: PushApi | null;
   /** CORS で許可する Origin のパターン。空なら CORS ヘッダーを付けない */
   allowedOrigins?: readonly string[];
 }
@@ -68,6 +76,47 @@ const healthCheckRoute = createRoute({
     200: { description: "いまの機嫌と体調", content: json(characterReportSchema) },
     ...errorResponses,
   },
+});
+
+const replayDialogueRoute = createRoute({
+  method: "post",
+  path: "/replay/dialogue",
+  operationId: "replayDialogue",
+  summary: "仮想リプレイでプレイヤーが選んだ行動に推しが返事をする",
+  request: { body: { required: true, content: json(replayDialogueBodySchema) } },
+  responses: {
+    200: { description: "推しの返事", content: json(replayDialogueResponseSchema) },
+    400: { description: "選択または性格データが不正" },
+    503: { description: "返事の生成が利用できない", content: errorBody },
+  },
+});
+
+const unavailable = { description: "通知が利用できない", content: errorBody };
+const conflict = { description: "購読を更新できない", content: errorBody };
+const ok = { description: "OK", content: json(z.object({ ok: z.literal(true) })) };
+
+const pushKeyRoute = createRoute({
+  method: "get",
+  path: "/push/key",
+  operationId: "pushKey",
+  responses: {
+    200: { description: "購読の公開鍵", content: json(z.object({ publicKey: z.string() })) },
+    503: unavailable,
+  },
+});
+const pushWatchRoute = createRoute({
+  method: "post",
+  path: "/push/watch",
+  operationId: "pushWatch",
+  request: { body: { required: true, content: json(pushWatchSchema) } },
+  responses: { 200: ok, 409: conflict, 503: unavailable },
+});
+const pushStopRoute = createRoute({
+  method: "post",
+  path: "/push/stop",
+  operationId: "pushStop",
+  request: { body: { required: true, content: json(pushStopSchema) } },
+  responses: { 200: ok, 409: conflict, 503: unavailable },
 });
 
 const healthRoute = createRoute({
@@ -132,7 +181,14 @@ function report(prev: TokenSnapshot | null, snapshot: TokenSnapshot): CharacterR
   };
 }
 
-export function createApp({ client, jupiter = null, rpc = null, allowedOrigins = [] }: Deps) {
+export function createApp({
+  client,
+  jupiter = null,
+  rpc = null,
+  replayDialogue = null,
+  push = null,
+  allowedOrigins = [],
+}: Deps) {
   const app = new OpenAPIHono();
   if (allowedOrigins.length > 0) {
     app.use(
@@ -181,6 +237,37 @@ export function createApp({ client, jupiter = null, rpc = null, allowedOrigins =
     const { address, previous } = c.req.valid("json");
     const snapshot = toSnapshot(await client.fetchBundle(address));
     return c.json(report(previous, snapshot), 200);
+  });
+
+  app.openapi(pushKeyRoute, (c) =>
+    push ? c.json({ publicKey: push.publicKey }, 200) : c.json({ error: "push unavailable" }, 503),
+  );
+  app.openapi(pushWatchRoute, async (c) => {
+    if (!push) return c.json({ error: "push unavailable" }, 503);
+    return (await push.watch(c.req.valid("json")))
+      ? c.json({ ok: true as const }, 200)
+      : c.json({ error: "subscription conflict" }, 409);
+  });
+  app.openapi(pushStopRoute, async (c) => {
+    if (!push) return c.json({ error: "push unavailable" }, 503);
+    return (await push.stop(c.req.valid("json")))
+      ? c.json({ ok: true as const }, 200)
+      : c.json({ error: "subscription conflict" }, 409);
+  });
+
+  app.openapi(replayDialogueRoute, async (c) => {
+    if (replayDialogue) {
+      try {
+        const line = await replayDialogue(c.req.valid("json"));
+        if (line) return c.json({ line }, 200);
+      } catch (error) {
+        console.warn(
+          "Bedrock replay dialogue failed",
+          error instanceof Error ? error.name : "unknown",
+        );
+      }
+    }
+    return c.json({ error: "replay dialogue unavailable" }, 503);
   });
 
   app.openapi(balanceRoute, async (c) => {

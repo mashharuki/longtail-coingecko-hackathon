@@ -1,23 +1,24 @@
-import { renderCharacterSvg } from "character";
+import { type CharacterInput, renderCharacterSvg } from "character";
+import type { Mood } from "core";
 import { Box, Stack, Text } from "lism-css/react";
 import { type PointerEvent, useRef } from "react";
 import { useI18n } from "../i18n/react.tsx";
 import { prefersReducedMotion } from "../lib/motion.ts";
-import { type Report, toCharacterInput } from "../lib/report.ts";
 import { GLOW_ANCHOR } from "./PageBackdrop.tsx";
 import { TypedLines } from "./TypedLines.tsx";
 
 interface Props {
-  report: Report;
+  character: CharacterInput;
+  speaker: string;
+  health?: Mood["health"];
   lines: string[];
   /** 台詞を打ち直す合図。文章の言語が変わっただけでは変えない */
   animationKey: string;
 }
 
 /** 中央の立ち絵と、下の台詞ウィンドウ（名前プレート付き）。背景はページ全体の WebGL。 */
-export function Stage({ report, lines, animationKey }: Props) {
+export function Stage({ character, speaker, health, lines, animationKey }: Props) {
   const { t } = useI18n();
-  const { personality, mood, snapshot } = report;
   const tiltRef = useRef<HTMLDivElement>(null);
 
   // ポインタの位置にあわせて、立ち絵をわずかに傾ける（タッチと「動きを減らす」では使わない）
@@ -37,24 +38,24 @@ export function Stage({ report, lines, animationKey }: Props) {
     <Stack
       className="c--stage"
       g="20"
-      data-health={mood.health}
+      data-health={health}
       onPointerMove={tilt}
       onPointerLeave={untilt}
     >
       <div className="c--stage_tilt" ref={tiltRef} {...{ [GLOW_ANCHOR]: "" }}>
         <Box
           // 銘柄が変わるたびに作り直して、登場の動きをもう一度見せる
-          key={snapshot.address}
+          key={character.seed}
           className="c--stage_chara"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: 自前の renderCharacterSvg の出力だけ。入力は列挙値と数値で、アドレス（seed）はハッシュ化されるだけで SVG には入らない。読み上げ文は属性として無害化される
           dangerouslySetInnerHTML={{
-            __html: renderCharacterSvg(toCharacterInput(report), t("character.alt")),
+            __html: renderCharacterSvg(character, t("character.alt")),
           }}
         />
       </div>
       <Box className="c--dialog" p="25" bdrs="30" aria-live="polite">
         <Text className="c--dialog_name" as="p" fw="bold" fz="s">
-          {personality.name}（{personality.symbol}）
+          {speaker}
         </Text>
         <Box mt="10">
           <TypedLines lines={lines} animationKey={animationKey} />

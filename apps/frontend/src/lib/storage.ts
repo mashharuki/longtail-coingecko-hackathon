@@ -1,5 +1,6 @@
 import { type TokenSnapshot, tokenSnapshotSchema } from "core";
 import { z } from "zod";
+import { type ReplayRecord, replayRecordSchema } from "./demo.ts";
 
 const KEY = "oshi-scout:v1";
 const stored = z.object({ baseline: tokenSnapshotSchema });
@@ -37,4 +38,35 @@ export function saveWalletName(storage: Pick<Storage, "setItem">, name: string):
 
 export function clearWalletName(storage: Pick<Storage, "removeItem">): void {
   storage.removeItem(WALLET_KEY);
+}
+
+const REPLAY_KEY = "oshi-scout:replays:v1:";
+const replayRecordsSchema = z.array(replayRecordSchema);
+
+export function loadReplayRecords(
+  storage: Pick<Storage, "getItem">,
+  address: string,
+): ReplayRecord[] {
+  try {
+    const raw = storage.getItem(REPLAY_KEY + address);
+    if (!raw) return [];
+    const parsed = replayRecordsSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveReplayRecord(
+  storage: Pick<Storage, "getItem" | "setItem">,
+  address: string,
+  record: ReplayRecord,
+): boolean {
+  try {
+    const records = loadReplayRecords(storage, address);
+    storage.setItem(REPLAY_KEY + address, JSON.stringify([record, ...records]));
+    return true;
+  } catch {
+    return false;
+  }
 }

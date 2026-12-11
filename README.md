@@ -14,7 +14,7 @@ The UI is available in **English and Japanese**. It follows your browser languag
 
 The point: you do not have to read a liquidity chart to see that a token is in trouble. You see that your oshi has a fever.
 
-| Scout (shy: thin liquidity) | Scout (tokenized stock) | Retreat proposal (demo replay) |
+| Scout (shy: thin liquidity) | Scout (tokenized stock) | Retreat proposal (legacy demo screenshot) |
 |---|---|---|
 | ![shy](docs/images/01-scout-shy.jpg) | ![stock](docs/images/02-scout-tokenized-stock.jpg) | ![retreat](docs/images/03-demo-retreat.jpg) |
 
@@ -49,7 +49,7 @@ pnpm --filter frontend dev    # app on http://localhost:5173
 Without a CoinGecko key the API answers from 10 real Solana tokens saved in `packages/core/test/fixtures/real` (the server prints "fixture モード"). Try `TSLAx`, `LDR`, `TWO`, `PINO`, `Punch`, `CLAUDIA`, `SI`, `TripleT`, `QEPE`, `QNTS`.
 
 1. Enter a symbol and press スカウト. The character, her lines and a profile card appear.
-2. Press 不調のデモを再生 to replay a deteriorating version of the same token (three frames, 5 seconds each). The screen says it is replay data. At the last frame she suggests a retreat.
+2. Press 相場リプレイを始める (Start market replay) to practice with a simulated $100 position. At the warning, choose to wait, sell half, or sell everything. She responds to your choice. Reveal the next market move to see the result and save it to your local journal for that token.
 3. 推しに登録 stores her in `localStorage`. While the page is open the app checks her health every 60 seconds against the data at registration time.
 
 ### With real data and real sales
@@ -82,7 +82,7 @@ CoinGecko is the only source of market data. Every trait is computed by pure fun
 | 生まれたて newborn | Days since the pool was created (30+ days = 0) | Leaf hairpin |
 | 人気者 popular | 24h volume (`$100k` = 0, `$10M` = 1) | Sparkles around her |
 
-The category (meme, DeFi, stable, tokenized stock) picks the hairstyle and outfit. The profile card shows each number and the exact API field it came from, so every claim on screen is traceable to the data.
+The category (meme, DeFi, stable, tokenized stock) picks the hairstyle and outfit. The profile leads with liquidity, 24h price change, and top-10 wallet share. Scout a second token to compare these with the previous one. The character detail section shows the evidence behind each trait and its exact API field.
 
 **Health checks** compare the current data with the snapshot taken when you registered her:
 
@@ -119,16 +119,27 @@ Attribution: every screen shows "Data provided by CoinGecko" linking to coingeck
 ## Honest notes
 
 - **Balances come from a public RPC.** It rate-limits, so the balance is read when you connect, when you switch network or token, every 60 seconds, and after a trade. The 0.003 SOL figure is a rough guide, not a quote. Set `SOLANA_RPC_URL` on the backend (and `VITE_SOLANA_DEVNET_RPC` on the frontend) for a private RPC.
-- **Watching is not real time.** A registered oshi is checked every 60 seconds, only while the page is open (and once when you open it again). There is no push and no WebSocket, so a change can take up to about a minute to show, plus CoinGecko's own data delay (not measured). Her lines say "I'll keep checking every minute", not "right away". CoinGecko does offer a WebSocket (beta, paid plans, e.g. `OnchainPoolStats` pushes rolling buy/sell stats about 7 seconds after a swap); using it would need a server-side relay, because the key cannot sit in the browser and Lambda cannot hold a connection.
-- The **demo replay** is generated from the token's current data and is labeled as such on screen. It never pretends to be live data.
-- Her **lines are templates** chosen from the numbers, written in both languages (see `apps/frontend/src/lib/dialogue.ts` and `apps/frontend/src/i18n/messages.ts`). The Strands/Bedrock conversation layer in the product brief is not built.
+- **Watching is not real time.** The open page checks a registered oshi every 60 seconds. Optional Web Push runs a separate check every minute on the server, including while the app is closed. CoinGecko’s data and push delivery can add delay. Her lines say "I'll keep checking every minute", not "right away". CoinGecko does offer a WebSocket (beta, paid plans, e.g. `OnchainPoolStats` pushes rolling buy/sell stats about 7 seconds after a swap); using it would need a server-side relay, because the key cannot sit in the browser and Lambda cannot hold a connection.
+- The **market replay** uses a fictional price path starting from the token’s snapshot. Completed replays for each token alternate between a decline and a recovery, independently of the choice. It assumes trades at the replay price and excludes fees and slippage. The features in this mode use simulated positions and local storage.
+- In the **market replay**, Bedrock writes her immediate reply using her personality scores, the current choice, and the last recorded choice for that token. Other lines and the fallback reply use Japanese and English templates. For local testing, set `BEDROCK_MODEL_ID=global.amazon.nova-2-lite-v1:0` and `AWS_REGION=ap-northeast-1` in `.env` and run the backend with AWS credentials allowed to invoke that profile. The CDK stack sets the model and grants Lambda invocation access to that profile. Wallet addresses, simulated prices, and outcomes stay out of the dialogue request.
 - The testnet (devnet) swap was built and **simulated on the real devnet** (no signing, no state change): the production build, running in a browser, built the transaction and devnet returned no error with Orca's `SwapV2` succeeding (0.01 SOL for about 0.2243 devUSDC). The screen flow was checked with a mock wallet. **A signed swap has not been sent to devnet by the author yet**, so try it with a wallet that has devnet SOL. `pnpm --filter frontend probe:devnet` repeats the simulation at any time.
 - The sell path is covered by unit tests with a fake Jupiter and a fake wallet, and the screens were checked in a browser with a mock wallet. **A real mainnet sale has not been run by the author yet.** Try with a few dollars.
 - The animation and the menu were checked in a browser (desktop and phone width, both languages, healthy / warning / critical; menu open, Escape and outside click). **Frame rate was not measured** (the development browser throttles animation frames), and the CSS `prefers-reduced-motion` rules were not checked against a real OS setting; the script side (typing, tilt, WebGL) was checked with a simulated setting.
 - The service worker's logic is unit tested (offline open, install-time caching, API untouched, old cache cleanup). **Installing and the offline open have not yet been checked in a real browser by the author** (the built-in browser used for development could not register a service worker). Check Chrome DevTools > Application on the deployed site.
-- **Reachability on real data** (measured on 2026-12-11 over 163 live Solana tokens from CoinGecko's trending, new and top pools, 69 of them with at least $10k of liquidity): the *heavy selling* signal reached critical for none of them (it needs 80% sells and a 10% drop within one hour), and the other warnings were rare. The *price drop* signal would have reached critical for 8 of the 69 if registered 24 hours earlier (0 if registered 1 hour earlier), so it needs hours of watching, not minutes. For a quick check of the retreat flow, the demo replay always reaches it. `node --env-file=.env scripts/scan-unwell.mts` lists tokens in a warning state right now.
+- **Reachability on real data** (measured on 2026-12-11 over 163 live Solana tokens from CoinGecko's trending, new and top pools, 69 of them with at least $10k of liquidity): the *heavy selling* signal reached critical for none of them (it needs 80% sells and a 10% drop within one hour), and the other warnings were rare. The *price drop* signal would have reached critical for 8 of the 69 if registered 24 hours earlier (0 if registered 1 hour earlier), so it needs hours of watching, not minutes. The market replay lets you practice the decision immediately in a simulated position. `node --env-file=.env scripts/scan-unwell.mts` lists tokens in a warning state right now.
 - Two of the ten fixtures (QEPE, QNTS) have no holder data from CoinGecko, so `selfish` shows 0 and the card says データなし.
 - The character art is assembled from SVG parts (`packages/character`); the color comes from the token address, not from its logo.
+
+## Web Push for watched tokens
+
+Register an oshi and choose **Turn on notifications** in the profile. On iOS/iPadOS 16.4 or newer, open the app from its Home Screen installation before enabling notifications. The backend checks for **healthy → warning** and **warning → critical**. Existing alerts and a direct healthy → critical jump do not send a notification. An illness only sends each escalation once and resets after recovery. Replay never triggers push. Tap a notification to open the token profile and see the reason and time recorded when it was sent.
+
+The AWS stack adds the watch table and the one-minute EventBridge Scheduler job only when Web Push is configured:
+
+1. Generate a VAPID pair with `pnpm --filter backend exec web-push generate-vapid-keys`. Keep the pair for this environment.
+2. Store the private key as an SSM **SecureString** at `/oshi-scout/web-push-private-key`. Use the stack’s parameter prefix if changed. The existing CoinGecko key must also work.
+3. Pass the public key and a contact address as CDK context when synthesizing or deploying the stack. For example, from `apps/cdk`, use `pnpm exec cdk synth -c webPushPublicKey=PUBLIC_KEY -c webPushSubject=mailto:push@example.org`. Build the backend first. Never put the private key in CDK context or frontend configuration.
+4. Point the HTTPS frontend at the deployed API. With a supported browser, register a token, enable notifications, and verify delivery from a device with the app closed.
 
 ## Repository layout
 

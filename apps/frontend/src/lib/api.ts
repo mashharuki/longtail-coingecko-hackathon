@@ -1,4 +1,5 @@
 import { moodSchema, personalitySchema, tokenSnapshotSchema } from "core";
+import type { paths } from "openapi";
 import { createApiClient } from "openapi";
 import type { Balance } from "./balance.ts";
 import { type AppError, executeError, orderError } from "./errors.ts";
@@ -42,6 +43,21 @@ export const scout = (q: string) => call(() => scoutRequest(q));
 /** 登録時の TokenSnapshot と比べて、いまの体調を取る。 */
 export const healthCheck = (baseline: Report["snapshot"]) => call(() => checkRequest(baseline));
 
+type ReplayDialogueInput =
+  paths["/replay/dialogue"]["post"]["requestBody"]["content"]["application/json"];
+
+export async function requestReplayDialogue(input: ReplayDialogueInput, signal: AbortSignal) {
+  try {
+    const { data } = await client.POST("/replay/dialogue", {
+      body: input,
+      signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
+    });
+    return data?.line ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function sellOrder(input: { address: string; taker: string; usd: number }) {
   try {
     const { data, response } = await client.POST("/sell/order", { body: input });
@@ -80,4 +96,21 @@ export async function walletBalance(owner: string, mint: string | null) {
   } catch {
     return { ok: false as const };
   }
+}
+
+export async function pushPublicKey() {
+  const { data } = await client.GET("/push/key");
+  return data?.publicKey ?? null;
+}
+
+type PushWatchBody = paths["/push/watch"]["post"]["requestBody"]["content"]["application/json"];
+
+export async function putPushWatch(body: PushWatchBody) {
+  const { data } = await client.POST("/push/watch", { body });
+  return data?.ok === true;
+}
+
+export async function deletePushWatch(owner: string, endpoint: string) {
+  const { data } = await client.POST("/push/stop", { body: { owner, endpoint } });
+  return data?.ok === true;
 }

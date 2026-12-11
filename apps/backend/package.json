@@ -2,7 +2,7 @@
   "name": "backend",
   "type": "module",
   "scripts": {
-    "build": "esbuild --bundle --outfile=./dist/index.js --platform=node --target=node22 --external:@aws-sdk/* ./src/index.ts",
+    "build": "esbuild --bundle --outdir=./dist --platform=node --target=node22 --external:@aws-sdk/client-ssm ./src/index.ts ./src/push-monitor.ts",
     "zip": "zip -j lambda.zip dist/index.js",
     "update": "aws lambda update-function-code --zip-file fileb://lambda.zip --function-name hello",
     "deploy": "run-s build zip update",
@@ -15,16 +15,20 @@
     "@aws-sdk/client-ssm": "^3.1188.0",
     "@hono/cli": "^1.0.0",
     "@types/node": "^26.1.1",
+    "@types/web-push": "^3.6.4",
     "esbuild": "^0.28.1",
     "npm-run-all2": "^9.0.2",
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1189.0",
+    "@aws-sdk/client-dynamodb": "^3.1189.0",
     "@hono/aws-lambda": "^1.0.1",
     "@hono/node-server": "^2.1.11",
     "@hono/zod-openapi": "^1.6.4",
     "core": "workspace:*",
     "hono": "^5.0.0",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   }
 }
