@@ -1,6 +1,6 @@
-import { paletteFor } from "./color.ts";
+import { type Palette, paletteFor } from "./color.ts";
 import { ACCESSORIES, ACCESSORY_THRESHOLD, POSES } from "./parts/accessories.ts";
-import { EYE_STYLES, openEyes } from "./parts/eyes.ts";
+import { EYE_STYLES, eyeClipping, openEyes } from "./parts/eyes.ts";
 import { BROWS, cheeks, eyeArcs, FACES, faceFxTop } from "./parts/face.ts";
 import { ahoge, HAIRSTYLES, type HairstyleId } from "./parts/hair.ts";
 import { OUTFITS, type OutfitId } from "./parts/outfit.ts";
@@ -15,17 +15,34 @@ const CATEGORY_LOOK: Record<Category, { hair: HairstyleId; outfit: OutfitId }> =
   other: { hair: "long", outfit: "idol" },
 };
 
-const LEGS =
-  `<rect x="104" y="290" width="12" height="20" rx="5" fill="#FFEDE3"></rect>` +
-  `<rect x="124" y="290" width="12" height="20" rx="5" fill="#FFEDE3"></rect>` +
-  `<rect x="103" y="298" width="14" height="12" rx="3" fill="#FFFFFF" stroke="#E7E2F2" style="stroke-width: 1"></rect>` +
-  `<rect x="123" y="298" width="14" height="12" rx="3" fill="#FFFFFF" stroke="#E7E2F2" style="stroke-width: 1"></rect>` +
-  `<ellipse cx="109" cy="313" rx="11" ry="5.5" fill="#3A2E4F"></ellipse>` +
-  `<ellipse cx="131" cy="313" rx="11" ry="5.5" fill="#3A2E4F"></ellipse>`;
-const NECK = `<rect x="112" y="166" width="16" height="24" fill="#FFEDE3"></rect>`;
-const HEAD = `<path d="M54 108 C54 66 186 66 186 108 C186 140 168 164 140 174 Q120 182 100 174 C72 164 54 140 54 108 Z" fill="#FFEDE3" stroke="#F2B8A2" style="stroke-width: 2; stroke-linejoin: round"></path>`;
-const NOSE = `<path d="M119 148 Q121.5 151 119 153" fill="none" stroke="#E2A08E" style="stroke-width: 1.4; stroke-linecap: round"></path>`;
-const CHIN_SHADOW = `<path d="M104 173 Q120 183 136 173 L134 180 Q120 186 106 180 Z" fill="#F6CDBE"></path>`;
+const LEGS = `
+  <path d="M104 282 H117 L116 308 H103 Z M123 282 H136 L137 308 H124 Z" fill="#FFE8DE" stroke="#BB829A" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M103 296 Q109 299 117 296 L116 308 H103 Z M123 296 Q131 299 137 296 V308 H124 Z" fill="#FFF8FB" stroke="#BDA9C8" stroke-width="1.3"/>
+  <path d="M103 304 C108 307 112 308 116 304 C119 307 121 313 116 316 C110 319 98 318 97 314 C96 310 99 306 103 304 Z M137 304 C132 307 128 308 124 304 C121 307 119 313 124 316 C130 319 142 318 143 314 C144 310 141 306 137 304 Z" fill="#46334F" stroke="#392840" stroke-width="1.5"/>
+  <path d="M101 310 Q108 311 114 308 M139 310 Q132 311 126 308" fill="none" stroke="#DFABBC" stroke-width="1.5" stroke-linecap="round"/>`;
+const NECK = `<path d="M108 166 Q120 174 132 166 L132 186 Q120 199 108 186 Z" fill="#FFE3D7" stroke="#C98C9E" stroke-width="1.6"/>`;
+const HEAD =
+  "M56 101 C59 75 82 62 119 63 C155 63 182 75 185 101 L183 133 C182 153 170 162 154 170 Q132 182 120 183 Q105 183 86 172 C68 163 57 152 56 133 Z";
+const EARS = `<path d="M58 124 C43 116 42 138 54 145 Q57 147 61 144 M182 124 C197 116 198 138 186 145 Q183 147 179 144" fill="#FFE2D8" stroke="#C98C9E" stroke-width="1.7"/>`;
+const NOSE = `<path d="M119 148 Q122 148 121 150" fill="none" stroke="#C48696" stroke-width="1.25" stroke-linecap="round"/>`;
+
+function characterDefs(key: string, c: Palette): string {
+  return `<defs>
+    <linearGradient id="${key}-hair" x1="14%" y1="2%" x2="74%" y2="100%">
+      <stop stop-color="${c.hairLight}"/><stop offset=".51" stop-color="${c.hair}"/><stop offset="1" stop-color="${c.hairDark}"/>
+    </linearGradient>
+    <linearGradient id="${key}-iris" x2="0%" y2="100%">
+      <stop stop-color="${c.eyeDeep}"/><stop offset=".44" stop-color="${c.eyeDark}"/><stop offset=".81" stop-color="${c.eye}"/><stop offset="1" stop-color="${c.eyeLight}"/>
+    </linearGradient>
+    <linearGradient id="${key}-skin" x2="0%" y2="100%">
+      <stop stop-color="#FFE0D5"/><stop offset=".52" stop-color="#FFF1E7"/><stop offset="1" stop-color="#FFE3DC"/>
+    </linearGradient>
+    <radialGradient id="${key}-blush">
+      <stop stop-color="#FB719B" stop-opacity=".72"/><stop offset="1" stop-color="#FB719B" stop-opacity="0"/>
+    </radialGradient>
+    ${eyeClipping(key)}
+  </defs>`;
+}
 
 function escapeAttr(text: string): string {
   return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -47,7 +64,10 @@ function dominantTrait(traits: Record<TraitId, number>): TraitId {
 
 /** `label` は読み上げ用の説明。言語は呼び出し側が決める（省略時は表情の名前だけ）。 */
 export function renderCharacterSvg(input: CharacterInput, label?: string): string {
-  const c = paletteFor(input.hue, hashSeed(input.seed));
+  const seedHash = hashSeed(input.seed);
+  const palette = paletteFor(input.hue, seedHash);
+  const key = `oshi-${seedHash.toString(16)}-${palette.hair.slice(1)}`;
+  const c = { ...palette, hair: `url(#${key}-hair)` };
   const look = CATEGORY_LOOK[input.category];
   const hair = HAIRSTYLES[look.hair];
   const outfit = OUTFITS[look.outfit];
@@ -72,23 +92,23 @@ export function renderCharacterSvg(input: CharacterInput, label?: string): strin
     NECK,
     outfit.upper(c),
     pose.front,
-    HEAD,
-    cheeks(face),
-    eyesOpen ? openEyes(eyeStyle, face, gaze, c) : eyeArcs(face.eyes === "smileArc"),
+    EARS,
+    `<path d="${HEAD}" fill="url(#${key}-skin)" stroke="#BA8097" stroke-width="1.85" stroke-linejoin="round"/>`,
+    cheeks(face, key),
+    eyesOpen ? openEyes(eyeStyle, face, gaze, c, key) : eyeArcs(),
     NOSE,
-    `<path d="${face.mouth}" fill="${face.mouthFill}" stroke="#C2475F" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"></path>`,
-    CHIN_SHADOW,
+    `<path d="${face.mouth}" fill="${face.mouthFill}" stroke="#AB4565" style="stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round"></path>`,
+    `<path d="${BROWS[brow]}" fill="none" stroke="${c.hairInk}" style="stroke-width: 2; stroke-linecap: round; opacity: 0.82"></path>`,
     hair.front(c),
     ...accessories.map((a) => a.bangs?.(c) ?? ""),
     ahoge(
       c,
       accessories.some((a) => a.wobbly),
     ),
-    `<path d="${BROWS[brow]}" fill="none" stroke="${c.hairDeep}" style="stroke-width: 2.4; stroke-linecap: round; opacity: 0.85"></path>`,
     hair.deco(c),
     ...accessories.map((a) => a.top?.(c) ?? ""),
     faceFxTop(face),
   ].join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" class="oshi-chara" role="img" aria-label="${escapeAttr(label ?? input.expression)}">${LEGS}<g class="oshi-breath">${body}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" class="oshi-chara" role="img" aria-label="${escapeAttr(label ?? input.expression)}">${characterDefs(key, palette)}<ellipse cx="120" cy="312" rx="43" ry="7" fill="#724D76" opacity=".12"/>${LEGS}<g class="oshi-breath">${body}</g></svg>`;
 }

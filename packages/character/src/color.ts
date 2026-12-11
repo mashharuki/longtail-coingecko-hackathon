@@ -1,6 +1,8 @@
 export interface Palette {
   hair: string;
   hairDark: string;
+  hairLight: string;
+  hairInk: string;
   hairDeep: string;
   eye: string;
   eyeDark: string;
@@ -52,12 +54,14 @@ function pick(offsets: readonly number[], n: number): number {
 }
 
 export function paletteFor(hue: number, seedHash: number): Palette {
-  const hair = hsl(hue, 90, 80);
-  const eye = hsl(hue + pick(EYE_HUE_OFFSETS, seedHash), 85, 66);
-  const outfit = hsl(hue + pick(OUTFIT_HUE_OFFSETS, seedHash >>> 8), 80, 82);
+  const hair = hsl(hue, 62, 72);
+  const eye = hsl(hue + pick(EYE_HUE_OFFSETS, seedHash), 72, 59);
+  const outfit = hsl(hue + pick(OUTFIT_HUE_OFFSETS, seedHash >>> 8), 62, 80);
   return {
     hair,
-    hairDark: shade(hair, 0.78),
+    hairDark: shade(hair, 0.76),
+    hairLight: shade(hair, 1.58),
+    hairInk: shade(hair, 0.6),
     hairDeep: shade(hair, 0.5),
     eye,
     eyeDark: shade(eye, 0.6),

@@ -1,111 +1,94 @@
 import type { Palette } from "../color.ts";
-import { both } from "../svg.ts";
+import { both, lines } from "../svg.ts";
 import type { TraitId } from "../types.ts";
 import type { BrowId, Face } from "./face.ts";
 
-type Lid = "none" | "downcast";
-
-export interface EyeStyle {
-  /** Left-eye lash line; mirrored for the right eye. Empty when a lid covers it. */
+interface EyeStyle {
   lashes: string;
   highlight: "dots" | "star";
-  lid: Lid;
-  /** Brow used when the expression asks for the neutral brow. */
+  lid: "none" | "downcast";
   neutralBrow: BrowId;
 }
 
-const SHEET_LASHES = "M79 121 Q96 101 115 117 M79 121 L72 117 M81 116 L75 109 M85 111 L81 104";
+const EYE =
+  "M76 125 C82 115 91 109 103 112 C110 113 115 119 117 125 C114 139 107 148 96 148 C85 148 79 138 76 125 Z";
+const UPPER_LASH =
+  "M76 125 C82 115 91 109 103 112 C110 113 115 119 117 125 M77 124 Q72 123 70 118 M81 119 Q76 116 75 112";
 
-// Eyes by dominant trait. newborn keeps the sheet's eyes as drawn.
 export const EYE_STYLES: Record<TraitId, EyeStyle> = {
-  newborn: { lashes: SHEET_LASHES, highlight: "dots", lid: "none", neutralBrow: "n" },
-  popular: { lashes: SHEET_LASHES, highlight: "star", lid: "none", neutralBrow: "n" },
-  // つり目
+  newborn: { lashes: UPPER_LASH, highlight: "dots", lid: "none", neutralBrow: "n" },
+  popular: { lashes: UPPER_LASH, highlight: "star", lid: "none", neutralBrow: "n" },
   selfish: {
-    lashes: "M79 116 Q95 100 115 119 M79 116 L71 110 M81 111 L77 103 M86 107 L84 100",
+    lashes:
+      "M76 125 C82 114 92 108 104 112 C111 115 115 121 117 125 M77 124 Q72 120 69 114 M81 118 Q77 115 76 109",
     highlight: "dots",
     lid: "none",
     neutralBrow: "t",
   },
-  // たれ目
   moody: {
-    lashes: "M79 125 Q97 101 115 116 M79 125 L71 127 M80 120 L72 118 M83 114 L77 110",
+    lashes:
+      "M76 125 Q86 111 101 112 Q112 113 117 125 M76 125 Q72 126 69 122 M80 121 Q76 119 74 115",
     highlight: "dots",
     lid: "none",
     neutralBrow: "w",
   },
-  // 伏し目がち
   shy: { lashes: "", highlight: "dots", lid: "downcast", neutralBrow: "n" },
 };
 
-const LIDS: Record<Lid | "half", { cover: string; line: string }> = {
+const LIDS = {
   none: { cover: "", line: "" },
-  // From the sheet (smug / sleepy).
   half: {
-    cover: "M76 100 L116 100 L116 128 Q97 134 76 128 Z",
-    line: "M79 128 Q97 134 115 128 M79 128 L72 124",
+    cover: "M73 105 L119 105 L119 126 Q98 134 73 124 Z",
+    line: "M76 125 Q96 132 117 126 M77 125 Q72 124 69 120",
   },
   downcast: {
-    cover: "M76 100 L116 100 L116 117 Q97 122 76 117 Z",
-    line: "M79 117 Q97 122 115 117 M79 117 L72 113",
+    cover: "M73 105 L119 105 L119 121 Q97 128 73 119 Z",
+    line: "M76 120 Q97 127 116 121 M77 120 Q72 119 70 115",
   },
 };
 
-function star(cx: number, cy: number, r: number): string {
-  return `M${cx} ${cy - r} Q${cx} ${cy} ${cx + r} ${cy} Q${cx} ${cy} ${cx} ${cy + r} Q${cx} ${cy} ${cx - r} ${cy} Q${cx} ${cy} ${cx} ${cy - r} Z`;
+export function eyeClipping(key: string): string {
+  return `<clipPath id="${key}-eyes"><path d="${both(EYE)}"/></clipPath>`;
 }
 
-function iris(cx: number, c: Palette, highlight: EyeStyle["highlight"]): string {
-  const main =
+function star(cx: number, cy: number): string {
+  return `M${cx} ${cy - 7} Q${cx + 1} ${cy - 1} ${cx + 7} ${cy} Q${cx + 1} ${cy + 1} ${cx} ${cy + 7} Q${cx - 1} ${cy + 1} ${cx - 7} ${cy} Q${cx - 1} ${cy - 1} ${cx} ${cy - 7} Z`;
+}
+
+function iris(cx: number, c: Palette, highlight: EyeStyle["highlight"], key: string): string {
+  const shine =
     highlight === "star"
-      ? `<path d="${star(cx - 6, 123, 8)}" fill="#FFFFFF"></path>`
-      : `<ellipse cx="${cx - 6}" cy="122" rx="5" ry="6.5" fill="#FFFFFF"></ellipse>`;
-  return [
-    `<ellipse cx="${cx}" cy="130" rx="13.5" ry="18.5" fill="${c.eye}"></ellipse>`,
-    `<path d="M${cx - 13.5} 130 A13.5 18.5 0 0 1 ${cx + 13.5} 130 Q${cx} 121 ${cx - 13.5} 130 Z" fill="${c.eyeDark}" opacity="0.6"></path>`,
-    `<ellipse cx="${cx}" cy="133" rx="6" ry="9" fill="${c.eyeDeep}"></ellipse>`,
-    `<path d="M${cx - 11} 138 Q${cx} 152 ${cx + 11} 138 Q${cx} 146 ${cx - 11} 138 Z" fill="${c.eyeLight}" opacity="0.9"></path>`,
-    `<ellipse cx="${cx}" cy="130" rx="13.5" ry="18.5" fill="none" stroke="${c.eyeDeep}" style="stroke-width: 1.2"></ellipse>`,
-    main,
-    `<circle cx="${cx + 6}" cy="138" r="2.3" fill="#FFFFFF"></circle>`,
-    `<circle cx="${cx + 5}" cy="121" r="1.4" fill="#FFFFFF"></circle>`,
-  ].join("");
+      ? `<path d="${star(cx - 5, 121)}" fill="#FFFDFE"/>`
+      : `<ellipse cx="${cx - 5}" cy="121" rx="5.3" ry="6.3" transform="rotate(19 ${cx - 5} 121)" fill="#FFFDFE"/>`;
+  return `
+    <ellipse cx="${cx}" cy="129" rx="14.3" ry="19" fill="url(#${key}-iris)" stroke="${c.eyeDeep}" stroke-width="1.25"/>
+    <ellipse cx="${cx}" cy="128" rx="6" ry="10.5" fill="${c.eyeDeep}" opacity=".85"/>
+    <path d="M${cx - 10} 137 Q${cx} 148 ${cx + 10} 135 Q${cx + 8} 145 ${cx} 146 Q${cx - 7} 146 ${cx - 10} 137 Z" fill="${c.eyeLight}" opacity=".85"/>
+    ${shine}
+    <circle cx="${cx + 6}" cy="138" r="2.7" fill="#FFFDFE"/>
+    <circle cx="${cx + 7}" cy="117" r="1.25" fill="#FFFDFE" opacity=".82"/>`;
 }
 
-const BLINK = [81, 127]
-  .map(
-    (x) =>
-      `<rect class="oshi-blink" x="${x}" y="106" width="32" height="44" fill="#FFEDE3" transform="scale(1 0)"></rect>`,
-  )
-  .join("");
-
-/** Open (or lidded) eyes. Closed eyes are drawn by eyeArcs in face.ts. */
 export function openEyes(
   style: EyeStyle,
   face: Face,
   gaze: readonly [number, number],
   c: Palette,
+  key: string,
 ): string {
   const lid = LIDS[face.eyes === "lidded" ? "half" : style.lid];
-  const ink = (d: string, width: number, extra = "") =>
-    d === ""
-      ? ""
-      : `<path d="${both(d)}" fill="none" stroke="#33264A" style="stroke-width: ${width}; stroke-linecap: round; stroke-linejoin: round${extra}"></path>`;
+  const lash = lid.cover ? lid.line : style.lashes;
   return [
-    `<g>`,
-    `<ellipse cx="97" cy="128" rx="15.5" ry="20" fill="#FFFFFF"></ellipse>`,
-    `<ellipse cx="143" cy="128" rx="15.5" ry="20" fill="#FFFFFF"></ellipse>`,
-    `<g transform="translate(${gaze[0]} ${gaze[1]})">${iris(97, c, style.highlight)}${iris(143, c, style.highlight)}</g>`,
-    face.fx.includes("tear")
-      ? `<path d="${both("M86 143 Q97 147 108 143")}" fill="none" stroke="#FFFFFF" style="stroke-width: 2.2; stroke-linecap: round"></path>`
-      : "",
-    BLINK,
-    `<path d="${both("M82 110 Q97 98 113 108")}" fill="none" stroke="#E2A08E" style="stroke-width: 1.4; stroke-linecap: round"></path>`,
-    // A lid brings its own lash line; the style's lashes would poke out around it.
-    ink(lid.cover === "" ? style.lashes : "", 3.8),
-    ink("M85 145 Q97 150 108 146", 1.2, "; opacity: 0.55"),
-    lid.cover === "" ? "" : `<path d="${both(lid.cover)}" fill="#FFEDE3"></path>`,
-    ink(lid.line, 3.6),
-    `</g>`,
+    `<g clip-path="url(#${key}-eyes)">`,
+    `<path d="${both(EYE)}" fill="#FFFCFE"/>`,
+    `<g transform="translate(${gaze[0]} ${gaze[1]})">${iris(97, c, style.highlight, key)}${iris(143, c, style.highlight, key)}</g>`,
+    `<path d="${both("M75 112 L118 108 L117 119 Q93 108 75 129 Z")}" fill="#493047" opacity=".18"/>`,
+    face.fx.includes("tear") ? lines(both("M85 141 Q98 149 108 141"), "#FFFFFF", 2.1, 1) : "",
+    lid.cover ? `<path d="${both(lid.cover)}" fill="#FFE6DB"/>` : "",
+    `<path class="oshi-blink" d="${both(EYE)}" fill="#FFE6DB" transform="scale(1 0)"/>`,
+    "</g>",
+    lines(both("M82 110 Q95 101 109 107"), "#BB7B90", 1.15, 0.72),
+    lines(both("M83 141 Q91 151 103 146"), "#80516D", 1.3, 0.82),
+    lines(both(lash), "#37243F", 3.35, 1),
   ].join("");
 }

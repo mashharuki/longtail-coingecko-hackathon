@@ -12,34 +12,44 @@ export interface Hairstyle {
   deco: Paint;
 }
 
-// Shared head cap from the sheet.
+// The fringe sweeps from an off-center part and tapers above the eyes.
 const BANGS =
-  "M50 110 C44 44 100 30 120 30 C140 30 196 44 190 110 L184 92 L178 104 L170 84 L160 100 L150 80 L142 98 L134 78 L126 94 L120 74 L114 94 L104 78 L96 98 L86 82 L78 102 L70 86 L62 104 L56 94 Z";
+  "M49 121 C39 110 40 84 51 64 C62 42 91 25 116 28 C138 21 163 34 180 48 C197 62 203 91 191 111 L180 124 C183 102 177 85 166 76 C169 92 163 100 155 110 C157 97 154 88 147 81 C143 97 135 108 126 113 C130 101 127 92 123 84 C116 101 107 111 95 115 C99 104 98 95 94 88 C83 101 73 108 63 106 C66 98 68 89 66 81 C56 95 52 107 49 121 Z";
 const BANG_STRANDS =
-  "M120 36 L119 70 M100 40 Q95 60 98 76 M140 40 Q145 60 142 76 M80 50 Q72 66 74 84 M160 50 Q168 66 166 84";
+  "M119 32 C94 41 76 52 66 72 M122 34 C104 53 97 64 94 82 M128 34 C141 46 147 57 149 71 M140 38 C155 46 166 58 171 68";
 const SHORT_BACK =
-  "M44 104 C36 34 204 34 196 104 C199 138 194 166 180 182 L60 182 C46 166 41 138 44 104 Z";
+  "M43 104 C35 63 57 33 104 27 C150 19 187 38 196 79 C201 108 198 156 182 181 Q120 191 58 181 C43 156 41 127 43 104 Z";
+const BANG_SHINE =
+  "M55 76 C68 53 88 41 111 37 C90 48 74 58 64 70 Q60 73 55 76 Z M140 42 C158 45 174 57 184 73 C171 65 159 56 146 50 Z";
 
 const SIDE_LOCKS = {
-  long: "M52 100 C40 140 44 190 62 214 C64 190 64 160 68 124 Z",
-  medium: "M52 100 C41 134 45 168 60 188 C63 168 64 146 68 124 Z",
-  short: "M52 100 C44 126 46 150 58 166 C62 150 64 136 68 122 Z",
+  long: "M55 85 C43 99 39 125 41 156 C42 184 50 205 66 215 C57 196 61 162 62 147 C59 122 66 106 70 94 Z",
+  medium:
+    "M55 86 C44 98 40 122 42 148 C44 169 51 185 64 191 C58 173 61 155 62 141 C59 118 65 103 69 94 Z",
+  short:
+    "M55 87 C44 100 42 123 44 145 C46 158 51 167 61 172 C56 160 61 141 62 136 C60 115 66 103 69 94 Z",
 };
 
-function front(sideLock: keyof typeof SIDE_LOCKS): Paint {
-  return (c) =>
-    shape(BANGS, c.hair, c.hairDark) +
-    lines(BANG_STRANDS, c.hairDark) +
-    `<path d="M66 64 Q120 40 174 64" fill="none" stroke="#FFFFFF" style="stroke-width: 5; stroke-linecap: round; opacity: 0.55"></path>` +
-    shape(both(SIDE_LOCKS[sideLock]), c.hair, c.hairDark);
+function front(sideLock: keyof typeof SIDE_LOCKS, mirrored = false): Paint {
+  return (c) => {
+    const fringe =
+      shape(BANGS, c.hair, c.hairInk, 1.85) +
+      lines(BANG_STRANDS, c.hairInk, 1.15, 0.5) +
+      `<path d="${BANG_SHINE}" fill="#FFF8FF" opacity=".56"/>`;
+    return (
+      shape(both(SIDE_LOCKS[sideLock]), c.hair, c.hairInk, 1.65) +
+      lines(both("M52 112 C49 130 49 142 51 151"), c.hairLight, 1.9, 0.73) +
+      (mirrored ? `<g transform="translate(240 0) scale(-1 1)">${fringe}</g>` : fringe)
+    );
+  };
 }
 
 /** An extra hair mass (tail, bun) drawn before the back hair so the head covers its root. */
 function withShortBack(extra: string, strands: string): Paint {
   return (c) =>
-    shape(both(extra), c.hair, c.hairDark) +
+    shape(both(extra), c.hair, c.hairInk, 1.85) +
     lines(both(strands), c.hairDark) +
-    shape(SHORT_BACK, c.hair, c.hairDark);
+    shape(SHORT_BACK, c.hair, c.hairInk, 1.85);
 }
 
 const none: Paint = () => "";
@@ -64,9 +74,22 @@ export const HAIRSTYLES: Record<HairstyleId, Hairstyle> = {
       ) + lines("M58 150 C56 190 54 220 46 240 M182 150 C184 190 186 220 194 240", c.hairDark),
     front: front("long"),
     deco: () =>
-      `<path d="M176 62 L160 50 Q155 62 162 73 Z M176 62 L192 48 Q199 60 190 73 Z" fill="#FF6F9C" stroke="#E04E7E" style="stroke-width: 1.4; stroke-linejoin: round"></path>` +
-      `<path d="M174 64 L168 82 L173 80 M178 64 L186 80 L181 80" fill="none" stroke="#E04E7E" style="stroke-width: 2; stroke-linecap: round"></path>` +
-      `<circle cx="176" cy="62" r="4.5" fill="#FF4F86"></circle>`,
+      [
+        shape(
+          "M175 61 C164 50 158 53 159 63 Q160 72 175 65 C181 73 194 73 193 65 C193 56 184 54 175 61 Z",
+          "#EA7CA6",
+          "#A84775",
+          1.55,
+        ),
+        shape(
+          "M174 64 Q172 73 165 82 L174 79 L178 69 M178 66 L187 82 L188 75 L182 64 Z",
+          "#D75D90",
+          "#A84775",
+          1.15,
+        ),
+        lines("M162 61 Q170 60 173 63 M178 64 Q184 61 190 63", "#FFD0E0", 1.25, 0.9),
+        `<circle cx="176" cy="64" r="3.75" fill="#FBBBCE" stroke="#B15279" stroke-width="1.25"/>`,
+      ].join(""),
   },
   twintail: {
     back: withShortBack(
@@ -83,7 +106,7 @@ export const HAIRSTYLES: Record<HairstyleId, Hairstyle> = {
         c.hair,
         c.hairDark,
       ) + lines(both("M58 140 C58 156 56 166 52 172"), c.hairDark),
-    front: front("short"),
+    front: front("short", true),
     deco: () =>
       `<path d="M166 72 L184 65 M168 80 L186 73" fill="none" stroke="#8ECFF2" style="stroke-width: 4; stroke-linecap: round"></path>`,
   },
@@ -103,7 +126,7 @@ export const HAIRSTYLES: Record<HairstyleId, Hairstyle> = {
         c.hairDark,
       ) +
       lines("M198 82 C210 122 208 170 196 214", c.hairDark) +
-      shape(SHORT_BACK, c.hair, c.hairDark),
+      shape(SHORT_BACK, c.hair, c.hairInk, 1.85),
     front: front("medium"),
     deco: () =>
       `<ellipse cx="176" cy="58" rx="9" ry="8" fill="#FFD66B" stroke="#E2A93B" style="stroke-width: 1.6"></ellipse><path d="M170 56 Q176 52 182 56" fill="none" stroke="#E2A93B" style="stroke-width: 1.2"></path>`,
@@ -113,5 +136,5 @@ export const HAIRSTYLES: Record<HairstyleId, Hairstyle> = {
 /** The sheet's ahoge, swaying about its root at (122, 32). */
 export function ahoge(c: Palette, wobbly: boolean): string {
   const cls = wobbly ? "oshi-ahoge oshi-ahoge--wobbly" : "oshi-ahoge";
-  return `<path class="${cls}" d="M120 32 C114 10 136 2 144 14 C136 11 128 18 127 32 Z" fill="${c.hair}" stroke="${c.hairDark}" style="stroke-width: 2"></path>`;
+  return `<path class="${cls}" d="M120 32 C114 14 133 4 144 13 C135 12 127 19 127 32 Z" fill="${c.hair}" stroke="${c.hairInk}" style="stroke-width: 2"></path>`;
 }
