@@ -43,10 +43,14 @@ export function introLines(r: Report, i18n: I18n): string[] {
   return [i18n.t("intro.hello", { name: r.personality.name }), i18n.t(`intro.${trait}`, { value })];
 }
 
-export function moodLines(r: Report, i18n: I18n): string[] {
+/**
+ * 機嫌の台詞。`watching` は、登録して実際に見守っているとき（60 秒ごとの確認が動いているとき）だけ true。
+ * 見守っていないのに「知らせる」とは言わない（デモ再生や、登録していないトークン）。
+ */
+export function moodLines(r: Report, i18n: I18n, watching = false): string[] {
   const { mood } = r;
   const alerts = mood.alerts.map((a) => alertLine(a, i18n));
   if (mood.suggestRetreat) return [...alerts, i18n.t("mood.retreat")];
   if (mood.health === "warning") return [...alerts, i18n.t("mood.warning")];
-  return [i18n.t("mood.ok")];
+  return [i18n.t(watching ? "mood.okWatching" : "mood.ok")];
 }

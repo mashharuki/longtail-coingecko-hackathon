@@ -94,11 +94,14 @@ export function App() {
     setBaseline(null);
   }
 
+  // 見守っているのは、登録していて、デモ再生ではないときだけ（そのときだけ 60 秒ごとの確認が動く）
+  const watching = registered && demo === null;
+
   // 言語を切り替えても台詞が追従するよう、文章は描画のたびに作る
   const lines = shown
     ? justScouted && !demo
-      ? [...introLines(shown, i18n), ...moodLines(shown, i18n)]
-      : moodLines(shown, i18n)
+      ? [...introLines(shown, i18n), ...moodLines(shown, i18n, watching)]
+      : moodLines(shown, i18n, watching)
     : [];
 
   // 台詞を打ち直すのは、話の中身が変わったときだけ（銘柄、導入か状況か、体調、デモの進み）。

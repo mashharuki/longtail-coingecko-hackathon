@@ -131,3 +131,25 @@ describe("price_drop の台詞", () => {
     expect(ja).toContain("価格が基準の時点から31%下がりました（$0.0000123 → $0.0000085）");
   });
 });
+
+describe("機嫌の台詞は、実際の動きより強く言わない", () => {
+  const ja = createI18n("ja");
+  const en = createI18n("en");
+
+  it("見守っていないときは、知らせるとは言わない", () => {
+    expect(moodLines(report, ja).join("")).toBe("いまは元気だよ。");
+    expect(moodLines(report, en).join(" ")).toBe("I'm doing fine right now.");
+  });
+
+  it("見守っているときは、確認の間隔（1 分ごと）を言う", () => {
+    expect(moodLines(report, ja, true).join("")).toContain("1分ごと");
+    expect(moodLines(report, en, true).join(" ")).toContain("every minute");
+  });
+
+  it("どの言い方にも、「すぐ」「right away」「immediately」「instantly」は入らない", () => {
+    for (const watching of [false, true]) {
+      const text = [ja, en].flatMap((i18n) => moodLines(report, i18n, watching)).join(" ");
+      expect(text).not.toMatch(/すぐ|right away|immediately|instantly|real-?time/i);
+    }
+  });
+});
