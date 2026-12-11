@@ -17,6 +17,7 @@ import { type AppError, errorKey } from "./lib/errors.ts";
 import type { Report } from "./lib/report.ts";
 import { clearOshi, loadOshi, saveOshi } from "./lib/storage.ts";
 import { watchKeyboardInset } from "./lib/viewport.ts";
+import { useNetwork } from "./network/react.tsx";
 
 const POLL_MS = 60_000;
 const DEMO_STEP_MS = 5_000;
@@ -28,6 +29,7 @@ interface Demo {
 
 export function App() {
   const i18n = useI18n();
+  const { network } = useNetwork();
   const { t } = i18n;
   const [report, setReport] = useState<Report | null>(null);
   const [baseline, setBaseline] = useState<TokenSnapshot | null>(() => loadOshi(localStorage));
@@ -118,6 +120,12 @@ export function App() {
         </Cluster>
       </Flex>
 
+      {network === "devnet" && (
+        <Text as="p" className="c--demoBanner" fz="s">
+          {t("network.banner")}
+        </Text>
+      )}
+
       {error && (
         <Text as="p" role="alert" className="c--error">
           {t(errorKey(error), { code: error.code ?? "" })}
@@ -133,7 +141,9 @@ export function App() {
               </Text>
             )}
             <Stage report={shown} lines={lines} animationKey={animationKey} />
-            {shown.mood.suggestRetreat && <RetreatPanel report={shown} demo={demo !== null} />}
+            {shown.mood.suggestRetreat && (
+              <RetreatPanel key={network} report={shown} demo={demo !== null} />
+            )}
             <Cluster g="10">
               {!demo && (
                 <button

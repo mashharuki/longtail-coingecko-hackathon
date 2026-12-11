@@ -2,6 +2,11 @@
 export const ja = {
   "app.title": "推しスカウト",
   "lang.label": "言語",
+  "network.label": "ネットワーク",
+  "network.mainnet": "Mainnet",
+  "network.devnet": "テストネット（devnet）",
+  "network.banner":
+    "テストネットモード：撤退は devnet のテスト取引になり、何も売りません。相場データは mainnet のものです",
   "menu.open": "メニューを開く",
   "menu.close": "メニューを閉じる",
   "menu.source": "ソースコード",
@@ -50,12 +55,20 @@ export const ja = {
   "retreat.body":
     "{symbol} を約 {usd} 分、USDC に替えて手放します。Solana mainnet での実際の取引です。",
   "retreat.demoNote": "いま見えている不調はデモの再生データですが、売却は本物です。",
+  "retreat.demoNoteTest": "いま見えている不調はデモの再生データです。",
   "retreat.connect": "{wallet} を接続",
   "retreat.noWallet": "Solana ウォレット（Phantom など）が見つかりません。",
+  "retreat.testBody":
+    "{symbol} の撤退を、devnet のテスト取引として記録します。何も売らず、トークンも動きません。ウォレットでの署名と送信までを試せます。",
+  "retreat.testApprove": "テスト取引に署名",
+  "retreat.testSent": "テスト取引を送信しました。",
+  "retreat.faucet": "手数料用の devnet SOL が必要です。",
+  "retreat.noWalletDevnet": "devnet に対応した Solana ウォレットが見つかりません。",
   "retreat.approve": "売却を承認",
   "retreat.sold": "売却しました。",
   "retreat.viewTx": "取引を確認",
   "step.ordering": "取引を作っています",
+  "step.preparing": "取引を準備しています",
   "step.signing": "ウォレットで内容を確認して、署名してください",
   "step.executing": "売却を実行しています",
 
@@ -70,6 +83,7 @@ export const ja = {
   "err.executeFailed": "売却を実行できませんでした",
   "err.swapFailed": "売却に失敗しました（コード {code}）",
   "err.rejected": "署名されませんでした。売却は行われていません",
+  "err.testTxFailed": "テスト取引に失敗しました。手数料用の devnet SOL が足りないかもしれません",
   "err.walletConnect": "ウォレットに接続できませんでした",
 } as const;
 
@@ -78,6 +92,11 @@ export type MessageKey = keyof typeof ja;
 export const en: Record<MessageKey, string> = {
   "app.title": "Oshi Scout",
   "lang.label": "Language",
+  "network.label": "Network",
+  "network.mainnet": "Mainnet",
+  "network.devnet": "Testnet (devnet)",
+  "network.banner":
+    "Testnet mode: retreat sends a test transaction on devnet and sells nothing. Market data is from mainnet.",
   "menu.open": "Open menu",
   "menu.close": "Close menu",
   "menu.source": "Source code",
@@ -127,12 +146,20 @@ export const en: Record<MessageKey, string> = {
   "retreat.body":
     "Swap about {usd} of {symbol} into USDC and let it go. This is a real trade on Solana mainnet.",
   "retreat.demoNote": "The trouble you see now is replay data, but the sale is real.",
+  "retreat.demoNoteTest": "The trouble you see now is replay data.",
   "retreat.connect": "Connect {wallet}",
   "retreat.noWallet": "No Solana wallet (Phantom, etc.) found.",
+  "retreat.testBody":
+    "Record the retreat for {symbol} as a test transaction on devnet. Nothing is sold and no tokens move. It lets you try wallet signing and sending.",
+  "retreat.testApprove": "Sign test transaction",
+  "retreat.testSent": "Test transaction sent.",
+  "retreat.faucet": "You need a little devnet SOL for the fee.",
+  "retreat.noWalletDevnet": "No Solana wallet with devnet support found.",
   "retreat.approve": "Approve sale",
   "retreat.sold": "Sold.",
   "retreat.viewTx": "View transaction",
   "step.ordering": "Preparing the transaction",
+  "step.preparing": "Preparing the transaction",
   "step.signing": "Review and sign in your wallet",
   "step.executing": "Executing the sale",
 
@@ -147,5 +174,6 @@ export const en: Record<MessageKey, string> = {
   "err.executeFailed": "Couldn't execute the sale",
   "err.swapFailed": "The sale failed (code {code})",
   "err.rejected": "Not signed. Nothing was sold",
+  "err.testTxFailed": "The test transaction failed. You may be out of devnet SOL for the fee",
   "err.walletConnect": "Couldn't connect to the wallet",
 };

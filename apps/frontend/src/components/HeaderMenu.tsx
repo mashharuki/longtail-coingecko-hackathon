@@ -2,6 +2,7 @@ import { Lism, Stack, Text } from "lism-css/react";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/react.tsx";
 import { LangSwitch } from "./LangSwitch.tsx";
+import { NetworkSwitch } from "./NetworkSwitch.tsx";
 
 const SOURCE_URL = "https://github.com/mashharuki/longtail-coingecko-hackathon";
 const COINGECKO_URL = "https://www.coingecko.com/en/api";
@@ -51,6 +52,12 @@ export function HeaderMenu() {
       </button>
       {open && (
         <Stack id="app-menu" className="c--menu_panel" g="20" p="20" bdrs="30">
+          <Stack g="10">
+            <Text as="p" fz="xs" c="text-2">
+              {t("network.label")}
+            </Text>
+            <NetworkSwitch />
+          </Stack>
           <Stack g="10">
             <Text as="p" fz="xs" c="text-2">
               {t("lang.label")}

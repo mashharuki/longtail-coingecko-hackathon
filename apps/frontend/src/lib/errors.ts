@@ -13,6 +13,7 @@ type ErrorKind =
   | "executeFailed"
   | "swapFailed"
   | "rejected"
+  | "testTxFailed"
   | "walletConnect";
 
 export interface AppError {
