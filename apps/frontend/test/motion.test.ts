@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { BURST_MS, burstProgress, stageParams } from "../src/gl/params.ts";
+import {
+  approach,
+  BURST_MS,
+  burstProgress,
+  IDLE_PARAMS,
+  type StageParams,
+  stageParams,
+} from "../src/gl/params.ts";
 import { demoReports } from "../src/lib/demo.ts";
 import { CHARS_PER_SEC, revealedChars, totalChars, typedLines } from "../src/lib/typing.ts";
 import { personality, report, snapshot } from "./helpers.ts";
@@ -93,5 +100,45 @@ describe("typing", () => {
 
   it("文字数は文字単位で数える", () => {
     expect(totalChars(lines)).toBe(11);
+  });
+});
+
+describe("approach", () => {
+  const sick: StageParams = { hue: 0.2, energy: 1, density: 0, calm: 0.75, dim: 0.4, pulse: 1 };
+
+  it("時間をかけて目標に近づき、行き過ぎない", () => {
+    let p = IDLE_PARAMS;
+    for (let i = 0; i < 60; i++) p = approach(p, sick, 1 / 60);
+    // 1 秒たっても、まだ途中
+    expect(p.calm).toBeGreaterThan(0);
+    expect(p.calm).toBeLessThan(sick.calm);
+    for (let i = 0; i < 60 * 5; i++) p = approach(p, sick, 1 / 60);
+    // 数秒でほぼ着く
+    expect(p.calm).toBeCloseTo(sick.calm, 2);
+    expect(p.pulse).toBeCloseTo(1, 2);
+    expect(p.density).toBeCloseTo(0, 2);
+  });
+
+  it("目標と同じなら動かない。時間が 0 でも動かない", () => {
+    expect(approach(sick, sick, 0.5)).toEqual(sick);
+    expect(approach(IDLE_PARAMS, sick, 0)).toEqual(IDLE_PARAMS);
+  });
+
+  it("フレームの刻みが違っても、同じ時間なら同じところに着く", () => {
+    let fine = IDLE_PARAMS;
+    for (let i = 0; i < 120; i++) fine = approach(fine, sick, 1 / 120);
+    const coarse = approach(IDLE_PARAMS, sick, 1);
+    expect(fine.calm).toBeCloseTo(coarse.calm, 5);
+    expect(fine.hue).toBeCloseTo(coarse.hue, 5);
+  });
+
+  it("色相は近い向きにまわる（0.95 から 0.05 へは 0 をまたぐ）", () => {
+    const from = { ...IDLE_PARAMS, hue: 0.95 };
+    const to = { ...IDLE_PARAMS, hue: 0.05 };
+    const mid = approach(from, to, 0.3);
+    // 遠回り（0.5 付近を通る）ではなく、0.95 → 1.0/0.0 → 0.05 の向き
+    expect(mid.hue > 0.95 || mid.hue < 0.05).toBe(true);
+    expect(mid.hue).toBeGreaterThanOrEqual(0);
+    expect(mid.hue).toBeLessThan(1);
   });
 });

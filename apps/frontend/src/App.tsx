@@ -2,11 +2,13 @@ import { characterCss } from "character";
 import type { TokenSnapshot } from "core";
 import { Box, Cluster, Flex, Lism, Stack, Text, WithSide } from "lism-css/react";
 import { useEffect, useState } from "react";
-import { LangSwitch } from "./components/LangSwitch.tsx";
+import { HeaderMenu } from "./components/HeaderMenu.tsx";
+import { PageBackdrop } from "./components/PageBackdrop.tsx";
 import { Profile } from "./components/Profile.tsx";
 import { RetreatPanel } from "./components/RetreatPanel.tsx";
 import { ScoutForm } from "./components/ScoutForm.tsx";
 import { Stage } from "./components/Stage.tsx";
+import { IDLE_PARAMS, stageParams } from "./gl/params.ts";
 import { useI18n } from "./i18n/react.tsx";
 import { healthCheck, scout } from "./lib/api.ts";
 import { demoReports } from "./lib/demo.ts";
@@ -101,13 +103,14 @@ export function App() {
   return (
     <Stack className="c--app" g="30" p="30">
       <style>{characterCss}</style>
+      <PageBackdrop params={shown ? stageParams(shown) : IDLE_PARAMS} burstAt={burstAt} />
       <Flex as="header" jc="between" ai="center" fxw="wrap" g="20">
         <Lism as="h1" fz="xl" fw="bold">
           {t("app.title")}
         </Lism>
         <Cluster g="20">
           <ScoutForm busy={busy} onScout={onScout} />
-          <LangSwitch />
+          <HeaderMenu />
         </Cluster>
       </Flex>
 
@@ -125,7 +128,7 @@ export function App() {
                 {t("demo.banner", { n: demo.index + 1, total: demo.steps.length })}
               </Text>
             )}
-            <Stage report={shown} lines={lines} animationKey={animationKey} burstAt={burstAt} />
+            <Stage report={shown} lines={lines} animationKey={animationKey} />
             {shown.mood.suggestRetreat && <RetreatPanel report={shown} demo={demo !== null} />}
             <Cluster g="10">
               {!demo && (
@@ -158,7 +161,7 @@ export function App() {
         </WithSide>
       )}
 
-      <Text as="p" fz="xs" c="text-2">
+      <Text as="p" fz="xs" c="text-2" className="c--app_end">
         <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">
           Data provided by CoinGecko
         </a>

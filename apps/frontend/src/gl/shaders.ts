@@ -21,6 +21,7 @@ uniform float u_calm;     // くすみ
 uniform float u_dim;      // 暗さ
 uniform float u_pulse;    // 縁の鼓動（critical）
 uniform float u_burst;    // スカウトの光の輪（1 から 0）
+uniform vec2  u_center;   // キャラの位置（画面の 0..1、下が 0）。光と光の輪の中心
 
 vec3 hsl2rgb(float h, float s, float l) {
   vec3 rgb = clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
@@ -65,6 +66,7 @@ void main() {
   vec2 uv = gl_FragCoord.xy / u_res;
   float aspect = u_res.x / u_res.y;
   vec2 p = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
+  vec2 pc = (gl_FragCoord.xy - u_center * u_res) / u_res.y;
 
   // ゆっくり流れる色のうねり（速さは情緒不安定の強さ）
   float t = u_time * (0.03 + 0.09 * u_energy);
@@ -79,8 +81,8 @@ void main() {
   col = mix(col, tint, smoothstep(0.18, 0.72, n) * 0.72);
 
   // キャラの後ろのやわらかい光
-  vec2 sp = p - vec2(0.0, 0.04);
-  col += vec3(1.0) * exp(-dot(sp, sp) * 3.2) * 0.2;
+  // 足すのではなく白に向けて混ぜる（淡い色に足すと白飛びする）
+  col = mix(col, vec3(1.0), exp(-dot(pc, pc) * 4.0) * 0.3);
 
   // きらめき。量は人気者の強さ。スカウトの瞬間は一時的に増え、不調のときは減っていく
   float density = clamp(u_density * (1.0 - u_calm * 0.7) + u_burst * 0.5, 0.0, 1.0);
@@ -93,7 +95,7 @@ void main() {
     vec2 id = floor(g);
     vec2 f = fract(g) - 0.5;
     float r = hash(id + fl * 17.0);
-    float present = step(1.0 - density * (0.34 - fl * 0.07), r);
+    float present = step(1.0 - density * (0.26 - fl * 0.055), r);
     vec2 off = (vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5) * 0.55;
     float twinkle = 0.5 + 0.5 * sin(u_time * (1.2 + r * 3.0) + r * 6.2831);
     s += present * twinkle * sparkle(f - off, 0.05 + 0.04 * r);
@@ -101,7 +103,9 @@ void main() {
   col += mix(vec3(1.0), hsl2rgb(u_hue, 0.9, 0.78), 0.45) * s * 0.85;
 
   // スカウトの光の輪
-  float ring = exp(-pow((length(p) - (1.0 - u_burst) * 1.1) * 9.0, 2.0)) * u_burst;
+  // 二乗は pow ではなく掛け算で（GLSL の pow は負の底が未定義で、GPU によって NaN になる）
+  float rr = (length(pc) - (1.0 - u_burst) * 1.1) * 9.0;
+  float ring = exp(-rr * rr) * u_burst;
   col += vec3(1.0, 0.97, 0.99) * ring * 0.7;
 
   // 不調のくすみと暗さ。critical は縁がゆっくり脈打つ

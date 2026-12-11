@@ -26,12 +26,6 @@
     margin-inline: auto;
   }
   .c--stage {
-    position: relative;
-    isolation: isolate;
-    padding: var(--s25) var(--s25) var(--s25);
-    border-radius: var(--bdrs--30);
-    background: linear-gradient(180deg, var(--lavender) 0%, var(--base) 100%);
-    overflow: hidden;
     transition: filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .c--stage[data-health="warning"] {
@@ -40,19 +34,97 @@
   .c--stage[data-health="critical"] {
     filter: saturate(0.5) brightness(0.96);
   }
-  .c--stage_gl {
-    position: absolute;
+  .c--pageGl {
+    position: fixed;
     inset: 0;
     z-index: -1;
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: inherit;
+    pointer-events: none;
   }
-  .c--stage_glCanvas {
+  .c--pageGl_canvas {
     display: block;
     width: 100%;
     height: 100%;
+  }
+  .c--menu {
+    position: relative;
+  }
+  .c--menu_button {
+    display: grid;
+    place-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--bdrs--99);
+    border: 1px solid var(--divider);
+    background: var(--base);
+    box-shadow: var(--bxsh--10);
+    cursor: pointer;
+    transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .c--menu_button:hover {
+    background: var(--base-2);
+  }
+  .c--menu_button:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  .c--menu_bar {
+    display: block;
+    width: 18px;
+    height: 2px;
+    border-radius: var(--bdrs--99);
+    background: var(--text);
+    transition:
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .c--menu_button[aria-expanded="true"] .c--menu_bar:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .c--menu_button[aria-expanded="true"] .c--menu_bar:nth-child(2) {
+    opacity: 0;
+  }
+  .c--menu_button[aria-expanded="true"] .c--menu_bar:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+  .c--menu_panel {
+    position: absolute;
+    top: calc(100% + var(--s10));
+    right: 0;
+    z-index: 30;
+    min-width: 15rem;
+    background: var(--base);
+    border: 1px solid var(--divider);
+    box-shadow: var(--bxsh--20);
+    animation: riseIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  /* スマホでは、メニューを画面の右下に置く（親指が届く。パネルは上に開く） */
+  @media (max-width: 40rem) {
+    .c--menu {
+      position: fixed;
+      right: var(--s20);
+      bottom: calc(var(--s20) + env(safe-area-inset-bottom, 0px));
+      z-index: 30;
+    }
+    .c--menu_button {
+      background: var(--brand);
+      border-color: transparent;
+      box-shadow: var(--bxsh--30);
+    }
+    .c--menu_button:hover {
+      background: color-mix(in srgb, var(--brand), var(--text) 12%);
+    }
+    .c--menu_bar {
+      background: var(--base);
+    }
+    .c--menu_panel {
+      top: auto;
+      bottom: calc(100% + var(--s10));
+    }
+    /* 右下のボタンが、いちばん下の文字に重ならないように */
+    .c--app_end {
+      margin-bottom: var(--s45);
+    }
   }
   .c--stage_tilt {
     transform: perspective(900px) rotateY(calc(var(--px, 0) * 7deg))
@@ -226,6 +298,8 @@
     .c--retreat,
     .c--demoBanner,
     .c--error,
+    .c--menu_panel,
+    .c--menu_bar,
     .c--meter::after {
       animation: none;
       transition: none;

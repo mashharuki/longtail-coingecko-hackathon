@@ -2,6 +2,9 @@
 export const ja = {
   "app.title": "推しスカウト",
   "lang.label": "言語",
+  "menu.open": "メニューを開く",
+  "menu.close": "メニューを閉じる",
+  "menu.source": "ソースコード",
   "character.alt": "推しスカウトのキャラ",
 
   "form.placeholder": "銘柄名またはアドレス",
@@ -75,6 +78,9 @@ export type MessageKey = keyof typeof ja;
 export const en: Record<MessageKey, string> = {
   "app.title": "Oshi Scout",
   "lang.label": "Language",
+  "menu.open": "Open menu",
+  "menu.close": "Close menu",
+  "menu.source": "Source code",
   "character.alt": "Oshi Scout character",
 
   "form.placeholder": "Token name or address",

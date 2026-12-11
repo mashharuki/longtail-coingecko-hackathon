@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { burstProgress, type StageParams } from "../gl/params.ts";
+import { approach, burstProgress, type StageParams } from "../gl/params.ts";
 import { createRenderer } from "../gl/renderer.ts";
 import { prefersReducedMotion } from "../lib/motion.ts";
 
@@ -9,12 +9,16 @@ interface Props {
   burstAt: number | null;
 }
 
+/** 光と光の輪の中心にする要素。立ち絵に付ける。無ければ画面の中央あたり */
+export const GLOW_ANCHOR = "data-glow-anchor";
+
 /**
- * 立ち絵の後ろの WebGL の背景。色・きらめき・動きは銘柄のデータから決まる（gl/params.ts）。
+ * ページ全体の背景の WebGL。色・きらめき・動きは銘柄のデータから決まる（gl/params.ts）。
+ * 銘柄や体調が変わっても、値はなめらかに移る。
  * WebGL が使えなければ何も描かず、後ろの CSS のグラデーションがそのまま見える。
  * 「動きを減らす」設定のときは、動かさずに1枚だけ描く。
  */
-export function StageBackdrop(props: Props) {
+export function PageBackdrop(props: Props) {
   // GPU がコンテキストを奪ったら、canvas ごと作り直す
   const [generation, setGeneration] = useState(0);
   return <GlCanvas key={generation} {...props} onRestore={() => setGeneration((g) => g + 1)} />;
@@ -40,14 +44,30 @@ function GlCanvas({ params, burstAt, onRestore }: Props & { onRestore: () => voi
     }
     const reduced = prefersReducedMotion();
     const start = performance.now();
+    let last = start;
+    let current = paramsRef.current;
+    let anchor: Element | null = null;
     let frame = 0;
     let running = false;
     let onScreen = true;
 
+    const center = (): [number, number] => {
+      if (!anchor?.isConnected) anchor = document.querySelector(`[${GLOW_ANCHOR}]`);
+      if (!anchor) return [0.5, 0.55];
+      const r = anchor.getBoundingClientRect();
+      return [
+        (r.left + r.width / 2) / Math.max(1, canvas.clientWidth),
+        1 - (r.top + r.height * 0.45) / Math.max(1, canvas.clientHeight),
+      ];
+    };
+
     const draw = () => {
       const now = performance.now();
-      // 重くしないため、解像度は等倍の 1.5 倍まで
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dt = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      current = reduced ? paramsRef.current : approach(current, paramsRef.current, dt);
+      // 画面全体なので、解像度は等倍の 1.25 倍まで（背景はやわらかい絵なので十分）
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) {
@@ -56,18 +76,20 @@ function GlCanvas({ params, burstAt, onRestore }: Props & { onRestore: () => voi
       }
       renderer.render(
         reduced ? 2 : (now - start) / 1000,
-        paramsRef.current,
+        current,
         reduced ? 0 : burstProgress(now, burstRef.current),
+        center(),
       );
     };
     const loop = () => {
       draw();
       frame = requestAnimationFrame(loop);
     };
-    // 見えていない間（別のタブ、画面の外）は回さない
+    // 見えていない間（別のタブ）は回さない
     const update = () => {
       const shouldRun = !reduced && onScreen && !document.hidden;
       if (shouldRun && !running) {
+        last = performance.now();
         running = true;
         frame = requestAnimationFrame(loop);
       } else if (!shouldRun && running) {
@@ -80,11 +102,6 @@ function GlCanvas({ params, burstAt, onRestore }: Props & { onRestore: () => voi
     draw();
     update();
 
-    const intersection = new IntersectionObserver(([entry]) => {
-      onScreen = entry?.isIntersecting ?? true;
-      update();
-    });
-    intersection.observe(canvas);
     const resize = new ResizeObserver(draw);
     resize.observe(canvas);
     document.addEventListener("visibilitychange", update);
@@ -100,7 +117,6 @@ function GlCanvas({ params, burstAt, onRestore }: Props & { onRestore: () => voi
     return () => {
       running = false;
       cancelAnimationFrame(frame);
-      intersection.disconnect();
       resize.disconnect();
       document.removeEventListener("visibilitychange", update);
       canvas.removeEventListener("webglcontextlost", onLost);
@@ -117,8 +133,8 @@ function GlCanvas({ params, burstAt, onRestore }: Props & { onRestore: () => voi
   }, [params, burstAt]);
 
   return (
-    <div className="c--stage_gl" aria-hidden="true">
-      <canvas ref={canvasRef} className="c--stage_glCanvas" />
+    <div className="c--pageGl" aria-hidden="true">
+      <canvas ref={canvasRef} className="c--pageGl_canvas" />
     </div>
   );
 }
