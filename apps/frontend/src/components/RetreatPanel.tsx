@@ -1,6 +1,6 @@
 import { type TokenSnapshot, toUiAmount } from "core";
 import { Cluster, Lism, Stack, Text } from "lism-css/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { I18n } from "../i18n/i18n.ts";
 import { useI18n } from "../i18n/react.tsx";
 import { sellExecute, sellOrder } from "../lib/api.ts";
@@ -13,13 +13,21 @@ import {
 import { type AppError, errorKey } from "../lib/errors.ts";
 import { DEVNET_RPC_URL, explorerTxUrl, FAUCET_URL } from "../lib/network.ts";
 import { canApprove, type Readiness, tradeReadiness } from "../lib/readiness.ts";
-import { runSell, SELL_USD, type SellStep } from "../lib/sell.ts";
+import { executeReviewedSell, SELL_USD, type SellStep } from "../lib/sell.ts";
 import { runTestSwap, type TestStep } from "../lib/testTx.ts";
 import { signAndSendTransaction, signTransaction } from "../lib/wallet.ts";
 import { useWallet } from "../wallet/react.tsx";
 import type { BalanceState } from "../wallet/useBalance.ts";
 
 type Step = SellStep | TestStep;
+type Quote = Extract<Awaited<ReturnType<typeof sellOrder>>, { ok: true }> & { expiresAt: number };
+
+function tokenAmount(raw: string, decimals: number) {
+  const digits = raw.padStart(decimals + 1, "0");
+  if (!decimals) return digits;
+  const fraction = digits.slice(-decimals).replace(/0+$/, "");
+  return digits.slice(0, -decimals) + (fraction ? `.${fraction}` : "");
+}
 
 const shorten = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
@@ -89,6 +97,17 @@ export function RetreatPanel(
   } | null>(null);
   const [error, setError] = useState<AppError | null>(null);
 
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [expired, setExpired] = useState(false);
+  useEffect(() => {
+    if (!quote) return;
+    const timer = setTimeout(() => {
+      setQuote(null);
+      setExpired(true);
+    }, quote.expiresAt - Date.now());
+    return () => clearTimeout(timer);
+  }, [quote]);
+
   const readiness = tradeReadiness({
     ...(props.network === "mainnet"
       ? { network: props.network, snapshot: props.snapshot, usd: SELL_USD }
@@ -106,7 +125,8 @@ export function RetreatPanel(
   });
 
   async function approve() {
-    if (!connected) return;
+    if (!connected || !supported || step || !canApprove(readiness)) return;
+    setExpired(false);
     setError(null);
     const { wallet, account } = connected;
     const done = () => balance.refresh();
@@ -134,13 +154,41 @@ export function RetreatPanel(
       return;
     }
 
-    const res = await runSell(
+    if (!quote) {
+      setStep("ordering");
+      const expiresAt = Date.now() + 20_000;
+      const order = await sellOrder({
+        address: snapshot.address,
+        taker: account.address,
+        usd: SELL_USD,
+      });
+      setStep(null);
+      if (!order.ok) return setError(order.error);
+      if (
+        !order.outAmount ||
+        !/^\d+$/.test(order.outAmount) ||
+        !/^\d+$/.test(order.inAmount) ||
+        BigInt(order.outAmount) <= 0n ||
+        BigInt(order.inAmount) <= 0n ||
+        snapshot.decimals === null ||
+        !order.requestId ||
+        !order.transaction
+      )
+        return setError({ kind: "orderFailed" });
+      if (expiresAt <= Date.now()) return setExpired(true);
+      setQuote({ ...order, expiresAt });
+      return;
+    }
+    setQuote(null);
+    if (Date.now() >= quote.expiresAt) return setExpired(true);
+    if (balance.balance && (balance.balance.token?.amount ?? 0n) < BigInt(quote.inAmount))
+      return setError({ kind: "funds" });
+    const res = await executeReviewedSell(
       {
-        order: sellOrder,
         execute: sellExecute,
         sign: (tx) => signTransaction(wallet, account, tx),
       },
-      { address: snapshot.address, taker: account.address, usd: SELL_USD },
+      quote,
       setStep,
     );
     setStep(null);
@@ -152,9 +200,12 @@ export function RetreatPanel(
 
   return (
     <Stack className="c--retreat" g="15" p="25" bdrs="30">
-      <Lism as="h2" fz="l" fw="bold">
-        {t(test ? "retreat.testTitle" : "retreat.title")}
-      </Lism>
+      {test && (
+        <Lism as="h2" fz="l" fw="bold">
+          {t("retreat.testTitle")}
+        </Lism>
+      )}
+      {snapshot && <code className="c--profile_source">{snapshot.address}</code>}
       <Text as="p">
         {snapshot === null
           ? t("retreat.testBody", { sol: amount(Number(DEVNET_SWAP_LAMPORTS) / 1e9, 2) })
@@ -196,6 +247,17 @@ export function RetreatPanel(
               {readyText}
             </Text>
           )}
+          {expired && <p role="status">{t("trade.expired")}</p>}
+          {quote?.outAmount && snapshot && snapshot.decimals !== null && (
+            <div className="c--quote" role="status">
+              <strong>
+                {tokenAmount(quote.inAmount, snapshot.decimals)} {snapshot.symbol}
+              </strong>
+              <p>
+                {t("trade.receiving")} ≈ {tokenAmount(quote.outAmount, 6)} USDC
+              </p>
+            </div>
+          )}
           <Cluster g="15">
             <button
               className="c--button"
@@ -203,8 +265,17 @@ export function RetreatPanel(
               disabled={step !== null || !canApprove(readiness)}
               onClick={approve}
             >
-              {test ? t("retreat.testApprove") : t("retreat.approve")}
+              {t(test ? "retreat.testApprove" : quote ? "trade.confirm" : "trade.preview")}
             </button>
+            {quote && (
+              <button
+                className="c--button c--button--sub"
+                type="button"
+                onClick={() => setQuote(null)}
+              >
+                {t("trade.cancel")}
+              </button>
+            )}
           </Cluster>
         </Stack>
       ) : connected ? (

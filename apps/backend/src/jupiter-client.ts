@@ -64,7 +64,11 @@ export function createJupiterClient({
         amount: amount.toString(),
         taker,
       });
-      const o = orderSchema.parse(await call(`/order?${q}`));
+      const raw = await call(`/order?${q}`);
+      if (z.object({ error: z.literal("Insufficient funds") }).safeParse(raw).success) {
+        throw new JupiterError(422, "insufficient funds");
+      }
+      const o = orderSchema.parse(raw);
       if (o.error || !o.transaction) throw new JupiterError(422, "Jupiter could not build a route");
       return { ...o, transaction: o.transaction };
     },

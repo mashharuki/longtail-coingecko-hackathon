@@ -38,6 +38,15 @@ export async function runSell(
   const order = await deps.order(input);
   if (!order.ok) return order;
 
+  return executeReviewedSell(deps, order, onStep);
+}
+
+/** 確認画面に出した注文と同じ取引だけを署名する。 */
+export async function executeReviewedSell(
+  deps: Pick<SellDeps, "sign" | "execute">,
+  order: { requestId: string; transaction: string },
+  onStep: (step: SellStep) => void,
+): Promise<SellResult> {
   onStep("signing");
   let signed: Uint8Array;
   try {

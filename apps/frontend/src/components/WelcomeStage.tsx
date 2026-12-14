@@ -1,15 +1,5 @@
-import type { CharacterInput } from "character";
-import { Cluster, Stack } from "lism-css/react";
 import { useI18n } from "../i18n/react.tsx";
-import { Stage } from "./Stage.tsx";
-
-const guide: CharacterInput = {
-  seed: "oshi-scout-guide",
-  category: "other",
-  hue: 262,
-  traits: { shy: 0.2, selfish: 0, moody: 0.1, newborn: 0, popular: 0.8 },
-  expression: "smile",
-};
+import { TypedLines } from "./TypedLines.tsx";
 
 const sample = {
   symbol: "PINO",
@@ -25,23 +15,30 @@ export function WelcomeStage({
 }) {
   const { t } = useI18n();
   return (
-    <Stack as="main" className="c--welcome" jc="center" g="20">
-      <Stage
-        character={guide}
-        speaker={t("welcome.speaker")}
-        lines={[t("welcome.line")]}
-        animationKey="welcome"
-      />
-      <Cluster jc="center" g="10">
+    <main className="c--welcome">
+      <div className="c--guide" data-glow-anchor="">
+        <img src="/scout-idol.webp" alt={t("welcome.speaker")} fetchPriority="high" />
+      </div>
+      <section className="c--invitation">
+        <h2>
+          {t("welcome.title")}
+          <br />
+          <em>{t("welcome.highlight")}</em>
+        </h2>
+        <div className="c--dialog">
+          <span className="c--dialog_name">{t("welcome.speaker")}</span>
+          <TypedLines lines={[t("welcome.line")]} animationKey="welcome" />
+        </div>
         <button
           className="c--button"
           type="button"
           disabled={busy}
           onClick={() => onScout(sample.mint)}
         >
-          {t("welcome.sample", { symbol: sample.symbol })}
+          {t(busy ? "welcome.searching" : "welcome.sample", { symbol: sample.symbol })}
+          <span aria-hidden="true"> ›</span>
         </button>
-      </Cluster>
-    </Stack>
+      </section>
+    </main>
   );
 }

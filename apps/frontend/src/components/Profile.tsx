@@ -108,6 +108,12 @@ export function Profile({ report, comparison, actions, notice }: Props) {
       <Lism id="profile-heading" as="h2" fz="l" fw="bold">
         {t(actions ? "profile.title" : "profile.replay")}
       </Lism>
+      <div className="c--ticker">
+        <strong>
+          {snapshot.symbol} {snapshot.priceUsd !== null && i18n.price(snapshot.priceUsd)}
+        </strong>
+        <span data-status={report.mood.health}>{t(`health.${report.mood.health}`)}</span>
+      </div>
       {notice}
       <table className="c--profile_table" aria-labelledby="profile-heading">
         {comparison && (

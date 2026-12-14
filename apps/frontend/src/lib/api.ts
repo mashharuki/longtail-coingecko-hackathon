@@ -60,9 +60,10 @@ export async function requestReplayDialogue(input: ReplayDialogueInput, signal: 
 
 export async function sellOrder(input: { address: string; taker: string; usd: number }) {
   try {
-    const { data, response } = await client.POST("/sell/order", { body: input });
-    if (data)
-      return { ok: true as const, requestId: data.requestId, transaction: data.transaction };
+    const { data, error, response } = await client.POST("/sell/order", { body: input });
+    if (data) return { ...data, ok: true as const };
+    if (response.status === 422 && error?.error === "insufficient funds")
+      return { ok: false as const, error: { kind: "funds" as const } };
     return { ok: false as const, error: orderError(response.status) };
   } catch {
     return { ok: false as const, error: NETWORK };

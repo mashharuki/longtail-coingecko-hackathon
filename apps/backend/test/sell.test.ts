@@ -55,6 +55,20 @@ describe("POST /sell/order", () => {
     expect(order).not.toHaveBeenCalled();
   });
 
+  it("Jupiter の残高不足を経路なしと区別する", async () => {
+    const jupiter = createJupiterClient({
+      apiKey: "test",
+      fetcher: async () => Response.json({ error: "Insufficient funds", transaction: null }),
+    });
+    const res = await post(createApp({ client: cg, jupiter }), "/sell/order", {
+      address: TOKEN,
+      taker: TAKER,
+      usd: 3,
+    });
+    expect(res.status).toBe(422);
+    expect(await res.json()).toEqual({ error: "insufficient funds" });
+  });
+
   it("不正なアドレスは 400", async () => {
     const app = createApp({ client: cg, jupiter: fakeJupiter() });
     expect((await post(app, "/sell/order", { address: "x", taker: TAKER, usd: 1 })).status).toBe(

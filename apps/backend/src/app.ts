@@ -209,6 +209,8 @@ export function createApp({
     }
     if (err instanceof JupiterError) {
       if (err.status === 429) return c.json({ error: "rate limited, try again shortly" }, 429);
+      if (err.status === 422 && err.message === "insufficient funds")
+        return c.json({ error: "insufficient funds" }, 422);
       if (err.status === 422) return c.json({ error: "no swap route for this token" }, 422);
       return c.json({ error: "failed to reach Jupiter" }, 502);
     }

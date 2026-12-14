@@ -1,7 +1,7 @@
 /* トークンの上書き。色は変数に集め、部品には直接書かない */
 @layer lism-base {
   :root {
-    --brand: hsl(335 62% 70%);
+    --brand: #bd305f;
     --accent: hsl(165 42% 66%);
     --lavender: hsl(262 60% 90%);
     --base: hsl(335 100% 99%);
@@ -27,11 +27,6 @@
   }
   .c--app[data-welcome] {
     min-block-size: 100svh;
-  }
-  .c--welcome {
-    flex: 1;
-    inline-size: min(100%, 28rem);
-    margin-inline: auto;
   }
   .c--stage {
     transition: filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
@@ -180,6 +175,40 @@
       margin-bottom: calc(var(--s45) + var(--s20));
     }
   }
+  .c--cheer {
+    background: var(--base);
+    color: var(--brand);
+    padding: 0.35rem 0.85rem;
+    border: 1px solid currentColor;
+    border-radius: 2rem;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.875rem;
+  }
+  .c--cheer:disabled {
+    background: #ffe3ec;
+  }
+  .c--speaker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .c--cheerReply {
+    position: absolute;
+    top: 3%;
+    right: 0;
+    max-width: 13em;
+    background: var(--base);
+    color: var(--brand);
+    box-shadow: var(--bxsh--20);
+    padding: 0.65rem 1rem;
+    border-radius: 1.3rem 1.3rem 1.3rem 0;
+    font-weight: 700;
+    font-size: 0.875rem;
+    transform: rotate(4deg);
+  }
   .c--stage_tilt {
     transform: perspective(900px) rotateY(calc(var(--px, 0) * 7deg))
       rotateX(calc(var(--py, 0) * -4deg));
@@ -189,9 +218,25 @@
     scroll-margin-block-start: var(--s20);
   }
   .c--stage_chara {
-    width: min(100%, 16rem);
+    width: min(100%, clamp(16rem, 39svh, 23rem));
     margin-inline: auto;
     animation: charaIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .c--idol {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 2 / 3;
+    mask-image: linear-gradient(black 85%, transparent 99%);
+  }
+  .c--idol img {
+    position: absolute;
+    width: 300%;
+    max-width: none;
+    height: 300%;
+    pointer-events: none;
+  }
+  .c--stage_tilt:has(.c--idol) {
+    margin-bottom: -2.5rem;
   }
   .c--typed_rest {
     visibility: hidden;
@@ -213,7 +258,16 @@
     height: auto;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .c--stage_chara[data-reaction] svg {
+    .c--stage_chara:not([data-reaction]) .c--idol {
+      transform-origin: bottom center;
+      animation: idolBreath 4s ease-in-out infinite;
+    }
+    @keyframes idolBreath {
+      50% {
+        transform: translateY(-2px) rotate(0.35deg);
+      }
+    }
+    .c--stage_chara[data-reaction] :is(svg, .c--idol) {
       transform-origin: 50% 95%;
       animation: charaReact 0.45s ease-out;
     }
@@ -224,6 +278,7 @@
     }
   }
   .c--dialog {
+    position: relative;
     background: var(--base);
     border: 1px solid var(--divider);
     box-shadow: var(--bxsh--10);
@@ -360,6 +415,192 @@
       opacity: 0;
       transform: translateY(8px);
     }
+  }
+  .c--welcome {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 47% 53%;
+    align-items: center;
+    padding-inline: 2%;
+    position: relative;
+  }
+  .c--guide {
+    grid-area: 1 / 2;
+    align-self: end;
+    position: relative;
+    isolation: isolate;
+  }
+  .c--guide::before {
+    content: "";
+    position: absolute;
+    inset: 10% 0 auto;
+    aspect-ratio: 1;
+    z-index: -1;
+    background: radial-gradient(circle, #fff9 48%, #fff4 68%, transparent 69%);
+    border: 2px solid #fffd;
+    border-radius: 50%;
+    outline: 2px dashed #fff9;
+    outline-offset: 12px;
+  }
+  .c--guide img {
+    display: block;
+    width: 113%;
+    max-width: none;
+    margin-left: -7%;
+    height: min(78svh, 48rem);
+    object-fit: contain;
+    object-position: bottom center;
+    mask-image: linear-gradient(black 85%, transparent 100%);
+  }
+  .c--invitation {
+    grid-area: 1 / 1;
+    z-index: 1;
+    display: grid;
+    gap: 2rem;
+    padding-right: 5%;
+  }
+  .c--invitation h2 {
+    font-size: clamp(2rem, 4vw, 3.45rem);
+    font-weight: 900;
+    line-height: 1.35;
+    letter-spacing: -0.045em;
+    text-shadow: 0 3px 0 #fffa;
+  }
+  .c--invitation em {
+    font-style: normal;
+    color: var(--brand);
+  }
+  .c--invitation .c--dialog {
+    padding: 0 1.5rem 1.3rem;
+    border-radius: 1.5rem;
+    line-height: 1.8;
+  }
+  .c--invitation .c--dialog_name {
+    transform: translateY(-35%);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .c--invitation .c--button {
+    padding: 0.9rem;
+    font-size: 1.125rem;
+    background: linear-gradient(115deg, #d62c67, #b71f56);
+    box-shadow:
+      0 4px 0 #921943,
+      0 10px 22px #a11a4833;
+    border: 2px solid #fff9;
+  }
+  .c--invitation .c--button span {
+    margin-left: 0.6em;
+  }
+  .c--ticker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .c--ticker [data-status] {
+    border-radius: 2rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    color: #11674f;
+    background: #d7f6eb;
+  }
+  .c--ticker [data-status="warning"] {
+    background: #fff0cc;
+    color: #814400;
+  }
+  .c--ticker [data-status="critical"] {
+    background: #ffe2e7;
+    color: #931238;
+  }
+  .c--trade {
+    background: var(--base);
+    border-radius: 1.25rem;
+    box-shadow: var(--bxsh--10);
+    overflow-wrap: anywhere;
+  }
+  .c--trade summary {
+    cursor: pointer;
+    padding: 1rem 1.25rem;
+    font-weight: 700;
+  }
+  .c--trade .c--retreat {
+    padding-top: 0;
+    box-shadow: none;
+  }
+  .c--trade .c--button {
+    white-space: normal;
+  }
+  .c--quote {
+    padding: 1rem;
+    border-radius: 1rem;
+    background: var(--base-2);
+  }
+  @media (max-width: 46rem) {
+    .c--welcome {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0;
+    }
+    .c--guide {
+      width: min(100%, 24rem);
+      align-self: center;
+    }
+    .c--guide img {
+      height: clamp(17rem, 48svh, 30rem);
+      width: 100%;
+      margin: auto;
+    }
+    .c--invitation {
+      width: min(100%, 26rem);
+      padding: 0;
+      gap: 0.9rem;
+      margin-top: -0.9rem;
+    }
+    .c--invitation h2 {
+      font-size: 1.4rem;
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+    :lang(en) .c--invitation em {
+      margin-left: 0.23em;
+    }
+    .c--invitation br {
+      display: none;
+    }
+    .c--invitation .c--dialog {
+      padding: 0 1rem 1rem;
+    }
+    .c--invitation .c--button {
+      font-size: 1rem;
+      padding: 0.7rem;
+    }
+  }
+  .c--app > header {
+    position: relative;
+    z-index: 3;
+  }
+  .c--app > header h1 {
+    font-weight: 900;
+  }
+  .c--app > header h1::before {
+    content: "✦";
+    color: var(--brand);
+    margin-right: 0.3em;
+  }
+  .c--stage_chara {
+    filter: drop-shadow(0 8px 12px #54204822);
+  }
+  .c--stage .c--dialog,
+  .c--profile,
+  .c--invitation .c--dialog {
+    border: 2px solid #fffc;
+    background: #fffafcf5;
+    box-shadow: 0 12px 32px #71375914;
   }
   @media (prefers-reduced-motion: reduce) {
     .c--stage,

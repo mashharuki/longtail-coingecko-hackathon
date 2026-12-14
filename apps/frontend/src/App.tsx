@@ -271,6 +271,8 @@ export function App() {
             )}
             <div className="c--stage_anchor" ref={stageRef} tabIndex={-1}>
               <Stage
+                key={animationKey}
+                canCheer={!demo && shown.mood.health === "ok"}
                 character={{
                   ...toCharacterInput(shown),
                   ...(reaction && REPLAY_REACTIONS[reaction]),
@@ -288,14 +290,6 @@ export function App() {
                 replyPending={replyPending}
                 onAdvance={advanceReplay}
                 onChoice={chooseReplay}
-              />
-            )}
-            {network === "mainnet" && !demo && shown.mood.suggestRetreat && (
-              <RetreatPanel
-                key={shown.snapshot.address}
-                network="mainnet"
-                snapshot={shown.snapshot}
-                balance={balance}
               />
             )}
             {demo && (
@@ -360,6 +354,25 @@ export function App() {
                     }
               }
             />
+            {network === "mainnet" &&
+              !demo &&
+              shown.snapshot.address !== "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" && (
+                <details
+                  className="c--trade"
+                  key={shown.snapshot.address}
+                  open={shown.mood.suggestRetreat}
+                >
+                  <summary>
+                    {t(shown.mood.suggestRetreat ? "retreat.title" : "trade.open")} · Mainnet
+                  </summary>
+                  <RetreatPanel
+                    key={connected?.account.address}
+                    network="mainnet"
+                    snapshot={shown.snapshot}
+                    balance={balance}
+                  />
+                </details>
+              )}
             <ReplayJournal name={shown.snapshot.name} records={journal} />
           </Stack>
         </WithSide>

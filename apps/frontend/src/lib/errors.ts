@@ -2,6 +2,7 @@ import type { MessageKey } from "../i18n/messages.ts";
 
 /** 画面に出す文言は持たない。種別だけを返し、言語ごとの文言は UI が辞書から引く。 */
 type ErrorKind =
+  | "funds"
   | "network"
   | "notFound"
   | "scoutFailed"
