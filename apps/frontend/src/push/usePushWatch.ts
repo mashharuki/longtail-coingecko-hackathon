@@ -4,6 +4,7 @@ import type { Lang } from "../i18n/i18n.ts";
 import { deletePushWatch, pushPublicKey, putPushWatch } from "../lib/api.ts";
 
 const OWNER_KEY = "oshi-scout:push-owner";
+const TARGET_KEY = "oshi-scout:push-target";
 const WATCH_KEY = "oshi-scout:push-endpoint";
 
 function owner() {
@@ -31,8 +32,9 @@ async function saveWatch(subscription: PushSubscription, baseline: TokenSnapshot
 type Ready = { registration: ServiceWorkerRegistration; publicKey: string };
 
 /** OS の購読とサーバー側の見守りを、操作が成功した時点で揃える。 */
-export function usePushWatch(lang: Lang) {
+export function usePushWatch(lang: Lang, legacyAddress?: string) {
   const [endpoint, setEndpoint] = useState(() => localStorage.getItem(WATCH_KEY));
+  const [target, setTarget] = useState(() => localStorage.getItem(TARGET_KEY) ?? legacyAddress);
   const [ready, setReady] = useState<Ready | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -83,6 +85,8 @@ export function usePushWatch(lang: Lang) {
       });
       if (!(await saveWatch(subscription, baseline, lang))) return false;
       localStorage.setItem(WATCH_KEY, subscription.endpoint);
+      localStorage.setItem(TARGET_KEY, baseline.address);
+      setTarget(baseline.address);
       setEndpoint(subscription.endpoint);
       return true;
     });
@@ -93,6 +97,8 @@ export function usePushWatch(lang: Lang) {
     return change(async () => {
       if (!(await deletePushWatch(owner(), endpoint))) return false;
       localStorage.removeItem(WATCH_KEY);
+      localStorage.removeItem(TARGET_KEY);
+      setTarget(undefined);
       setEndpoint(null);
       // サーバー側で停止済み。端末側の購読の後片付けは通知停止の成否と独立。
       if (ready) {
@@ -106,16 +112,8 @@ export function usePushWatch(lang: Lang) {
     });
   }
 
-  async function follow(baseline: TokenSnapshot) {
-    if (!endpoint) return true;
-    return change(async () => {
-      const subscription = await ready?.registration.pushManager.getSubscription();
-      return subscription?.endpoint === endpoint && (await saveWatch(subscription, baseline, lang));
-    });
-  }
-
   return {
-    enabled: endpoint !== null,
+    target: endpoint ? target : undefined,
     available: ready !== null,
     supported,
     busy,
@@ -123,6 +121,5 @@ export function usePushWatch(lang: Lang) {
     denied,
     enable,
     disable,
-    follow,
   };
 }

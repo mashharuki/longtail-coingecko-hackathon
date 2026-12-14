@@ -5,7 +5,7 @@ import { demoReports } from "../src/lib/demo.ts";
 import { introLines, moodLines } from "../src/lib/dialogue.ts";
 import { formatEvidence } from "../src/lib/evidence.ts";
 import { toCharacterInput } from "../src/lib/report.ts";
-import { clearOshi, loadOshi, saveOshi } from "../src/lib/storage.ts";
+import { loadRoster, saveRoster } from "../src/lib/storage.ts";
 import { memoryStorage, personality, report, snapshot } from "./helpers.ts";
 
 const ja = createI18n("ja");
@@ -75,20 +75,31 @@ describe("demoReports", () => {
 });
 
 describe("storage", () => {
-  it("保存して読み戻せる", () => {
+  it("1人分の旧データを引き継ぎ、追加・個別解除・全解除ができる", () => {
     const s = memoryStorage();
-    saveOshi(s, snapshot);
-    expect(loadOshi(s)).toEqual(snapshot);
-    clearOshi(s);
-    expect(loadOshi(s)).toBeNull();
+    s.setItem("oshi-scout:v1", JSON.stringify({ baseline: snapshot }));
+    expect(loadRoster(s)).toEqual([snapshot]);
+    const second = { ...snapshot, address: "So11111111111111111111111111111111111111112" };
+    saveRoster(s, [snapshot, second]);
+    expect(loadRoster(s)).toEqual([snapshot, second]);
+    saveRoster(s, [second]);
+    expect(loadRoster(s)).toEqual([second]);
+    saveRoster(s, []);
+    expect(loadRoster(s)).toEqual([]);
+  });
+
+  it("同じアドレスの重複は最初の基準値だけを残す", () => {
+    const s = memoryStorage();
+    saveRoster(s, [snapshot, { ...snapshot, priceUsd: 42 }]);
+    expect(loadRoster(s)).toEqual([snapshot]);
   });
 
   it("壊れた値は無視する", () => {
     const s = memoryStorage();
     s.setItem("oshi-scout:v1", "{not json");
-    expect(loadOshi(s)).toBeNull();
+    expect(loadRoster(s)).toEqual([]);
     s.setItem("oshi-scout:v1", JSON.stringify({ baseline: { address: 1 } }));
-    expect(loadOshi(s)).toBeNull();
+    expect(loadRoster(s)).toEqual([]);
   });
 });
 

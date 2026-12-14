@@ -1,5 +1,5 @@
 import { type CharacterInput, type Expression, renderCharacterSvg } from "character";
-import type { Mood } from "core";
+import { CATEGORIES, type Mood } from "core";
 import { Box, Stack, Text } from "lism-css/react";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/react.tsx";
@@ -20,18 +20,23 @@ const frames: Record<Expression, number> = {
   shy: 6,
 };
 
-function IdolPortrait({ portrait, label }: { portrait: CharacterInput; label: string }) {
+export function IdolPortrait({ portrait, label }: { portrait: CharacterInput; label: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) {
     // biome-ignore lint/security/noDangerouslySetInnerHtml: 自前のSVG生成器でラベルをエスケープする。
     return <div dangerouslySetInnerHTML={{ __html: renderCharacterSvg(portrait, label) }} />;
   }
+  // 分類のないトークンも、同じアドレスなら一覧・会話で同じ姿にする。
+  const sheet =
+    portrait.category === "other"
+      ? CATEGORIES[portrait.hue % CATEGORIES.length]
+      : portrait.category;
   const frame =
     portrait.pose === "wave" ? 8 : portrait.pose === "reach-out" ? 7 : frames[portrait.expression];
   return (
     <div className="c--idol" data-frame={frame}>
       <img
-        src={`/idol-${portrait.category}.webp`}
+        src={`/idol-${sheet}.webp`}
         alt={label}
         onError={() => setFailed(true)}
         style={{

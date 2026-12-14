@@ -8,6 +8,7 @@ import { Profile } from "./components/Profile.tsx";
 import { PushNoticePanel } from "./components/PushNoticePanel.tsx";
 import { ReplayJournal, ReplayPanel } from "./components/ReplayPanel.tsx";
 import { RetreatPanel } from "./components/RetreatPanel.tsx";
+import { Roster } from "./components/Roster.tsx";
 import { ScoutForm } from "./components/ScoutForm.tsx";
 import { Stage } from "./components/Stage.tsx";
 import { WalletChip } from "./components/WalletChip.tsx";
@@ -15,7 +16,7 @@ import { WelcomeStage } from "./components/WelcomeStage.tsx";
 import { IDLE_PARAMS, stageParams } from "./gl/params.ts";
 import type { Lang } from "./i18n/i18n.ts";
 import { useI18n } from "./i18n/react.tsx";
-import { healthCheck, requestReplayDialogue, scout } from "./lib/api.ts";
+import { requestReplayDialogue, scout } from "./lib/api.ts";
 import { demoReports, type Replay, type ReplayChoice, replayRecord } from "./lib/demo.ts";
 import { DEVNET_USDC_DECIMALS } from "./lib/devnetSwap.ts";
 import { introLines, moodLines, replayLines } from "./lib/dialogue.ts";
@@ -23,20 +24,15 @@ import { type AppError, errorKey } from "./lib/errors.ts";
 import { prefersReducedMotion } from "./lib/motion.ts";
 import { readPushNotice } from "./lib/push-notice.ts";
 import { type Report, toCharacterInput } from "./lib/report.ts";
-import {
-  clearOshi,
-  loadOshi,
-  loadReplayRecords,
-  saveOshi,
-  saveReplayRecord,
-} from "./lib/storage.ts";
+import { loadReplayRecords, saveReplayRecord } from "./lib/storage.ts";
+import { useRoster } from "./lib/useRoster.ts";
 import { watchKeyboardInset } from "./lib/viewport.ts";
 import { useNetwork } from "./network/react.tsx";
 import { usePushWatch } from "./push/usePushWatch.ts";
 import { useWallet } from "./wallet/react.tsx";
 import { useBalance } from "./wallet/useBalance.ts";
 
-const POLL_MS = 60_000;
+const SELECTED_KEY = "oshi-scout:selected";
 
 const REPLAY_REACTIONS = {
   wait: { expression: "shy", pose: "hand-over-heart" },
@@ -55,18 +51,36 @@ export function App() {
   const i18n = useI18n();
   const { network } = useNetwork();
   const { lang, t } = i18n;
-  const push = usePushWatch(lang);
+  const roster = useRoster();
+  const push = usePushWatch(lang, roster.members[0]?.baseline.address);
   const [notice, setNotice] = useState(() => readPushNotice(location.search));
-  const [report, setReport] = useState<Report | null>(null);
-  const [baseline, setBaseline] = useState<TokenSnapshot | null>(() => loadOshi(localStorage));
+  const [selected, setSelected] = useState(() => {
+    const saved = localStorage.getItem(SELECTED_KEY);
+    return (
+      notice?.address ??
+      roster.members.find((m) => m.baseline.address === saved)?.baseline.address ??
+      roster.members[0]?.baseline.address
+    );
+  });
+  const member = roster.members.find((m) => m.baseline.address === selected);
+  const baseline = member?.baseline;
+  const notified = baseline && push.target === baseline.address;
+  const [preview, setPreview] = useState<Report | null>(null);
+  const report = member?.report ?? preview;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AppError | null>(null);
   const [introSnapshot, setIntroSnapshot] = useState<TokenSnapshot | null>(null);
   const [comparison, setComparison] = useState<TokenSnapshot | null>(null);
+  const peer =
+    roster.members.find((m) => m.baseline.address === comparison?.address)?.report?.snapshot ??
+    comparison ??
+    roster.members.find((m) => m.baseline.address !== selected)?.report?.snapshot ??
+    null;
   const justScouted = report !== null && report.snapshot === introSnapshot;
   const [demo, setDemo] = useState<Replay | null>(null);
   const [generatedReply, setGeneratedReply] = useState<GeneratedReply | null>(null);
   const [burstAt, setBurstAt] = useState<number | null>(null);
+  const scoutInput = useRef<HTMLInputElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
 
   // スマホで画面下に固定した部品が、画面キーボードに隠れないように、その高さを `--kb` に入れる
@@ -89,7 +103,7 @@ export function App() {
   const replyPending = demo?.phase === "reply" && reply === null;
   const reaction = demo?.phase === "reply" && !replyPending ? demo.choice : undefined;
 
-  const registered = baseline !== null && shown?.snapshot.address === baseline.address;
+  const registered = baseline !== undefined && shown?.snapshot.address === baseline.address;
   const balance = useBalance(
     connected?.account.address ?? null,
     network,
@@ -102,35 +116,13 @@ export function App() {
         ? { symbol: shown.snapshot.symbol, decimals: shown.snapshot.decimals ?? 0 }
         : null;
 
-  // 起動時と、ページを開いている間のポーリング。デモ再生中は本物のデータで上書きしない。
-  const polling =
-    baseline !== null && demo === null && (notice === null || baseline.address === notice.address);
+  // 登録済みなら一覧の定期取得を共有する。
   useEffect(() => {
-    if (!polling || baseline === null) return;
-    let cancelled = false;
-    const check = async () => {
-      const res = await healthCheck(baseline);
-      if (cancelled || !res.ok) return;
-      setReport((current) =>
-        current && current.snapshot.address !== baseline.address ? current : res.report,
-      );
-    };
-    void check();
-    const timer = setInterval(check, POLL_MS);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
-  }, [polling, baseline]);
-
-  useEffect(() => {
-    if (!notice) return;
+    if (!notice || baseline) return;
     let active = true;
-    const request =
-      baseline?.address === notice.address ? healthCheck(baseline) : scout(notice.address);
-    void request.then((res) => {
+    void scout(notice.address).then((res) => {
       if (!active) return;
-      if (res.ok) setReport(res.report);
+      if (res.ok) setPreview(res.report);
       else setError(res.error);
     });
     return () => {
@@ -182,38 +174,66 @@ export function App() {
     }
   }
 
-  async function onScout(query: string) {
-    setBusy(true);
-    setError(null);
-    setDemo(null);
+  function clearNotice() {
     if (notice) {
       setNotice(null);
       history.replaceState(null, "", location.pathname + location.hash);
     }
+  }
+
+  function select(address: string) {
+    clearNotice();
+    setError(null);
+    if (report && report.snapshot.address !== address) setComparison(report.snapshot);
+    setSelected(address);
+    setPreview(null);
+    setIntroSnapshot(null);
+    localStorage.setItem(SELECTED_KEY, address);
+  }
+
+  async function onScout(query: string) {
+    if (busy || push.busy) return;
+    setBusy(true);
+    setError(null);
+    setDemo(null);
+    clearNotice();
     const res = await scout(query);
     setBusy(false);
     if (!res.ok) return setError(res.error);
-    if (report && report.snapshot.address !== res.report.snapshot.address) {
-      setComparison(report.snapshot);
+    const next = res.report.snapshot;
+    if (report && report.snapshot.address !== next.address) setComparison(report.snapshot);
+    setSelected(next.address);
+    if (roster.members.some((m) => m.baseline.address === next.address)) {
+      roster.update(res.report);
+      localStorage.setItem(SELECTED_KEY, next.address);
+      setPreview(null);
+      setIntroSnapshot(null);
+    } else {
+      setPreview(res.report);
+      setIntroSnapshot(next);
     }
-    setReport(res.report);
-    setIntroSnapshot(res.report.snapshot);
     setBurstAt(performance.now());
   }
 
-  async function register() {
-    if (!report || !(await push.follow(report.snapshot))) return;
-    saveOshi(localStorage, report.snapshot);
-    setBaseline(report.snapshot);
+  function register() {
+    if (!report) return;
+    roster.add(report);
+    localStorage.setItem(SELECTED_KEY, report.snapshot.address);
+    setPreview(null);
   }
 
   async function release() {
-    if (!(await push.disable())) return;
-    clearOshi(localStorage);
-    setBaseline(null);
+    if (!baseline || (notified && !(await push.disable()))) return;
+    clearNotice();
+    roster.remove(baseline.address);
+    const next = roster.members.find((m) => m.baseline.address !== baseline.address);
+    if (next) select(next.baseline.address);
+    else {
+      localStorage.removeItem(SELECTED_KEY);
+      setPreview(report);
+    }
   }
 
-  // 見守っているのは、登録していて、デモ再生ではないときだけ（そのときだけ 60 秒ごとの確認が動く）
   const watching = registered && demo === null;
 
   // 言語を切り替えても台詞が追従するよう、文章は描画のたびに作る
@@ -246,12 +266,26 @@ export function App() {
           {t("app.title")}
         </Lism>
         <Cluster g="20">
-          <ScoutForm busy={busy} onScout={onScout} />
+          <ScoutForm inputRef={scoutInput} busy={busy || push.busy} onScout={onScout} />
           <WalletChip token={tokenView} state={balance} />
           <HeaderMenu />
         </Cluster>
       </Flex>
 
+      {!demo && roster.members.length > 0 && (
+        <Roster
+          members={roster.members}
+          selected={selected}
+          target={push.target}
+          busy={busy || push.busy}
+          onSelect={select}
+          onAdd={() => {
+            scoutInput.current?.focus();
+            scoutInput.current?.select();
+          }}
+          onRetry={onScout}
+        />
+      )}
       {network === "devnet" && !demo && <RetreatPanel network="devnet" balance={balance} />}
 
       {error && (
@@ -260,6 +294,32 @@ export function App() {
         </Text>
       )}
 
+      {!demo && member?.failed && (
+        <Flex ai="center" g="10">
+          <Text role="alert">
+            {t("roster.failed")}
+            {report && ` · ${i18n.dateTime(report.snapshot.fetchedAt)}`}
+          </Text>
+          <button
+            type="button"
+            className="c--button c--button--sub"
+            disabled={busy || push.busy}
+            onClick={() => onScout(member.baseline.address)}
+          >
+            {t("roster.retry")}
+          </button>
+          {!report && (
+            <button
+              type="button"
+              className="c--button c--button--sub"
+              disabled={busy || push.busy}
+              onClick={release}
+            >
+              {t("button.release")}
+            </button>
+          )}
+        </Flex>
+      )}
       {notice && !shown && <PushNoticePanel notice={notice} />}
       {shown ? (
         <WithSide sideW="20rem" mainW="22rem" g="30">
@@ -303,7 +363,7 @@ export function App() {
           <Stack isSide g="20">
             <Profile
               report={shown}
-              comparison={demo ? null : comparison}
+              comparison={demo || peer?.address === selected ? null : peer}
               notice={
                 !demo && notice?.address === shown.snapshot.address ? (
                   <PushNoticePanel notice={notice} />
@@ -316,21 +376,27 @@ export function App() {
                       watching: registered,
                       onToggleWatch: registered ? release : register,
                       onReplay: () => startReplay(shown.snapshot),
-                      disabled: push.busy,
+                      disabled: push.busy || busy,
                       notifications: (
                         <>
                           {registered && baseline && (
                             <Stack g="5">
-                              {push.available || push.enabled ? (
+                              {push.available || notified ? (
                                 <button
                                   type="button"
                                   className="c--button c--button--sub"
-                                  disabled={push.busy || (push.denied && !push.enabled)}
+                                  disabled={busy || push.busy || (push.denied && !notified)}
                                   onClick={() =>
-                                    push.enabled ? void push.disable() : push.enable(baseline)
+                                    notified ? void push.disable() : push.enable(baseline)
                                   }
                                 >
-                                  {t(push.enabled ? "push.disable" : "push.enable")}
+                                  {t(
+                                    notified
+                                      ? "push.disable"
+                                      : push.target
+                                        ? "roster.switch"
+                                        : "push.enable",
+                                  )}
                                 </button>
                               ) : (
                                 <Text fz="xs" c="text-2">
@@ -355,6 +421,7 @@ export function App() {
               }
             />
             {network === "mainnet" &&
+              !member?.failed &&
               !demo &&
               shown.snapshot.address !== "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" && (
                 <details
@@ -376,8 +443,10 @@ export function App() {
             <ReplayJournal name={shown.snapshot.name} records={journal} />
           </Stack>
         </WithSide>
+      ) : member?.failed ? null : member ? (
+        <Text role="status">{t("roster.loading")}</Text>
       ) : (
-        <WelcomeStage busy={busy} onScout={onScout} />
+        <WelcomeStage busy={busy || push.busy} onScout={onScout} />
       )}
 
       <Text as="p" fz="xs" c="text-2" className="c--app_end">

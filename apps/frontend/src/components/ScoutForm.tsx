@@ -1,13 +1,14 @@
 import { Flex } from "lism-css/react";
-import { useState } from "react";
+import { type Ref, useState } from "react";
 import { useI18n } from "../i18n/react.tsx";
 
 interface Props {
+  inputRef: Ref<HTMLInputElement>;
   busy: boolean;
   onScout: (query: string) => void;
 }
 
-export function ScoutForm({ busy, onScout }: Props) {
+export function ScoutForm({ inputRef, busy, onScout }: Props) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
   return (
@@ -21,6 +22,7 @@ export function ScoutForm({ busy, onScout }: Props) {
       }}
     >
       <input
+        ref={inputRef}
         className="c--input"
         value={query}
         onChange={(e) => setQuery(e.target.value)}

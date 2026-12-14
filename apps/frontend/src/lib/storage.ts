@@ -3,26 +3,30 @@ import { z } from "zod";
 import { type ReplayRecord, replayRecordSchema } from "./demo.ts";
 
 const KEY = "oshi-scout:v1";
-const stored = z.object({ baseline: tokenSnapshotSchema });
+const stored = z.object({
+  baseline: tokenSnapshotSchema,
+  others: z.array(tokenSnapshotSchema).default([]),
+});
 
-/** 推しは1体だけ。登録時の TokenSnapshot を比較の基準として持つ。 */
-export function loadOshi(storage: Pick<Storage, "getItem">): TokenSnapshot | null {
-  const raw = storage.getItem(KEY);
-  if (!raw) return null;
+/** 従来の1人分の保存データは others がない。登録時の基準値は更新時にも維持する。 */
+export function loadRoster(storage: Pick<Storage, "getItem">): TokenSnapshot[] {
   try {
-    const parsed = stored.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data.baseline : null;
+    const { baseline, others } = stored.parse(JSON.parse(storage.getItem(KEY) ?? "null"));
+    return [baseline, ...others].filter(
+      (item, i, all) => all.findIndex((x) => x.address === item.address) === i,
+    );
   } catch {
-    return null;
+    return [];
   }
 }
 
-export function saveOshi(storage: Pick<Storage, "setItem">, baseline: TokenSnapshot): void {
-  storage.setItem(KEY, JSON.stringify({ baseline }));
-}
-
-export function clearOshi(storage: Pick<Storage, "removeItem">): void {
-  storage.removeItem(KEY);
+export function saveRoster(
+  storage: Pick<Storage, "setItem" | "removeItem">,
+  members: TokenSnapshot[],
+) {
+  const [baseline, ...others] = members;
+  if (baseline) storage.setItem(KEY, JSON.stringify({ baseline, others }));
+  else storage.removeItem(KEY);
 }
 
 const WALLET_KEY = "oshi-scout:wallet";
