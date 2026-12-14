@@ -2,6 +2,7 @@ import { type CharacterInput, characterCss } from "character";
 import type { TokenSnapshot } from "core";
 import { Cluster, Flex, Lism, Stack, Text, WithSide } from "lism-css/react";
 import { useEffect, useRef, useState } from "react";
+import { Discovery } from "./components/Discovery.tsx";
 import { HeaderMenu } from "./components/HeaderMenu.tsx";
 import { PageBackdrop } from "./components/PageBackdrop.tsx";
 import { Profile } from "./components/Profile.tsx";
@@ -9,7 +10,6 @@ import { PushNoticePanel } from "./components/PushNoticePanel.tsx";
 import { ReplayJournal, ReplayPanel } from "./components/ReplayPanel.tsx";
 import { RetreatPanel } from "./components/RetreatPanel.tsx";
 import { Roster } from "./components/Roster.tsx";
-import { ScoutForm } from "./components/ScoutForm.tsx";
 import { Stage } from "./components/Stage.tsx";
 import { WalletChip } from "./components/WalletChip.tsx";
 import { WelcomeStage } from "./components/WelcomeStage.tsx";
@@ -80,7 +80,17 @@ export function App() {
   const [demo, setDemo] = useState<Replay | null>(null);
   const [generatedReply, setGeneratedReply] = useState<GeneratedReply | null>(null);
   const [burstAt, setBurstAt] = useState<number | null>(null);
-  const scoutInput = useRef<HTMLInputElement>(null);
+  const [page, setPage] = useState(location.hash);
+  const browsing = page === "#discover" || page === "#practice";
+  useEffect(() => {
+    function navigate() {
+      setPage(location.hash);
+      setError(null);
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
   const stageRef = useRef<HTMLDivElement>(null);
 
   // スマホで画面下に固定した部品が、画面キーボードに隠れないように、その高さを `--kb` に入れる
@@ -197,19 +207,28 @@ export function App() {
     setError(null);
     setDemo(null);
     clearNotice();
+    const from = location.hash;
     const res = await scout(query);
     setBusy(false);
+    if (location.hash !== from) return;
     if (!res.ok) return setError(res.error);
-    const next = res.report.snapshot;
+    openReport(res.report);
+  }
+
+  function openReport(found: Report) {
+    clearNotice();
+    setDemo(null);
+    if (browsing) location.hash = "";
+    const next = found.snapshot;
     if (report && report.snapshot.address !== next.address) setComparison(report.snapshot);
     setSelected(next.address);
     if (roster.members.some((m) => m.baseline.address === next.address)) {
-      roster.update(res.report);
+      roster.update(found);
       localStorage.setItem(SELECTED_KEY, next.address);
       setPreview(null);
       setIntroSnapshot(null);
     } else {
-      setPreview(res.report);
+      setPreview(found);
       setIntroSnapshot(next);
     }
     setBurstAt(performance.now());
@@ -258,35 +277,32 @@ export function App() {
     : "";
 
   return (
-    <Stack className="c--app" data-welcome={shown ? undefined : ""} g="30" p="30">
+    <Stack
+      className="c--app"
+      data-browsing={browsing ? "" : undefined}
+      data-welcome={shown || browsing ? undefined : ""}
+      g="30"
+      p="30"
+    >
       <style>{characterCss}</style>
-      <PageBackdrop params={shown ? stageParams(shown) : IDLE_PARAMS} burstAt={burstAt} />
+      <PageBackdrop
+        params={shown && !browsing ? stageParams(shown) : IDLE_PARAMS}
+        burstAt={burstAt}
+      />
       <Flex as="header" jc="between" ai="center" fxw="wrap" g="20">
         <Lism as="h1" fz="xl" fw="bold">
           {t("app.title")}
         </Lism>
         <Cluster g="20">
-          <ScoutForm inputRef={scoutInput} busy={busy || push.busy} onScout={onScout} />
-          <WalletChip token={tokenView} state={balance} />
+          {!browsing && !demo && shown && (
+            <a className="c--button" href="#discover">
+              {t("browse.title")}
+            </a>
+          )}
+          {!browsing && <WalletChip token={tokenView} state={balance} />}
           <HeaderMenu />
         </Cluster>
       </Flex>
-
-      {!demo && roster.members.length > 0 && (
-        <Roster
-          members={roster.members}
-          selected={selected}
-          target={push.target}
-          busy={busy || push.busy}
-          onSelect={select}
-          onAdd={() => {
-            scoutInput.current?.focus();
-            scoutInput.current?.select();
-          }}
-          onRetry={onScout}
-        />
-      )}
-      {network === "devnet" && !demo && <RetreatPanel network="devnet" balance={balance} />}
 
       {error && (
         <Text as="p" role="alert" className="c--error">
@@ -294,161 +310,192 @@ export function App() {
         </Text>
       )}
 
-      {!demo && member?.failed && (
-        <Flex ai="center" g="10">
-          <Text role="alert">
-            {t("roster.failed")}
-            {report && ` · ${i18n.dateTime(report.snapshot.fetchedAt)}`}
-          </Text>
-          <button
-            type="button"
-            className="c--button c--button--sub"
-            disabled={busy || push.busy}
-            onClick={() => onScout(member.baseline.address)}
-          >
-            {t("roster.retry")}
-          </button>
-          {!report && (
-            <button
-              type="button"
-              className="c--button c--button--sub"
-              disabled={busy || push.busy}
-              onClick={release}
-            >
-              {t("button.release")}
-            </button>
-          )}
-        </Flex>
-      )}
-      {notice && !shown && <PushNoticePanel notice={notice} />}
-      {shown ? (
-        <WithSide sideW="20rem" mainW="22rem" g="30">
-          <Stack g="20">
-            {demo && (
-              <Text as="p" className="c--demoBanner" fz="s">
-                {t("demo.banner")}
-              </Text>
-            )}
-            <div className="c--stage_anchor" ref={stageRef} tabIndex={-1}>
-              <Stage
-                key={animationKey}
-                canCheer={!demo && shown.mood.health === "ok"}
-                character={{
-                  ...toCharacterInput(shown),
-                  ...(reaction && REPLAY_REACTIONS[reaction]),
-                }}
-                reaction={reaction}
-                speaker={`${shown.personality.name}（${shown.personality.symbol}）`}
-                health={shown.mood.health}
-                lines={lines}
-                animationKey={animationKey}
-              />
-            </div>
-            {demo && (
-              <ReplayPanel
-                replay={demo}
-                replyPending={replyPending}
-                onAdvance={advanceReplay}
-                onChoice={chooseReplay}
-              />
-            )}
-            {demo && (
-              <Cluster g="10">
-                <button className="c--button" type="button" onClick={() => setDemo(null)}>
-                  {t("button.demoEnd")}
-                </button>
-              </Cluster>
-            )}
-          </Stack>
-          <Stack isSide g="20">
-            <Profile
-              report={shown}
-              comparison={demo || peer?.address === selected ? null : peer}
-              notice={
-                !demo && notice?.address === shown.snapshot.address ? (
-                  <PushNoticePanel notice={notice} />
-                ) : undefined
-              }
-              actions={
-                demo
-                  ? undefined
-                  : {
-                      watching: registered,
-                      onToggleWatch: registered ? release : register,
-                      onReplay: () => startReplay(shown.snapshot),
-                      disabled: push.busy || busy,
-                      notifications: (
-                        <>
-                          {registered && baseline && (
-                            <Stack g="5">
-                              {push.available || notified ? (
-                                <button
-                                  type="button"
-                                  className="c--button c--button--sub"
-                                  disabled={busy || push.busy || (push.denied && !notified)}
-                                  onClick={() =>
-                                    notified ? void push.disable() : push.enable(baseline)
-                                  }
-                                >
-                                  {t(
-                                    notified
-                                      ? "push.disable"
-                                      : push.target
-                                        ? "roster.switch"
-                                        : "push.enable",
-                                  )}
-                                </button>
-                              ) : (
-                                <Text fz="xs" c="text-2">
-                                  {t(push.supported ? "push.unavailable" : "push.unsupported")}
-                                </Text>
-                              )}
-                              {push.denied && (
-                                <Text fz="xs" c="text-2">
-                                  {t("push.denied")}
-                                </Text>
-                              )}
-                            </Stack>
-                          )}
-                          {push.failed && (
-                            <Text fz="xs" role="alert">
-                              {t("push.failed")}
-                            </Text>
-                          )}
-                        </>
-                      ),
-                    }
-              }
-            />
-            {network === "mainnet" &&
-              !member?.failed &&
-              !demo &&
-              shown.snapshot.address !== "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" && (
-                <details
-                  className="c--trade"
-                  key={shown.snapshot.address}
-                  open={shown.mood.suggestRetreat}
-                >
-                  <summary>
-                    {t(shown.mood.suggestRetreat ? "retreat.title" : "trade.open")} · Mainnet
-                  </summary>
-                  <RetreatPanel
-                    key={connected?.account.address}
-                    network="mainnet"
-                    snapshot={shown.snapshot}
-                    balance={balance}
-                  />
-                </details>
-              )}
-            <ReplayJournal name={shown.snapshot.name} records={journal} />
-          </Stack>
-        </WithSide>
-      ) : member?.failed ? null : member ? (
-        <Text role="status">{t("roster.loading")}</Text>
+      {browsing ? (
+        <Discovery
+          training={page === "#practice"}
+          members={roster.members}
+          busy={busy || push.busy}
+          onScout={onScout}
+          onOpen={openReport}
+          onAdd={(found) => {
+            setDemo(null);
+            roster.add(found);
+            select(found.snapshot.address);
+          }}
+        />
       ) : (
-        <WelcomeStage busy={busy || push.busy} onScout={onScout} />
-      )}
+        <>
+          {!demo && roster.members.length > 0 && (
+            <Roster
+              members={roster.members}
+              selected={selected}
+              target={push.target}
+              busy={busy || push.busy}
+              onSelect={select}
+              onAdd={() => {
+                location.hash = "discover";
+              }}
+              onRetry={onScout}
+            />
+          )}
+          {network === "devnet" && !demo && <RetreatPanel network="devnet" balance={balance} />}
 
+          {!demo && member?.failed && (
+            <Flex ai="center" g="10">
+              <Text role="alert">
+                {t("roster.failed")}
+                {report && ` · ${i18n.dateTime(report.snapshot.fetchedAt)}`}
+              </Text>
+              <button
+                type="button"
+                className="c--button c--button--sub"
+                disabled={busy || push.busy}
+                onClick={() => onScout(member.baseline.address)}
+              >
+                {t("roster.retry")}
+              </button>
+              {!report && (
+                <button
+                  type="button"
+                  className="c--button c--button--sub"
+                  disabled={busy || push.busy}
+                  onClick={release}
+                >
+                  {t("button.release")}
+                </button>
+              )}
+            </Flex>
+          )}
+          {notice && !shown && <PushNoticePanel notice={notice} />}
+          {shown ? (
+            <WithSide sideW="20rem" mainW="22rem" g="30">
+              <Stack g="20">
+                {demo && (
+                  <Text as="p" className="c--demoBanner" fz="s">
+                    {t("demo.banner")}
+                  </Text>
+                )}
+                <div className="c--stage_anchor" ref={stageRef} tabIndex={-1}>
+                  <Stage
+                    key={animationKey}
+                    canCheer={!demo && shown.mood.health === "ok"}
+                    character={{
+                      ...toCharacterInput(shown),
+                      ...(reaction && REPLAY_REACTIONS[reaction]),
+                    }}
+                    reaction={reaction}
+                    speaker={`${shown.personality.name}（${shown.personality.symbol}）`}
+                    health={shown.mood.health}
+                    lines={lines}
+                    animationKey={animationKey}
+                  />
+                </div>
+                {demo && (
+                  <ReplayPanel
+                    replay={demo}
+                    replyPending={replyPending}
+                    onAdvance={advanceReplay}
+                    onChoice={chooseReplay}
+                  />
+                )}
+                {demo && (
+                  <Cluster g="10">
+                    <button className="c--button" type="button" onClick={() => setDemo(null)}>
+                      {t("button.demoEnd")}
+                    </button>
+                  </Cluster>
+                )}
+              </Stack>
+              <Stack isSide g="20">
+                <Profile
+                  report={shown}
+                  comparison={demo || peer?.address === selected ? null : peer}
+                  notice={
+                    !demo && notice?.address === shown.snapshot.address ? (
+                      <PushNoticePanel notice={notice} />
+                    ) : undefined
+                  }
+                  actions={
+                    demo
+                      ? undefined
+                      : {
+                          watching: registered,
+                          onToggleWatch: registered ? release : register,
+                          onReplay: () => startReplay(shown.snapshot),
+                          disabled: push.busy || busy,
+                          notifications: (
+                            <>
+                              {registered && baseline && (
+                                <Stack g="5">
+                                  {push.available || notified ? (
+                                    <button
+                                      type="button"
+                                      className="c--button c--button--sub"
+                                      disabled={busy || push.busy || (push.denied && !notified)}
+                                      onClick={() =>
+                                        notified ? void push.disable() : push.enable(baseline)
+                                      }
+                                    >
+                                      {t(
+                                        notified
+                                          ? "push.disable"
+                                          : push.target
+                                            ? "roster.switch"
+                                            : "push.enable",
+                                      )}
+                                    </button>
+                                  ) : (
+                                    <Text fz="xs" c="text-2">
+                                      {t(push.supported ? "push.unavailable" : "push.unsupported")}
+                                    </Text>
+                                  )}
+                                  {push.denied && (
+                                    <Text fz="xs" c="text-2">
+                                      {t("push.denied")}
+                                    </Text>
+                                  )}
+                                </Stack>
+                              )}
+                              {push.failed && (
+                                <Text fz="xs" role="alert">
+                                  {t("push.failed")}
+                                </Text>
+                              )}
+                            </>
+                          ),
+                        }
+                  }
+                />
+                {network === "mainnet" &&
+                  !member?.failed &&
+                  !demo &&
+                  shown.snapshot.address !== "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" && (
+                    <details
+                      className="c--trade"
+                      key={shown.snapshot.address}
+                      open={shown.mood.suggestRetreat}
+                    >
+                      <summary>
+                        {t(shown.mood.suggestRetreat ? "retreat.title" : "trade.open")} · Mainnet
+                      </summary>
+                      <RetreatPanel
+                        key={connected?.account.address}
+                        network="mainnet"
+                        snapshot={shown.snapshot}
+                        balance={balance}
+                      />
+                    </details>
+                  )}
+                <ReplayJournal name={shown.snapshot.name} records={journal} />
+              </Stack>
+            </WithSide>
+          ) : member?.failed ? null : member ? (
+            <Text role="status">{t("roster.loading")}</Text>
+          ) : (
+            <WelcomeStage />
+          )}
+        </>
+      )}
       <Text as="p" fz="xs" c="text-2" className="c--app_end">
         <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">
           Data provided by CoinGecko

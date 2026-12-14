@@ -163,16 +163,36 @@ export function Profile({ report, comparison, actions, notice }: Props) {
         </>
       )}
 
+      <Stack g="10" className="c--traits">
+        <strong>{t("browse.traits")}</strong>
+        {personality.evidence.map((e) => {
+          const known = e.values.some((v) => v !== null);
+          const label = t(`trait.${e.trait}.name`);
+          return (
+            <div key={e.trait} className="c--trait" data-trait={e.trait}>
+              <strong>{label}</strong>
+              {known ? (
+                <>
+                  <meter min={0} max={1} value={e.score} aria-label={label} />
+                  <b>{i18n.ratio(e.score)}</b>
+                </>
+              ) : (
+                <span>—</span>
+              )}
+              <small>
+                {t(`trait.${e.trait}.label`)} · {formatEvidence(e, i18n)}
+              </small>
+            </div>
+          );
+        })}
+      </Stack>
       <details className="c--profile_details">
         <summary>{t("profile.details")}</summary>
         <Stack as="ul" g="15" mt="15">
           {personality.evidence.map((e) => (
             <Stack as="li" key={e.trait} g="5">
               <Text fz="s" fw="bold">
-                {t(`trait.${e.trait}.name`)} · {formatEvidence(e, i18n)}
-              </Text>
-              <Text fz="xs" c="text-2">
-                {t(`trait.${e.trait}.label`)}
+                {t(`trait.${e.trait}.name`)}
               </Text>
               <Lism as="code" fz="2xs" c="text-2" className="c--profile_source">
                 {e.source}

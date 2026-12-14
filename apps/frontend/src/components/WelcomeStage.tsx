@@ -1,18 +1,7 @@
 import { useI18n } from "../i18n/react.tsx";
 import { TypedLines } from "./TypedLines.tsx";
 
-const sample = {
-  symbol: "PINO",
-  mint: "6d9fD5SxvN4DAG4SHQD8pebm8TM6XeSbYezPDjdapump",
-};
-
-export function WelcomeStage({
-  busy,
-  onScout,
-}: {
-  busy: boolean;
-  onScout: (query: string) => void;
-}) {
+export function WelcomeStage() {
   const { t } = useI18n();
   return (
     <main className="c--welcome">
@@ -29,15 +18,9 @@ export function WelcomeStage({
           <span className="c--dialog_name">{t("welcome.speaker")}</span>
           <TypedLines lines={[t("welcome.line")]} animationKey="welcome" />
         </div>
-        <button
-          className="c--button"
-          type="button"
-          disabled={busy}
-          onClick={() => onScout(sample.mint)}
-        >
-          {t(busy ? "welcome.searching" : "welcome.sample", { symbol: sample.symbol })}
-          <span aria-hidden="true"> ›</span>
-        </button>
+        <a className="c--button" href="#discover">
+          {t("browse.cta")} <span aria-hidden="true">›</span>
+        </a>
       </section>
     </main>
   );
