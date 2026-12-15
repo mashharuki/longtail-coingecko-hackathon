@@ -1,22 +1,22 @@
-![Oshi Scout](docs/images/cover.png)
+![Oshi Scout](docs/images/hero.jpg)
 
 # 推しスカウト (Oshi Scout)
 
 **Long Tail: a CoinGecko API Hackathon on Solana — Consumer Apps track.**
 
+**Live app: https://longtail-coingecko-hackathon.vercel.app** (real CoinGecko data; no install or API key needed to look around)
+
 Type a long-tail Solana token (a small cap, a new pool, a tokenized stock) and a character appears. Her personality, outfit and mood come from the token's CoinGecko data, and the numbers behind every trait sit next to her. Register her as your 推し ("oshi", a favorite you root for). When the data turns bad, she tells you she is unwell and proposes to get out. **Nothing is sold until you approve it and sign it in your own wallet.**
 
-Testnet mode (below): a real swap on devnet with test tokens, so the wallet and send flow can be tried for free.
-
-![testnet mode](docs/images/04-testnet-mode.jpg)
+Testnet mode (switch it in the menu): a real swap on devnet with test tokens, so the wallet and send flow can be tried for free.
 
 The UI is available in **English and Japanese**. It follows your browser language, and the switch in the top right is remembered.
 
 The point: you do not have to read a liquidity chart to see that a token is in trouble. You see that your oshi has a fever.
 
-| Scout (shy: thin liquidity) | Scout (tokenized stock) | Retreat proposal (legacy demo screenshot) |
+| Scout (shy: thin liquidity) | Scout (tokenized stock, compared with the previous token) | Market replay (she gets worried; you decide) |
 |---|---|---|
-| ![shy](docs/images/01-scout-shy.jpg) | ![stock](docs/images/02-scout-tokenized-stock.jpg) | ![retreat](docs/images/03-demo-retreat.jpg) |
+| ![shy](docs/images/01-scout-shy.jpg) | ![stock](docs/images/02-scout-tokenized-stock.jpg) | ![replay](docs/images/03-replay.jpg) |
 
 ## Motion (every effect is tied to the data)
 
@@ -74,15 +74,15 @@ CoinGecko is the only source of market data. Every trait is computed by pure fun
 | `GET /networks/solana/tokens/{address}?include=top_pools` | Price, decimals, total liquidity (`total_reserve_in_usd`), 24h volume, price change (1h / 24h) and 1h buy/sell counts of the deepest pool, pool creation time |
 | `GET /networks/solana/tokens/{address}/info` | Category, top-10 holder share (`holders.distribution_percentage.top_10`) |
 
-| Trait | Drawn from | Look |
-|---|---|---|
-| 人見知り shy | Low liquidity (`$10k` = 1.0, `$10M` = 0) | Long bangs, averted eyes, hands clasped |
-| わがまま selfish | Top-10 holder share (`15%` = 0, `50%` = 1) | Stern brows, tiny crown |
-| 情緒不安定 moody | 1h and 24h price moves | Swaying ahoge, changing faces |
-| 生まれたて newborn | Days since the pool was created (30+ days = 0) | Leaf hairpin |
-| 人気者 popular | 24h volume (`$100k` = 0, `$10M` = 1) | Sparkles around her |
+| Trait | Drawn from |
+|---|---|
+| 人見知り shy | Low liquidity (`$10k` = 1.0, `$10M` = 0) |
+| わがまま selfish | Top-10 holder share (`15%` = 0, `50%` = 1) |
+| 情緒不安定 moody | 1h and 24h price moves |
+| 生まれたて newborn | Days since the pool was created (30+ days = 0) |
+| 人気者 popular | 24h volume (`$100k` = 0, `$10M` = 1) |
 
-The category (meme, DeFi, stable, tokenized stock) picks the hairstyle and outfit. The profile leads with liquidity, 24h price change, and top-10 wallet share. Scout a second token to compare these with the previous one. The character detail section shows the evidence behind each trait and its exact API field.
+The traits appear as meters next to her, each with its evidence, and they shape what she says. Her look comes from the data too: the category (meme, DeFi, stable, tokenized stock, other) picks one of five painted character sheets, her mood picks one of nine expressions and poses on that sheet, and the token address adds a slight hue shift. The profile leads with liquidity, 24h price change, and top-10 wallet share. Scout a second token to compare these with the previous one. The character detail section shows the evidence behind each trait and its exact API field.
 
 **Health checks** compare the current data with the snapshot taken when you registered her:
 
@@ -128,7 +128,7 @@ Attribution: every screen shows "Data provided by CoinGecko" linking to coingeck
 - The service worker's logic is unit tested (offline open, install-time caching, API untouched, old cache cleanup). **Installing and the offline open have not yet been checked in a real browser by the author** (the built-in browser used for development could not register a service worker). Check Chrome DevTools > Application on the deployed site.
 - **Reachability on real data** (measured on 2026-12-11 over 163 live Solana tokens from CoinGecko's trending, new and top pools, 69 of them with at least $10k of liquidity): the *heavy selling* signal reached critical for none of them (it needs 80% sells and a 10% drop within one hour), and the other warnings were rare. The *price drop* signal would have reached critical for 8 of the 69 if registered 24 hours earlier (0 if registered 1 hour earlier), so it needs hours of watching, not minutes. The market replay lets you practice the decision immediately in a simulated position. `node --env-file=.env scripts/scan-unwell.mts` lists tokens in a warning state right now.
 - Two of the ten fixtures (QEPE, QNTS) have no holder data from CoinGecko, so `selfish` shows 0 and the card says データなし.
-- The character art is assembled from SVG parts (`packages/character`); the color comes from the token address, not from its logo.
+- The character art is a set of painted sprite sheets in `apps/frontend/public` (`idol-<category>.webp`, nine frames each); the hue shift comes from the token address, not from its logo. If an image fails to load, the app falls back to the SVG character built in `packages/character`.
 
 ## Web Push for watched tokens
 
@@ -146,7 +146,7 @@ The AWS stack adds the watch table and the one-minute EventBridge Scheduler job 
 ```
 packages/core        zod schemas; TokenSnapshot -> Personality -> Mood (pure, tested); sell amount.
                      Returns numbers and kinds only, never display text, so any language can render it
-packages/character   SVG parts and assembly from Personality + Mood
+packages/character   SVG fallback character, assembled from Personality + Mood (used when the painted art fails to load)
 packages/openapi     OpenAPI spec generated from the zod schemas + typed client (openapi-fetch)
 apps/backend         Hono API (/scout, /health-check, /sell/order, /sell/execute); Lambda handler
 apps/frontend        Vite + React + Lism CSS; novel-game style screen, demo replay, wallet, i18n (ja/en)
@@ -161,7 +161,7 @@ scripts/             probe-coingecko.mjs saves fixtures from the live API; scan-
 pnpm check        # biome, knip, jscpd, typecheck, tests, build
 pnpm test
 pnpm --filter backend openapi && pnpm --filter openapi generate   # after changing API schemas
-pnpm --filter frontend assets     # regenerate app icons and docs/images/cover.png from the character code
+pnpm --filter frontend assets     # regenerate app icons and docs/images/cover.png from the SVG character code
 node --env-file=.env scripts/scan-unwell.mts   # list live Solana tokens in a warning/critical state (to try the retreat panel on real data)
 pnpm --filter frontend probe:devnet   # build the devnet test swap and simulate it on the real devnet (no signing, no sending)
 ```
@@ -181,4 +181,4 @@ The `ApiUrl` output is the API base URL. Keys are read by the Lambda from SSM on
 
 Frontend (Vercel): import the repo, set the project root to `apps/frontend` with "include source files outside of the Root Directory", and set `VITE_API_BASE_URL` to the `ApiUrl` output.
 
-The CDK stack has been synthesized (`cdk synth --strict`) and unit tested, but not deployed by the author yet.
+The CDK stack is synthesized (`cdk synth --strict`) and unit tested. The live app above runs against a deployed backend: it serves live CoinGecko data and Bedrock replies in the market replay.
