@@ -62,6 +62,11 @@ export const ja = {
   "buy.err.invalid": "数量が正しくありません。数字だけで、{pay} は小数 {digits} 桁までです",
   "buy.err.tooLarge": "1回に買えるのは {max} {pay} までです",
   "buy.reviewTitle": "購入内容の確認",
+  "sell.reviewTitle": "売却内容の確認",
+  "sell.amount": "売る数量",
+  "sell.selling": "売る数量",
+  "sell.portion": "売る数量の割合",
+  "sell.all": "全部",
   "buy.paying": "支払い",
   "buy.receiving": "受取見込み",
   "buy.minReceive": "最小受取（スリッページ込み）",
@@ -190,7 +195,7 @@ export const ja = {
 
   "retreat.title": "撤退の提案",
   "retreat.body":
-    "{symbol} を約 {usd} 分、USDC に替えて手放します。Solana mainnet での実際の取引です。",
+    "{symbol} を USDC に替えて手放します。売る数量は選べます。Solana mainnet での本物の取引です。",
   "retreat.connect": "{wallet} を接続",
   "retreat.noWallet": "Solana ウォレット（Phantom など）が見つかりません。",
   "retreat.testTitle": "テストスワップ",
@@ -308,6 +313,11 @@ export const en: Record<MessageKey, string> = {
   "buy.err.invalid": "Invalid amount. Use digits only, up to {digits} decimals for {pay}",
   "buy.err.tooLarge": "You can buy up to {max} {pay} at a time",
   "buy.reviewTitle": "Review your purchase",
+  "sell.reviewTitle": "Review your sale",
+  "sell.amount": "Amount to sell",
+  "sell.selling": "You sell",
+  "sell.portion": "Share of your holding",
+  "sell.all": "All",
   "buy.paying": "You pay",
   "buy.receiving": "Estimated receipt",
   "buy.minReceive": "Minimum received (after slippage)",
@@ -445,7 +455,7 @@ export const en: Record<MessageKey, string> = {
 
   "retreat.title": "Retreat suggestion",
   "retreat.body":
-    "Swap about {usd} of {symbol} into USDC and let it go. This is a real trade on Solana mainnet.",
+    "Swap {symbol} into USDC and let it go. You choose how much to sell. This is a real trade on Solana mainnet.",
   "retreat.connect": "Connect {wallet}",
   "retreat.noWallet": "No Solana wallet (Phantom, etc.) found.",
   "retreat.testTitle": "Test swap",

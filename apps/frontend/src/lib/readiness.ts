@@ -23,7 +23,17 @@ export function tradeReadiness(
   p: {
     balance: Balance | null;
     loading: boolean;
-  } & ({ network: "devnet" } | { network: "mainnet"; snapshot: TokenSnapshot; usd: number }),
+  } & (
+    | { network: "devnet" }
+    | {
+        network: "mainnet";
+        snapshot: TokenSnapshot;
+        /** 売る額（USD 換算）。amountRaw を渡すときは不要 */
+        usd?: number;
+        /** 売る数量を指定したとき。usd より優先する（null は、まだ決まっていない） */
+        amountRaw?: bigint | null;
+      }
+  ),
 ): Readiness {
   const { network, balance, loading } = p;
   if (balance === null) return { kind: loading ? "loading" : "unknown" };
@@ -36,7 +46,12 @@ export function tradeReadiness(
 
   const held = balance.token?.amount ?? 0n;
   if (held <= 0n) return { kind: "noToken" };
-  const need = sellAmountRaw(p.snapshot, p.usd);
+  const need =
+    p.amountRaw !== undefined
+      ? p.amountRaw
+      : p.usd !== undefined
+        ? sellAmountRaw(p.snapshot, p.usd)
+        : null;
   if (need !== null && held < need) return { kind: "tokenShort", need };
   if (balance.lamports < MAINNET_MIN_LAMPORTS)
     return { kind: "solShort", need: MAINNET_MIN_LAMPORTS };

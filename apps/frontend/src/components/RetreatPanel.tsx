@@ -3,8 +3,10 @@ import { Cluster, Lism, Stack, Text } from "lism-css/react";
 import { useState } from "react";
 import type { I18n } from "../i18n/i18n.ts";
 import { useI18n } from "../i18n/react.tsx";
+import { formatRaw, parseDecimal } from "../lib/amount.ts";
 import { sellExecute, sellOrder } from "../lib/api.ts";
 import type { Balance } from "../lib/balance.ts";
+import { isHighImpact } from "../lib/buy.ts";
 import {
   DEVNET_SWAP_LAMPORTS,
   DEVNET_USDC_DECIMALS,
@@ -12,25 +14,20 @@ import {
 } from "../lib/devnetSwap.ts";
 import type { AppError } from "../lib/errors.ts";
 import { DEVNET_RPC_URL, explorerTxUrl, FAUCET_URL } from "../lib/network.ts";
+import { quoteRows } from "../lib/quoteRows.ts";
 import { canApprove, type Readiness, tradeReadiness } from "../lib/readiness.ts";
-import { executeReviewedSell, SELL_USD, type SellStep } from "../lib/sell.ts";
+import { executeReviewedSell, portionOf, SELL_PORTIONS, type SellStep } from "../lib/sell.ts";
 import { runTestSwap, type TestStep } from "../lib/testTx.ts";
 import { useQuoteExpiry } from "../lib/useQuoteExpiry.ts";
 import { signAndSendTransaction, signTransaction } from "../lib/wallet.ts";
 import { useWallet } from "../wallet/react.tsx";
 import type { BalanceState } from "../wallet/useBalance.ts";
+import { QuoteModal } from "./QuoteModal.tsx";
 import { TradeStatus } from "./TradeStatus.tsx";
 import { WalletPicker } from "./WalletPicker.tsx";
 
 type Step = SellStep | TestStep;
 type Quote = Extract<Awaited<ReturnType<typeof sellOrder>>, { ok: true }> & { expiresAt: number };
-
-function tokenAmount(raw: string, decimals: number) {
-  const digits = raw.padStart(decimals + 1, "0");
-  if (!decimals) return digits;
-  const fraction = digits.slice(-decimals).replace(/0+$/, "");
-  return digits.slice(0, -decimals) + (fraction ? `.${fraction}` : "");
-}
 
 const shorten = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
@@ -88,7 +85,8 @@ export function RetreatPanel(
     | { network: "mainnet"; snapshot: TokenSnapshot }
   ),
 ) {
-  const { t, usd, amount } = useI18n();
+  const i18n = useI18n();
+  const { t, amount } = i18n;
   const { balance, network } = props;
   const snapshot = props.network === "mainnet" ? props.snapshot : null;
   const test = snapshot === null;
@@ -102,6 +100,18 @@ export function RetreatPanel(
 
   const [quote, setQuote] = useState<Quote | null>(null);
   const [expired, setExpired] = useState(false);
+  const [input, setInput] = useState("");
+  const parsed =
+    snapshot && snapshot.decimals !== null ? parseDecimal(input, snapshot.decimals) : null;
+  const held = balance.balance?.token?.amount ?? 0n;
+
+  function edit(next: string) {
+    setInput(next);
+    setQuote(null);
+    setExpired(false);
+    setError(null);
+    setResult(null);
+  }
   useQuoteExpiry(quote, () => {
     setQuote(null);
     setExpired(true);
@@ -109,7 +119,11 @@ export function RetreatPanel(
 
   const readiness = tradeReadiness({
     ...(props.network === "mainnet"
-      ? { network: props.network, snapshot: props.snapshot, usd: SELL_USD }
+      ? {
+          network: props.network,
+          snapshot: props.snapshot,
+          amountRaw: parsed?.ok ? parsed.raw : null,
+        }
       : { network: props.network }),
     balance: balance.balance,
     loading: balance.loading,
@@ -125,6 +139,8 @@ export function RetreatPanel(
 
   async function approve() {
     if (!connected || !supported || step || !canApprove(readiness)) return;
+    const sellRaw = parsed?.ok ? parsed.raw : null;
+    if (snapshot && sellRaw === null) return;
     setExpired(false);
     setError(null);
     const { wallet, account } = connected;
@@ -159,7 +175,7 @@ export function RetreatPanel(
       const order = await sellOrder({
         address: snapshot.address,
         taker: account.address,
-        usd: SELL_USD,
+        amount: (sellRaw ?? 0n).toString(),
       });
       setStep(null);
       if (!order.ok) return setError(order.error);
@@ -169,7 +185,6 @@ export function RetreatPanel(
         !/^\d+$/.test(order.inAmount) ||
         BigInt(order.outAmount) <= 0n ||
         BigInt(order.inAmount) <= 0n ||
-        snapshot.decimals === null ||
         !order.requestId ||
         !order.transaction
       )
@@ -208,8 +223,48 @@ export function RetreatPanel(
       <Text as="p">
         {snapshot === null
           ? t("retreat.testBody", { sol: amount(Number(DEVNET_SWAP_LAMPORTS) / 1e9, 2) })
-          : t("retreat.body", { symbol: snapshot.symbol, usd: usd(SELL_USD) })}
+          : t("retreat.body", { symbol: snapshot.symbol })}
       </Text>
+      {snapshot && snapshot.decimals !== null && !result && (
+        <Stack g="10">
+          <label className="c--field">
+            <span className="c--field_label">
+              {t("sell.amount")}（{snapshot.symbol}）
+            </span>
+            <input
+              className="c--input"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              value={input}
+              disabled={step !== null}
+              aria-invalid={input !== "" && !parsed?.ok}
+              onChange={(e) => edit(e.target.value)}
+            />
+          </label>
+          <Cluster g="10" role="group" aria-label={t("sell.portion")}>
+            {SELL_PORTIONS.map((pc) => (
+              <button
+                key={pc}
+                type="button"
+                className="c--button c--button--sub"
+                disabled={step !== null || held <= 0n}
+                onClick={() => {
+                  const decimals = snapshot.decimals ?? 0;
+                  edit(formatRaw(portionOf(held, pc), decimals));
+                }}
+              >
+                {pc === 100 ? t("sell.all") : `${pc}%`}
+              </button>
+            ))}
+          </Cluster>
+          {input !== "" && parsed && !parsed.ok && (
+            <Text as="p" fz="s" role="alert">
+              {t("buy.err.invalid", { pay: snapshot.symbol, digits: snapshot.decimals })}
+            </Text>
+          )}
+        </Stack>
+      )}
       {test && (
         <Text as="p" fz="s" c="text-2">
           {t("retreat.faucet")}{" "}
@@ -248,33 +303,32 @@ export function RetreatPanel(
           )}
           {expired && <p role="status">{t("trade.expired")}</p>}
           {quote?.outAmount && snapshot && snapshot.decimals !== null && (
-            <div className="c--quote" role="status">
-              <strong>
-                {tokenAmount(quote.inAmount, snapshot.decimals)} {snapshot.symbol}
-              </strong>
-              <p>
-                {t("trade.receiving")} ≈ {tokenAmount(quote.outAmount, 6)} USDC
-              </p>
-            </div>
+            <QuoteModal
+              title={t("sell.reviewTitle")}
+              rows={quoteRows(i18n, {
+                payLabel: t("sell.selling"),
+                pay: { raw: quote.inAmount, decimals: snapshot.decimals, symbol: snapshot.symbol },
+                receive: { raw: quote.outAmount, decimals: 6, symbol: "USDC" },
+                minReceiveRaw: quote.minOutAmount,
+                priceImpactPct: quote.priceImpactPct,
+                slippageBps: quote.slippageBps,
+                impactHigh: isHighImpact(quote.priceImpactPct),
+              })}
+              warning={isHighImpact(quote.priceImpactPct) ? t("buy.impactHigh") : null}
+              confirmLabel={t("trade.confirm")}
+              onConfirm={approve}
+              onCancel={() => setQuote(null)}
+            />
           )}
           <Cluster g="15">
             <button
               className="c--button"
               type="button"
-              disabled={step !== null || !canApprove(readiness)}
+              disabled={step !== null || !canApprove(readiness) || (!test && !parsed?.ok)}
               onClick={approve}
             >
-              {t(test ? "retreat.testApprove" : quote ? "trade.confirm" : "trade.preview")}
+              {t(test ? "retreat.testApprove" : "trade.preview")}
             </button>
-            {quote && (
-              <button
-                className="c--button c--button--sub"
-                type="button"
-                onClick={() => setQuote(null)}
-              >
-                {t("trade.cancel")}
-              </button>
-            )}
           </Cluster>
         </Stack>
       ) : connected ? (

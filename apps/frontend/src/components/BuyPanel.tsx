@@ -13,13 +13,14 @@ import {
   parseBuyAmount,
 } from "../lib/buy.ts";
 import type { AppError } from "../lib/errors.ts";
+import { quoteRows } from "../lib/quoteRows.ts";
 import { canApprove } from "../lib/readiness.ts";
 import { executeReviewedSell, type SellStep } from "../lib/sell.ts";
 import { useQuoteExpiry } from "../lib/useQuoteExpiry.ts";
 import { signTransaction } from "../lib/wallet.ts";
 import { useWallet } from "../wallet/react.tsx";
 import type { BalanceState } from "../wallet/useBalance.ts";
-import { QuoteModal, type QuoteRow } from "./QuoteModal.tsx";
+import { QuoteModal } from "./QuoteModal.tsx";
 import { TradeStatus } from "./TradeStatus.tsx";
 import { WalletPicker } from "./WalletPicker.tsx";
 
@@ -41,7 +42,8 @@ export function BuyPanel({
   snapshot: TokenSnapshot;
   balance: BalanceState;
 }) {
-  const { t, amount: fmt, pct } = useI18n();
+  const i18n = useI18n();
+  const { t, amount: fmt } = i18n;
   const { wallets, connected, supported } = useWallet();
   const [pay, setPay] = useState<BuyPay>("SOL");
   const [input, setInput] = useState("");
@@ -142,31 +144,16 @@ export function BuyPanel({
       (supported && parsed.ok && decimals !== null && (quote !== null || canApprove(readiness))));
   const impactHigh = quote ? isHighImpact(quote.priceImpactPct) : false;
 
-  const quoteRows = (q: Quote, outDecimals: number): QuoteRow[] => {
-    const out = (raw: string) =>
-      `${fmt(toUiAmount(BigInt(raw), outDecimals), 6)} ${snapshot.symbol}`;
-    return [
-      {
-        label: t("buy.paying"),
-        value: `${fmt(toUiAmount(BigInt(q.inAmount), BUY_PAY[pay].decimals), 6)} ${pay}`,
-      },
-      { label: t("buy.receiving"), value: `≈ ${out(q.outAmount)}`, strong: true },
-      {
-        label: t("buy.minReceive"),
-        value:
-          q.minOutAmount && /^\d+$/.test(q.minOutAmount) ? out(q.minOutAmount) : t("buy.unknown"),
-      },
-      {
-        label: t("buy.impact"),
-        value: q.priceImpactPct === null ? t("buy.unknown") : pct(q.priceImpactPct),
-        warn: impactHigh,
-      },
-      {
-        label: t("buy.slippage"),
-        value: q.slippageBps === null ? t("buy.unknown") : pct(q.slippageBps / 100),
-      },
-    ];
-  };
+  const rowsFor = (q: Quote, outDecimals: number) =>
+    quoteRows(i18n, {
+      payLabel: t("buy.paying"),
+      pay: { raw: q.inAmount, decimals: BUY_PAY[pay].decimals, symbol: pay },
+      receive: { raw: q.outAmount, decimals: outDecimals, symbol: snapshot.symbol },
+      minReceiveRaw: q.minOutAmount,
+      priceImpactPct: q.priceImpactPct,
+      slippageBps: q.slippageBps,
+      impactHigh,
+    });
 
   return (
     <Stack g="15" p="25" className="c--retreat" bdrs="30">
@@ -220,7 +207,7 @@ export function BuyPanel({
       {quote && decimals !== null && (
         <QuoteModal
           title={t("buy.reviewTitle")}
-          rows={quoteRows(quote, decimals)}
+          rows={rowsFor(quote, decimals)}
           warning={impactHigh ? t("buy.impactHigh") : null}
           confirmLabel={t("buy.confirm")}
           onConfirm={press}

@@ -1,13 +1,7 @@
 import { Text } from "lism-css/react";
 import { useEffect, useRef } from "react";
 import { useI18n } from "../i18n/react.tsx";
-
-export interface QuoteRow {
-  label: string;
-  value: string;
-  strong?: boolean;
-  warn?: boolean;
-}
+import type { QuoteRow } from "../lib/quoteRows.ts";
 
 /**
  * 署名の前の確認画面。狭いサイドパネルでは数字が折り返して読めないので、画面の中央に出す。

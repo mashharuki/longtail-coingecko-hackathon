@@ -1,14 +1,19 @@
 import { fromBase64, toBase64 } from "./base64.ts";
 import type { AppError } from "./errors.ts";
 
-/** 少額だけ売る。上限はサーバー側にもある（MAX_SELL_USD）。 */
-export const SELL_USD = 3;
+/** 売る数量を、持っている数量の何 % にするか（ボタン）。100 は端数を残さず全部。 */
+export const SELL_PORTIONS = [25, 50, 100] as const;
+
+export function portionOf(held: bigint, percent: number): bigint {
+  return percent >= 100 ? held : (held * BigInt(percent)) / 100n;
+}
 
 export interface SellDeps {
   order(input: {
     address: string;
     taker: string;
-    usd: number;
+    /** 売る数量（最小単位の整数の文字列） */
+    amount: string;
   }): Promise<
     { ok: true; requestId: string; transaction: string } | { ok: false; error: AppError }
   >;
@@ -31,7 +36,7 @@ export type SellResult =
 /** 注文 → ウォレットで署名 → 実行。進行は onStep で知らせる。 */
 export async function runSell(
   deps: SellDeps,
-  input: { address: string; taker: string; usd: number },
+  input: { address: string; taker: string; amount: string },
   onStep: (step: SellStep) => void,
 ): Promise<SellResult> {
   onStep("ordering");

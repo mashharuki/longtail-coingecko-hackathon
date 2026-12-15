@@ -1,3 +1,4 @@
+import { parseDecimal } from "./amount.ts";
 import type { Balance } from "./balance.ts";
 import { MAINNET_MIN_LAMPORTS, type Readiness } from "./readiness.ts";
 
@@ -18,19 +19,11 @@ type ParsedAmount =
   | { ok: true; text: string; raw: bigint }
   | { ok: false; reason: "empty" | "invalid" | "tooLarge" };
 
-/** 入力欄の文字を、サーバーに渡す 10 進の文字列と最小単位の整数にする。number は通さない。 */
+/** 入力欄の文字を、サーバーに渡す 10 進の文字列と最小単位の整数にする。上限も見る。 */
 export function parseBuyAmount(input: string, pay: BuyPay): ParsedAmount {
-  const text = input.trim();
-  if (text === "") return { ok: false, reason: "empty" };
-  const { decimals, maxRaw } = BUY_PAY[pay];
-  const m = text.match(/^(\d{1,10})(?:\.(\d{1,9}))?$/);
-  if (!m || (m[2]?.length ?? 0) > decimals) return { ok: false, reason: "invalid" };
-  const raw =
-    BigInt(m[1] ?? "0") * 10n ** BigInt(decimals) +
-    BigInt((m[2] ?? "").padEnd(decimals, "0") || "0");
-  if (raw <= 0n) return { ok: false, reason: "invalid" };
-  if (raw > maxRaw) return { ok: false, reason: "tooLarge" };
-  return { ok: true, text, raw };
+  const parsed = parseDecimal(input, BUY_PAY[pay].decimals);
+  if (!parsed.ok) return parsed;
+  return parsed.raw > BUY_PAY[pay].maxRaw ? { ok: false, reason: "tooLarge" } : parsed;
 }
 
 /**

@@ -77,7 +77,8 @@ async function placeOrder<T extends object>(
   }
 }
 
-export const sellOrder = (body: { address: string; taker: string; usd: number }) =>
+/** amount は売る数量（最小単位の整数の文字列） */
+export const sellOrder = (body: { address: string; taker: string; amount: string }) =>
   placeOrder(() => client.POST("/sell/order", { body }));
 
 export async function sellExecute(input: { signedTransaction: string; requestId: string }) {
