@@ -2,6 +2,7 @@ import { z } from "zod";
 
 const BASE_URL = "https://api.jup.ag/swap/v2";
 export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+export const SOL_MINT = "So11111111111111111111111111111111111111112";
 
 export class JupiterError extends Error {
   readonly status: number;
@@ -15,6 +16,11 @@ const orderSchema = z.object({
   requestId: z.string(),
   transaction: z.string().nullable(),
   outAmount: z.string().nullish(),
+  /** 最小受取量（スリッページ込み） */
+  otherAmountThreshold: z.string().nullish(),
+  /** 価格への影響。パーセント表記（-0.1 は -0.1%） */
+  priceImpact: z.number().nullish(),
+  slippageBps: z.number().nullish(),
   error: z.string().nullish(),
 });
 const executeSchema = z.object({
@@ -29,8 +35,13 @@ type Order = z.infer<typeof orderSchema> & { transaction: string };
 type ExecuteResult = z.infer<typeof executeSchema>;
 
 export interface JupiterClient {
-  /** トークンを USDC に替える取引を作る。署名はユーザーのウォレットが行う。 */
-  order(p: { inputMint: string; amount: bigint; taker: string }): Promise<Order>;
+  /** トークンを替える取引を作る（出力は既定で USDC）。署名はユーザーのウォレットが行う。 */
+  order(p: {
+    inputMint: string;
+    outputMint?: string;
+    amount: bigint;
+    taker: string;
+  }): Promise<Order>;
   execute(p: { signedTransaction: string; requestId: string }): Promise<ExecuteResult>;
 }
 
@@ -57,10 +68,10 @@ export function createJupiterClient({
   }
 
   return {
-    async order({ inputMint, amount, taker }) {
+    async order({ inputMint, outputMint = USDC_MINT, amount, taker }) {
       const q = new URLSearchParams({
         inputMint,
-        outputMint: USDC_MINT,
+        outputMint,
         amount: amount.toString(),
         taker,
       });

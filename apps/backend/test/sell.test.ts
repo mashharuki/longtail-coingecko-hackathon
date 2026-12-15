@@ -176,3 +176,89 @@ describe("createJupiterClient", () => {
     });
   });
 });
+
+describe("POST /buy/order", () => {
+  const body = { address: TOKEN, taker: TAKER, payWith: "SOL", amount: "0.05" };
+
+  it("SOL を支払う取引を作り、見積もりの項目を返す", async () => {
+    const order = vi.fn(async () => ({
+      requestId: "req-2",
+      transaction: "dHg=",
+      outAmount: "12345",
+      otherAmountThreshold: "12000",
+      priceImpact: -0.3,
+      slippageBps: 50,
+    }));
+    const app = createApp({ client: cg, jupiter: fakeJupiter({ order }) });
+    const res = await post(app, "/buy/order", body);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      requestId: "req-2",
+      transaction: "dHg=",
+      inAmount: "50000000",
+      outAmount: "12345",
+      minOutAmount: "12000",
+      priceImpactPct: -0.3,
+      slippageBps: 50,
+    });
+    expect(order).toHaveBeenCalledWith({
+      inputMint: "So11111111111111111111111111111111111111112",
+      outputMint: TOKEN,
+      amount: 50_000_000n,
+      taker: TAKER,
+    });
+  });
+
+  it("USDC は 6 桁で最小単位にする", async () => {
+    const order = vi.fn(fakeJupiter().order);
+    const app = createApp({ client: cg, jupiter: fakeJupiter({ order }) });
+    const res = await post(app, "/buy/order", { ...body, payWith: "USDC", amount: "2.5" });
+    expect(res.status).toBe(200);
+    expect(order).toHaveBeenCalledWith(
+      expect.objectContaining({ inputMint: USDC_MINT, amount: 2_500_000n }),
+    );
+  });
+
+  it.each([
+    ["SOL", "0.51"],
+    ["USDC", "25.01"],
+  ])("上限を超える額（%s %s）は 400 で、Jupiter を呼ばない", async (payWith, amount) => {
+    const order = vi.fn();
+    const app = createApp({ client: cg, jupiter: fakeJupiter({ order }) });
+    const res = await post(app, "/buy/order", { ...body, payWith, amount });
+    expect(res.status).toBe(400);
+    expect(order).not.toHaveBeenCalled();
+  });
+
+  it.each(["0", "0.0000000001", "-1", "1e3", "abc"])(
+    "不正な額 %s は Jupiter を呼ばない",
+    async (amount) => {
+      const order = vi.fn();
+      const app = createApp({ client: cg, jupiter: fakeJupiter({ order }) });
+      const res = await post(app, "/buy/order", { ...body, amount });
+      expect(res.status).toBeGreaterThanOrEqual(400);
+      expect(res.status).toBeLessThan(500);
+      expect(order).not.toHaveBeenCalled();
+    },
+  );
+
+  it("支払うトークン自身は買えない", async () => {
+    const order = vi.fn();
+    const app = createApp({ client: cg, jupiter: fakeJupiter({ order }) });
+    const res = await post(app, "/buy/order", { ...body, payWith: "USDC", address: USDC_MINT });
+    expect(res.status).toBe(422);
+    expect(order).not.toHaveBeenCalled();
+  });
+
+  it("キー未設定なら 500", async () => {
+    const res = await post(createApp({ client: cg }), "/buy/order", body);
+    expect(res.status).toBe(500);
+  });
+
+  it("/health は売買が使えるかを返す", async () => {
+    const on = await createApp({ client: cg, jupiter: fakeJupiter() }).request("/health");
+    expect(await on.json()).toEqual({ ok: true, swap: true });
+    const off = await createApp({ client: cg }).request("/health");
+    expect(await off.json()).toEqual({ ok: true, swap: false });
+  });
+});

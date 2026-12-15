@@ -77,6 +77,39 @@ export const sellOrderResponseSchema = z.object({
   outAmount: z.string().nullable().openapi({ description: "受け取る USDC（最小単位）" }),
 });
 
+/** 買いも少額だけ。サーバー側で必ず上限をかける（フロントの値は信用しない） */
+export const BUY_PAY_ASSETS = {
+  SOL: { decimals: 9, max: 500_000_000n },
+  USDC: { decimals: 6, max: 25_000_000n },
+} as const;
+
+export const buyOrderBodySchema = z.object({
+  address: solanaAddress.openapi({ description: "買うトークンのアドレス" }),
+  taker: solanaAddress.openapi({ description: "署名するウォレットのアドレス" }),
+  payWith: z.enum(["SOL", "USDC"]).openapi({ description: "支払うトークン" }),
+  amount: z
+    .string()
+    .regex(/^\d{1,10}(\.\d{1,9})?$/)
+    .openapi({ description: "支払う数量（10 進数の文字列。例: 0.05）" }),
+});
+
+export const buyOrderResponseSchema = z.object({
+  requestId: z.string(),
+  /** 署名前の取引（base64）。ウォレットで署名して /sell/execute に渡す */
+  transaction: z.string(),
+  inAmount: z.string().openapi({ description: "支払う数量（最小単位）" }),
+  outAmount: z.string().openapi({ description: "受け取る見込みの数量（最小単位）" }),
+  minOutAmount: z
+    .string()
+    .nullable()
+    .openapi({ description: "スリッページを見込んだ最小の受取数量（最小単位）" }),
+  priceImpactPct: z
+    .number()
+    .nullable()
+    .openapi({ description: "価格への影響（パーセント。-0.1 は -0.1%）" }),
+  slippageBps: z.number().nullable().openapi({ description: "許容スリッページ（bps）" }),
+});
+
 export const sellExecuteBodySchema = z.object({
   signedTransaction: z.string().min(1).max(8192),
   requestId: z.string().min(1).max(128),

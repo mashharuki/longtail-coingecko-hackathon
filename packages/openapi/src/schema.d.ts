@@ -154,6 +154,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/buy/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** SOL または USDC でトークンを買う取引を作る（署名前）。実行は /sell/execute を使う */
+        post: operations["buyOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sell/execute": {
         parameters: {
             query?: never;
@@ -292,6 +309,8 @@ export interface operations {
                     "application/json": {
                         /** @enum {boolean} */
                         ok: true;
+                        /** @description 売買（Jupiter）が使えるか。キー未設定の fixture モードでは false */
+                        swap: boolean;
                     };
                 };
             };
@@ -786,6 +805,110 @@ export interface operations {
                 };
             };
             /** @description 数量を計算できない、またはルートが無い */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description 呼び出しが多すぎる */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description サーバー設定の不備 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description 上流の失敗 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    buyOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description 買うトークンのアドレス */
+                    address: string;
+                    /** @description 署名するウォレットのアドレス */
+                    taker: string;
+                    /**
+                     * @description 支払うトークン
+                     * @enum {string}
+                     */
+                    payWith: "SOL" | "USDC";
+                    /** @description 支払う数量（10 進数の文字列。例: 0.05） */
+                    amount: string;
+                };
+            };
+        };
+        responses: {
+            /** @description 署名前の取引と見積もり */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        requestId: string;
+                        transaction: string;
+                        /** @description 支払う数量（最小単位） */
+                        inAmount: string;
+                        /** @description 受け取る見込みの数量（最小単位） */
+                        outAmount: string;
+                        /** @description スリッページを見込んだ最小の受取数量（最小単位） */
+                        minOutAmount: string | null;
+                        /** @description 価格への影響（パーセント。-0.1 は -0.1%） */
+                        priceImpactPct: number | null;
+                        /** @description 許容スリッページ（bps） */
+                        slippageBps: number | null;
+                    };
+                };
+            };
+            /** @description 金額が上限を超えている */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description ルートが無い、または残高が足りない */
             422: {
                 headers: {
                     [name: string]: unknown;

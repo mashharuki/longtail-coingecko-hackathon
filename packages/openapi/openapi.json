@@ -465,10 +465,15 @@
                       "enum": [
                         true
                       ]
+                    },
+                    "swap": {
+                      "type": "boolean",
+                      "description": "売買（Jupiter）が使えるか。キー未設定の fixture モードでは false"
                     }
                   },
                   "required": [
-                    "ok"
+                    "ok",
+                    "swap"
                   ]
                 }
               }
@@ -1558,6 +1563,201 @@
           },
           "422": {
             "description": "数量を計算できない、またはルートが無い",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "呼び出しが多すぎる",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバー設定の不備",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "上流の失敗",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/buy/order": {
+      "post": {
+        "operationId": "buyOrder",
+        "summary": "SOL または USDC でトークンを買う取引を作る（署名前）。実行は /sell/execute を使う",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
+                    "description": "買うトークンのアドレス"
+                  },
+                  "taker": {
+                    "type": "string",
+                    "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
+                    "description": "署名するウォレットのアドレス"
+                  },
+                  "payWith": {
+                    "type": "string",
+                    "enum": [
+                      "SOL",
+                      "USDC"
+                    ],
+                    "description": "支払うトークン"
+                  },
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^\\d{1,10}(\\.\\d{1,9})?$",
+                    "description": "支払う数量（10 進数の文字列。例: 0.05）"
+                  }
+                },
+                "required": [
+                  "address",
+                  "taker",
+                  "payWith",
+                  "amount"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "署名前の取引と見積もり",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "transaction": {
+                      "type": "string"
+                    },
+                    "inAmount": {
+                      "type": "string",
+                      "description": "支払う数量（最小単位）"
+                    },
+                    "outAmount": {
+                      "type": "string",
+                      "description": "受け取る見込みの数量（最小単位）"
+                    },
+                    "minOutAmount": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "スリッページを見込んだ最小の受取数量（最小単位）"
+                    },
+                    "priceImpactPct": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "価格への影響（パーセント。-0.1 は -0.1%）"
+                    },
+                    "slippageBps": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "許容スリッページ（bps）"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "transaction",
+                    "inAmount",
+                    "outAmount",
+                    "minOutAmount",
+                    "priceImpactPct",
+                    "slippageBps"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "金額が上限を超えている",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ルートが無い、または残高が足りない",
             "content": {
               "application/json": {
                 "schema": {

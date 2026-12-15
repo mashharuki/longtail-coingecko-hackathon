@@ -10,12 +10,15 @@ import { cors } from "hono/cors";
 import { z } from "zod";
 import { type CoinGeckoClient, CoinGeckoError } from "./coingecko-client.ts";
 import { isAllowedOrigin } from "./cors.ts";
-import { type JupiterClient, JupiterError, USDC_MINT } from "./jupiter-client.ts";
+import { type JupiterClient, JupiterError, SOL_MINT, USDC_MINT } from "./jupiter-client.ts";
 import type { PushApi } from "./push.ts";
 import type { ReplayDialogue } from "./replay-dialogue.ts";
 import { type RpcClient, RpcError } from "./rpc-client.ts";
 import {
   ATTRIBUTION,
+  BUY_PAY_ASSETS,
+  buyOrderBodySchema,
+  buyOrderResponseSchema,
   type CharacterReport,
   characterReportSchema,
   errorSchema,
@@ -124,7 +127,19 @@ const healthRoute = createRoute({
   path: "/health",
   operationId: "health",
   summary: "死活確認",
-  responses: { 200: { description: "OK", content: json(z.object({ ok: z.literal(true) })) } },
+  responses: {
+    200: {
+      description: "OK",
+      content: json(
+        z.object({
+          ok: z.literal(true),
+          swap: z.boolean().openapi({
+            description: "売買（Jupiter）が使えるか。キー未設定の fixture モードでは false",
+          }),
+        }),
+      ),
+    },
+  },
 });
 
 const balanceRoute = createRoute({
@@ -156,6 +171,29 @@ const sellOrderRoute = createRoute({
     502: { description: "上流の失敗", content: errorBody },
   },
 });
+
+const buyOrderRoute = createRoute({
+  method: "post",
+  path: "/buy/order",
+  operationId: "buyOrder",
+  summary: "SOL または USDC でトークンを買う取引を作る（署名前）。実行は /sell/execute を使う",
+  request: { body: { required: true, content: json(buyOrderBodySchema) } },
+  responses: {
+    200: { description: "署名前の取引と見積もり", content: json(buyOrderResponseSchema) },
+    400: { description: "金額が上限を超えている", content: errorBody },
+    422: { description: "ルートが無い、または残高が足りない", content: errorBody },
+    429: { description: "呼び出しが多すぎる", content: errorBody },
+    500: { description: "サーバー設定の不備", content: errorBody },
+    502: { description: "上流の失敗", content: errorBody },
+  },
+});
+
+/** "0.05" → 最小単位の整数。桁が多すぎるときは null。 */
+function parseRawAmount(text: string, decimals: number): bigint | null {
+  const [whole = "", fraction = ""] = text.split(".");
+  if (fraction.length > decimals) return null;
+  return BigInt(whole) * 10n ** BigInt(decimals) + BigInt(fraction.padEnd(decimals, "0") || "0");
+}
 
 const sellExecuteRoute = createRoute({
   method: "post",
@@ -223,7 +261,7 @@ export function createApp({
     return c.json({ error: "unexpected upstream data" }, 502);
   });
 
-  app.openapi(healthRoute, (c) => c.json({ ok: true as const }, 200));
+  app.openapi(healthRoute, (c) => c.json({ ok: true as const, swap: jupiter !== null }, 200));
 
   app.openapi(scoutRoute, async (c) => {
     if (!client) return c.json({ error: "COINGECKO_API_KEY is not set" }, 500);
@@ -299,6 +337,36 @@ export function createApp({
         transaction: order.transaction,
         inAmount: amount.toString(),
         outAmount: order.outAmount ?? null,
+      },
+      200,
+    );
+  });
+
+  app.openapi(buyOrderRoute, async (c) => {
+    if (!jupiter) return c.json({ error: "JUPITER_API_KEY is not set" }, 500);
+    const { address, taker, payWith, amount: text } = c.req.valid("json");
+    const pay = BUY_PAY_ASSETS[payWith];
+    const payMint = payWith === "SOL" ? SOL_MINT : USDC_MINT;
+    if (address === payMint) return c.json({ error: "cannot buy the token you pay with" }, 422);
+    const amount = parseRawAmount(text, pay.decimals);
+    if (amount === null || amount <= 0n) return c.json({ error: "invalid amount" }, 400);
+    if (amount > pay.max) return c.json({ error: "amount exceeds the limit" }, 400);
+    const order = await jupiter.order({
+      inputMint: payMint,
+      outputMint: address,
+      amount,
+      taker,
+    });
+    if (!order.outAmount) return c.json({ error: "no swap route for this token" }, 422);
+    return c.json(
+      {
+        requestId: order.requestId,
+        transaction: order.transaction,
+        inAmount: amount.toString(),
+        outAmount: order.outAmount,
+        minOutAmount: order.otherAmountThreshold ?? null,
+        priceImpactPct: order.priceImpact ?? null,
+        slippageBps: order.slippageBps ?? null,
       },
       200,
     );
