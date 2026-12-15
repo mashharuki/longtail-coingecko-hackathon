@@ -771,8 +771,10 @@ export interface operations {
                     address: string;
                     /** @description 署名するウォレットのアドレス */
                     taker: string;
-                    /** @description 売る額（USD 換算） */
-                    usd: number;
+                    /** @description 売る額（USD 換算、上限あり）。amount とどちらか一方 */
+                    usd?: number;
+                    /** @description 売る数量（最小単位の整数の文字列）。usd とどちらか一方。持っている数量を超えると Jupiter が残高不足で断る */
+                    amount?: string;
                 };
             };
         };
@@ -790,6 +792,23 @@ export interface operations {
                         inAmount: string;
                         /** @description 受け取る USDC（最小単位） */
                         outAmount: string | null;
+                        /** @description スリッページを見込んだ最小の受取数量（最小単位） */
+                        minOutAmount: string | null;
+                        /** @description 価格への影響（パーセント。-0.1 は -0.1%） */
+                        priceImpactPct: number | null;
+                        /** @description 許容スリッページ（bps） */
+                        slippageBps: number | null;
+                    };
+                };
+            };
+            /** @description usd と amount の指定が正しくない */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
                     };
                 };
             };

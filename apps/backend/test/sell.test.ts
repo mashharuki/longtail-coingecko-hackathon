@@ -262,3 +262,52 @@ describe("POST /buy/order", () => {
     expect(await off.json()).toEqual({ ok: true, swap: false });
   });
 });
+
+describe("POST /sell/order（数量を指定）", () => {
+  it("amount で売る。CoinGecko は呼ばず、見積もりの項目を返す", async () => {
+    const fetchBundle = vi.fn();
+    const order = vi.fn(async () => ({
+      requestId: "r",
+      transaction: "dHg=",
+      outAmount: "900",
+      otherAmountThreshold: "890",
+      priceImpact: -0.2,
+      slippageBps: 100,
+    }));
+    const app = createApp({
+      client: { resolveAddress: async () => TOKEN, fetchBundle },
+      jupiter: fakeJupiter({ order }),
+    });
+    const res = await post(app, "/sell/order", {
+      address: TOKEN,
+      taker: TAKER,
+      amount: "65847600",
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      inAmount: "65847600",
+      outAmount: "900",
+      minOutAmount: "890",
+      priceImpactPct: -0.2,
+      slippageBps: 100,
+    });
+    expect(order).toHaveBeenCalledWith({ inputMint: TOKEN, amount: 65_847_600n, taker: TAKER });
+    expect(fetchBundle).not.toHaveBeenCalled();
+  });
+
+  it("amount と usd の両方、どちらも無し、0 や小数は Jupiter を呼ばない", async () => {
+    const order = vi.fn();
+    const app = createApp({ client: cg, jupiter: fakeJupiter({ order }) });
+    const base = { address: TOKEN, taker: TAKER };
+    for (const body of [
+      { ...base, amount: "100", usd: 1 },
+      base,
+      { ...base, amount: "0" },
+      { ...base, amount: "1.5" },
+      { ...base, amount: "-5" },
+    ]) {
+      expect((await post(app, "/sell/order", body)).status, JSON.stringify(body)).toBe(400);
+    }
+    expect(order).not.toHaveBeenCalled();
+  });
+});

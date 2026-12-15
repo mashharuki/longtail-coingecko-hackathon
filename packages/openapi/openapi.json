@@ -1495,13 +1495,17 @@
                     "type": "number",
                     "exclusiveMinimum": 0,
                     "maximum": 10,
-                    "description": "売る額（USD 換算）"
+                    "description": "売る額（USD 換算、上限あり）。amount とどちらか一方"
+                  },
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,29}$",
+                    "description": "売る数量（最小単位の整数の文字列）。usd とどちらか一方。持っている数量を超えると Jupiter が残高不足で断る"
                   }
                 },
                 "required": [
                   "address",
-                  "taker",
-                  "usd"
+                  "taker"
                 ]
               }
             }
@@ -1531,13 +1535,55 @@
                         "null"
                       ],
                       "description": "受け取る USDC（最小単位）"
+                    },
+                    "minOutAmount": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "スリッページを見込んだ最小の受取数量（最小単位）"
+                    },
+                    "priceImpactPct": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "価格への影響（パーセント。-0.1 は -0.1%）"
+                    },
+                    "slippageBps": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "許容スリッページ（bps）"
                     }
                   },
                   "required": [
                     "requestId",
                     "transaction",
                     "inAmount",
-                    "outAmount"
+                    "outAmount",
+                    "minOutAmount",
+                    "priceImpactPct",
+                    "slippageBps"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "usd と amount の指定が正しくない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
                   ]
                 }
               }

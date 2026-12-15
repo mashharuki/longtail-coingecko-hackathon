@@ -66,8 +66,34 @@ export const walletBalanceResponseSchema = z.object({
 export const sellOrderBodySchema = z.object({
   address: solanaAddress.openapi({ description: "売るトークンのアドレス" }),
   taker: solanaAddress.openapi({ description: "署名するウォレットのアドレス" }),
-  usd: z.number().positive().max(MAX_SELL_USD).openapi({ description: "売る額（USD 換算）" }),
+  usd: z
+    .number()
+    .positive()
+    .max(MAX_SELL_USD)
+    .optional()
+    .openapi({ description: "売る額（USD 換算、上限あり）。amount とどちらか一方" }),
+  amount: z
+    .string()
+    .regex(/^[1-9]\d{0,29}$/)
+    .optional()
+    .openapi({
+      description:
+        "売る数量（最小単位の整数の文字列）。usd とどちらか一方。持っている数量を超えると Jupiter が残高不足で断る",
+    }),
 });
+
+/** 署名前に見せる見積もりの項目（買い・売り共通） */
+const quoteFields = {
+  minOutAmount: z
+    .string()
+    .nullable()
+    .openapi({ description: "スリッページを見込んだ最小の受取数量（最小単位）" }),
+  priceImpactPct: z
+    .number()
+    .nullable()
+    .openapi({ description: "価格への影響（パーセント。-0.1 は -0.1%）" }),
+  slippageBps: z.number().nullable().openapi({ description: "許容スリッページ（bps）" }),
+};
 
 export const sellOrderResponseSchema = z.object({
   requestId: z.string(),
@@ -75,6 +101,7 @@ export const sellOrderResponseSchema = z.object({
   transaction: z.string(),
   inAmount: z.string().openapi({ description: "売る数量（最小単位）" }),
   outAmount: z.string().nullable().openapi({ description: "受け取る USDC（最小単位）" }),
+  ...quoteFields,
 });
 
 /** 買いも少額だけ。サーバー側で必ず上限をかける（フロントの値は信用しない） */
@@ -99,15 +126,7 @@ export const buyOrderResponseSchema = z.object({
   transaction: z.string(),
   inAmount: z.string().openapi({ description: "支払う数量（最小単位）" }),
   outAmount: z.string().openapi({ description: "受け取る見込みの数量（最小単位）" }),
-  minOutAmount: z
-    .string()
-    .nullable()
-    .openapi({ description: "スリッページを見込んだ最小の受取数量（最小単位）" }),
-  priceImpactPct: z
-    .number()
-    .nullable()
-    .openapi({ description: "価格への影響（パーセント。-0.1 は -0.1%）" }),
-  slippageBps: z.number().nullable().openapi({ description: "許容スリッページ（bps）" }),
+  ...quoteFields,
 });
 
 export const sellExecuteBodySchema = z.object({

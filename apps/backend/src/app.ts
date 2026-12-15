@@ -164,6 +164,7 @@ const sellOrderRoute = createRoute({
   request: { body: { required: true, content: json(sellOrderBodySchema) } },
   responses: {
     200: { description: "署名前の取引", content: json(sellOrderResponseSchema) },
+    400: { description: "usd と amount の指定が正しくない", content: errorBody },
     404: { description: "銘柄が見つからない", content: errorBody },
     422: { description: "数量を計算できない、またはルートが無い", content: errorBody },
     429: { description: "呼び出しが多すぎる", content: errorBody },
@@ -324,11 +325,18 @@ export function createApp({
   });
 
   app.openapi(sellOrderRoute, async (c) => {
-    if (!client || !jupiter) return c.json({ error: "API keys are not set" }, 500);
-    const { address, taker, usd } = c.req.valid("json");
+    if (!jupiter) return c.json({ error: "JUPITER_API_KEY is not set" }, 500);
+    const { address, taker, usd, amount: rawAmount } = c.req.valid("json");
     if (address === USDC_MINT) return c.json({ error: "USDC cannot be sold" }, 422);
-    const snapshot = toSnapshot(await client.fetchBundle(address));
-    const amount = sellAmountRaw(snapshot, usd);
+    if ((usd === undefined) === (rawAmount === undefined))
+      return c.json({ error: "give either usd or amount" }, 400);
+    let amount: bigint | null;
+    if (rawAmount !== undefined) amount = BigInt(rawAmount);
+    else {
+      // 額（USD）で売るときだけ、価格と小数桁を CoinGecko から取る
+      if (!client || usd === undefined) return c.json({ error: "API keys are not set" }, 500);
+      amount = sellAmountRaw(toSnapshot(await client.fetchBundle(address)), usd);
+    }
     if (amount === null) return c.json({ error: "cannot compute the sell amount" }, 422);
     const order = await jupiter.order({ inputMint: address, amount, taker });
     return c.json(
@@ -337,6 +345,9 @@ export function createApp({
         transaction: order.transaction,
         inAmount: amount.toString(),
         outAmount: order.outAmount ?? null,
+        minOutAmount: order.otherAmountThreshold ?? null,
+        priceImpactPct: order.priceImpact ?? null,
+        slippageBps: order.slippageBps ?? null,
       },
       200,
     );
