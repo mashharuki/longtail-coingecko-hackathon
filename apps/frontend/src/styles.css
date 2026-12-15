@@ -913,3 +913,192 @@
     }
   }
 }
+
+@layer lism-custom {
+  .c--bond,
+  .c--after {
+    position: relative;
+    background: linear-gradient(120deg, var(--base), var(--base-2));
+    border: 2px solid var(--base);
+    box-shadow: var(--bxsh--20);
+    border-radius: var(--bdrs--30);
+    color: var(--text);
+  }
+  .c--bond {
+    margin-bottom: var(--s15);
+    z-index: 1;
+  }
+  .c--bond summary {
+    list-style: none;
+    padding: var(--s15) var(--s20);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: var(--s15);
+    cursor: pointer;
+    font-size: var(--fz--s);
+  }
+  .c--bond summary::-webkit-details-marker {
+    display: none;
+  }
+  .c--bond_icon {
+    display: grid;
+    grid-row: span 2;
+    place-items: center;
+    background: var(--brand);
+    color: var(--base);
+    border-radius: 50%;
+    width: 2em;
+    aspect-ratio: 1;
+    font-size: var(--fz--l);
+  }
+  .c--bond_level {
+    grid-row: span 2;
+    display: grid;
+    gap: var(--s5);
+    min-width: 0;
+  }
+  .c--bond_level progress {
+    width: 100%;
+    height: 0.65rem;
+    appearance: none;
+    background: var(--lavender);
+    border: none;
+    border-radius: var(--bdrs--99);
+    overflow: hidden;
+  }
+  .c--bond_level progress::-webkit-progress-bar {
+    background: var(--lavender);
+  }
+  .c--bond_level progress::-webkit-progress-value {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--brand) 55%, var(--base)),
+      var(--brand)
+    );
+    border-radius: var(--bdrs--99);
+    transition: width 0.45s;
+  }
+  .c--bond_level progress::-moz-progress-bar {
+    background: var(--brand);
+  }
+  .c--bond_link,
+  .c--bond_points {
+    text-align: end;
+    font-size: var(--fz--xs);
+  }
+  .c--bond_link,
+  .c--after strong,
+  .c--bond_points b,
+  .c--unlock b {
+    color: var(--brand);
+  }
+  .c--bond_link::after {
+    content: " ▾";
+  }
+  .c--bond[open] .c--bond_link::after {
+    content: " ▴";
+  }
+  .c--keepsakes {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--s5);
+  }
+  .c--keepsakes button {
+    font: inherit;
+    font-size: var(--fz--s);
+    padding: var(--s5);
+    color: var(--brand);
+    background: var(--base);
+    border: 1px solid var(--divider);
+    border-radius: var(--bdrs--20);
+    cursor: pointer;
+  }
+  .c--keepsakes button span {
+    display: block;
+  }
+  .c--keepsakes button:disabled {
+    color: var(--text-2);
+    cursor: default;
+    background: transparent;
+  }
+  .c--keepsakes button[aria-pressed="true"] {
+    background: var(--brand);
+    color: var(--base);
+  }
+  .c--memory {
+    display: grid;
+    grid-template-columns: 34% 1fr;
+    gap: var(--s10);
+    align-items: center;
+    background: linear-gradient(140deg, var(--lavender), var(--base));
+    border-radius: var(--bdrs--20);
+    padding-right: var(--s15);
+    overflow: hidden;
+  }
+  .c--memory_face {
+    align-self: end;
+    overflow: hidden;
+  }
+  .c--memory_face .c--idol {
+    width: 120%;
+    margin: 0 -10% -28%;
+  }
+  .c--memory p,
+  .c--unlock p {
+    font-size: var(--fz--s);
+    line-height: 1.7;
+  }
+  .c--memory > div + div {
+    padding-block: var(--s15);
+  }
+  .c--after {
+    padding: var(--s20);
+  }
+  .c--unlock,
+  .c--albumLine {
+    background: var(--base);
+    border-radius: var(--bdrs--20);
+    padding: var(--s15);
+  }
+  .c--bond_pop {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .c--bond_pop {
+      display: block;
+      position: absolute;
+      inset: 0 0 auto;
+      pointer-events: none;
+      color: var(--brand);
+      text-align: center;
+      font-size: var(--fz--xl);
+      animation: bondFloat 1.9s ease-out both;
+    }
+    .c--unlock {
+      animation: riseIn 0.5s ease-out;
+    }
+    @keyframes bondFloat {
+      0% {
+        opacity: 0;
+        transform: translateY(50%);
+      }
+      25% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-100%) scale(1.2);
+      }
+    }
+  }
+  @media (max-width: 30rem) {
+    .c--bond summary {
+      padding: var(--s10);
+      column-gap: var(--s10);
+    }
+    .c--bond_icon {
+      font-size: var(--fz--s);
+    }
+  }
+}

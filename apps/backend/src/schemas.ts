@@ -148,6 +148,14 @@ export const replayDialogueBodySchema = z.strictObject({
   traits: corePersonality.shape.traits,
   choice: replayChoice,
   previousChoice: replayChoice.nullable(),
+  relationship: z
+    .strictObject({
+      affection: z.number().int().min(0).max(100),
+      memories: z.number().int().nonnegative(),
+      lastGesture: z.enum(["tea", "stars"]).nullable(),
+      lastResult: z.enum(["profit", "protected", "loss"]).nullable(),
+    })
+    .optional(),
 });
 export type ReplayDialogueBody = z.infer<typeof replayDialogueBodySchema>;
 

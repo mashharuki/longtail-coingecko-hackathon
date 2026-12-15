@@ -13,6 +13,9 @@ export const REPLAY_DECISION_USD = 86;
 const END_VALUE = { decline: 60, recovery: 112 };
 const SOLD_SHARE = { wait: 0, half: 0.5, exit: 1 };
 
+export const gestures = ["tea", "stars"] as const;
+export type Gesture = (typeof gestures)[number];
+
 export const replayRecordSchema = z.object({
   finishedAt: z.iso.datetime(),
   choice: z.enum(REPLAY_CHOICES),
@@ -20,6 +23,8 @@ export const replayRecordSchema = z.object({
   cashUsd: z.number().nonnegative(),
   holdingsUsd: z.number().nonnegative(),
   pnlUsd: z.number(),
+  gesture: z.enum(gestures).optional(),
+  line: z.string().max(400).optional(),
 });
 
 export type ReplayRecord = z.infer<typeof replayRecordSchema>;

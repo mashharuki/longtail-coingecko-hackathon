@@ -654,6 +654,14 @@ export interface operations {
                     choice: "wait" | "half" | "exit";
                     /** @enum {string|null} */
                     previousChoice: "wait" | "half" | "exit" | null;
+                    relationship?: {
+                        affection: number;
+                        memories: number;
+                        /** @enum {string|null} */
+                        lastGesture: "tea" | "stars" | null;
+                        /** @enum {string|null} */
+                        lastResult: "profit" | "protected" | "loss" | null;
+                    };
                 };
             };
         };

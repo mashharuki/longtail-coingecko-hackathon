@@ -12,6 +12,7 @@ const scene = {
   traits: { shy: 0.8, selfish: 0.2, moody: 0.4, newborn: 0.1, popular: 0.3 },
   choice: "half",
   previousChoice: "wait",
+  relationship: { affection: 23, memories: 1, lastGesture: "stars", lastResult: "loss" },
 } as const;
 
 function post(app: ReturnType<typeof createApp>, body: unknown) {
@@ -57,6 +58,7 @@ describe("replay dialogue", () => {
                 traits: scene.traits,
                 playerCurrentChoice: scene.choice,
                 playerPreviousChoice: scene.previousChoice,
+                relationship: scene.relationship,
               }),
             },
           ],
@@ -65,6 +67,18 @@ describe("replay dialogue", () => {
       inferenceConfig: { maxTokens: 180 },
     });
     expect(command.input.toolConfig).toBeUndefined();
+  });
+
+  it("limits the relationship to practice metadata and accepts older clients", async () => {
+    const dialogue = vi.fn(async () => "ok");
+    const app = createApp({ client: null, replayDialogue: dialogue });
+    for (const extra of [{ affection: 101 }, { wallet: "secret" }, { lastGesture: "text" }]) {
+      expect(
+        (await post(app, { ...scene, relationship: { ...scene.relationship, ...extra } })).status,
+      ).toBe(400);
+    }
+    expect(dialogue).not.toHaveBeenCalled();
+    expect((await post(app, { ...scene, relationship: undefined })).status).toBe(200);
   });
 
   it("rejects unexpected outcome or wallet data before model invocation", async () => {
@@ -86,6 +100,20 @@ describe("replay dialogue", () => {
     );
     expect(dialogue).toHaveBeenCalledWith(input);
     expect((await post(createApp({ client: null }), input)).status).toBe(503);
+  });
+
+  it("keeps reunion examples out of a first meeting and discards a fabricated memory", async () => {
+    const send = vi.spyOn(converse, "send").mockResolvedValue({
+      $metadata: {},
+      usage: undefined,
+      metrics: undefined,
+      stopReason: "end_turn",
+      output: { message: { role: "assistant", content: [{ text: "前回も半分だけ手放したね。" }] } },
+    });
+    const dialogue = createReplayDialogue("test-profile", "ap-northeast-1");
+    const { lang, traits, choice } = scene;
+    expect(await dialogue?.({ lang, traits, choice, previousChoice: null })).toBeNull();
+    expect(send.mock.calls[0]?.[0].input.system?.[0]?.text).toContain("very first time");
   });
 
   it("does not pass a cut-off line to the frontend", async () => {

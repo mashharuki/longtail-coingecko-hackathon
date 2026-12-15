@@ -125,6 +125,12 @@ export function ReplayJournal({ name, records }: { name: string; records: Replay
               })}
             </Text>
             <Text>{resultText(record, i18n)}</Text>
+            {record.line && <Text className="c--albumLine">♡ {record.line}</Text>}
+            {record.gesture && (
+              <Text fz="s">
+                {t(`bond.action.${record.gesture}`)} · {t(`bond.reply.${record.gesture}`)}
+              </Text>
+            )}
             <Text fz="s" c="text-2">
               {t(`replay.line.${record.scenario}.${record.choice}`)}
             </Text>

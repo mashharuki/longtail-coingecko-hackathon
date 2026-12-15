@@ -1,6 +1,6 @@
 import { type TokenSnapshot, tokenSnapshotSchema } from "core";
 import { z } from "zod";
-import { type ReplayRecord, replayRecordSchema } from "./demo.ts";
+import { type Gesture, type ReplayRecord, replayRecordSchema } from "./demo.ts";
 
 const KEY = "oshi-scout:v1";
 const stored = z.object({
@@ -69,6 +69,27 @@ export function saveReplayRecord(
   try {
     const records = loadReplayRecords(storage, address);
     storage.setItem(REPLAY_KEY + address, JSON.stringify([record, ...records]));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// 結果を表示したあと、一度だけ同じ記録に会話を追加する。
+export function saveGesture(
+  storage: Pick<Storage, "getItem" | "setItem">,
+  address: string,
+  finishedAt: string,
+  gesture: Gesture,
+) {
+  const records = loadReplayRecords(storage, address);
+  const latest = records[0];
+  if (!latest || latest.finishedAt !== finishedAt || latest.gesture) return false;
+  try {
+    storage.setItem(
+      REPLAY_KEY + address,
+      JSON.stringify([{ ...latest, gesture }, ...records.slice(1)]),
+    );
     return true;
   } catch {
     return false;

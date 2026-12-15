@@ -2,6 +2,7 @@ import { type CharacterInput, characterCss } from "character";
 import type { TokenSnapshot } from "core";
 import { Cluster, Flex, Lism, Stack, Text, WithSide } from "lism-css/react";
 import { useEffect, useRef, useState } from "react";
+import { AfterScene, BondBar } from "./components/Bond.tsx";
 import { Discovery } from "./components/Discovery.tsx";
 import { HeaderMenu } from "./components/HeaderMenu.tsx";
 import { PageBackdrop } from "./components/PageBackdrop.tsx";
@@ -18,14 +19,21 @@ import { IDLE_PARAMS, stageParams } from "./gl/params.ts";
 import type { Lang } from "./i18n/i18n.ts";
 import { useI18n } from "./i18n/react.tsx";
 import { requestReplayDialogue, scout } from "./lib/api.ts";
-import { demoReports, type Replay, type ReplayChoice, replayRecord } from "./lib/demo.ts";
+import { bondFrom, resultOf } from "./lib/bond.ts";
+import {
+  demoReports,
+  type Gesture,
+  type Replay,
+  type ReplayChoice,
+  replayRecord,
+} from "./lib/demo.ts";
 import { DEVNET_USDC_DECIMALS } from "./lib/devnetSwap.ts";
 import { introLines, moodLines, replayLines } from "./lib/dialogue.ts";
 import { type AppError, errorKey } from "./lib/errors.ts";
 import { prefersReducedMotion } from "./lib/motion.ts";
 import { readPushNotice } from "./lib/push-notice.ts";
 import { type Report, toCharacterInput } from "./lib/report.ts";
-import { loadReplayRecords, saveReplayRecord } from "./lib/storage.ts";
+import { loadReplayRecords, saveGesture, saveReplayRecord } from "./lib/storage.ts";
 import { useRoster } from "./lib/useRoster.ts";
 import { watchKeyboardInset } from "./lib/viewport.ts";
 import { useNetwork } from "./network/react.tsx";
@@ -103,7 +111,23 @@ export function App() {
   const replayFrame = demo?.phase === "opening" ? 0 : demo?.phase === "outcome" ? 2 : 1;
   const shown = demo ? demo.steps[replayFrame] : report;
   const journal = shown ? loadReplayRecords(localStorage, shown.snapshot.address) : [];
+  const bond = bondFrom(journal);
   const previousReplay = journal[0];
+  const lastGesture = previousReplay?.gesture ?? null;
+  const lastResult = previousReplay ? resultOf(previousReplay) : null;
+  const outcome = demo?.phase === "outcome" ? demo : null;
+  const celebrate = !!outcome?.saved && bond.unlocked;
+  const moodPose: Partial<CharacterInput> = outcome
+    ? outcome.record.gesture === "stars"
+      ? { expression: "shy", pose: "hand-over-heart" }
+      : outcome.record.gesture === "tea"
+        ? { expression: "smile" }
+        : resultOf(outcome.record) === "profit"
+          ? { expression: "smile", pose: "wave" }
+          : resultOf(outcome.record) === "protected"
+            ? { expression: "shy", pose: "hand-over-heart" }
+            : { expression: outcome.record.pnlUsd <= -25 ? "teary" : "anxious" }
+    : {};
   const previousChoice = previousReplay?.choice ?? null;
   const reply =
     generatedReply?.replay === demo &&
@@ -150,6 +174,7 @@ export function App() {
         traits: demo.steps[1].personality.traits,
         choice: demo.choice,
         previousChoice,
+        relationship: { affection: bond.score, memories: bond.count, lastGesture, lastResult },
       },
       controller.signal,
     ).then((line) => {
@@ -157,7 +182,7 @@ export function App() {
         setGeneratedReply({ replay: demo, lang, previousChoice, line });
     });
     return () => controller.abort();
-  }, [demo, lang, previousChoice]);
+  }, [demo, lang, previousChoice, bond.score, bond.count, lastGesture, lastResult]);
 
   function startReplay(snapshot: TokenSnapshot) {
     const scenario = previousReplay?.scenario === "decline" ? "recovery" : "decline";
@@ -179,10 +204,38 @@ export function App() {
       setDemo({ ...demo, phase: "decision" });
     }
     if (demo?.phase === "reply" && !replyPending) {
-      const record = replayRecord(demo.choice, demo.scenario, new Date().toISOString());
+      const record = {
+        ...replayRecord(demo.choice, demo.scenario, new Date().toISOString()),
+        line: reply?.line ?? t(`replay.reply.${demo.choice}`),
+      };
       const saved = saveReplayRecord(localStorage, demo.steps[0].snapshot.address, record);
       setDemo({ ...demo, phase: "outcome", record, saved });
+      if (saved) setBurstAt(performance.now());
+      stageRef.current?.scrollIntoView({
+        block: "start",
+        behavior: prefersReducedMotion() ? "instant" : "smooth",
+      });
     }
+  }
+
+  function spendTime(gesture: Gesture) {
+    if (
+      !outcome?.saved ||
+      !saveGesture(
+        localStorage,
+        outcome.steps[0].snapshot.address,
+        outcome.record.finishedAt,
+        gesture,
+      )
+    )
+      return false;
+    setDemo({ ...outcome, record: { ...outcome.record, gesture } });
+    setBurstAt(performance.now());
+    stageRef.current?.scrollIntoView({
+      block: "start",
+      behavior: prefersReducedMotion() ? "instant" : "smooth",
+    });
+    return true;
   }
 
   function clearNotice() {
@@ -265,16 +318,25 @@ export function App() {
         : reply?.line
           ? [reply.line]
           : replayLines(demo, shown, i18n, previousReplay);
+      if (outcome)
+        lines = outcome.record.gesture
+          ? [t(`bond.reply.${outcome.record.gesture}`)]
+          : [t(`bond.emotion.${resultOf(outcome.record)}`), ...lines];
+      if (demo.phase === "opening" && previousReplay) lines.unshift(t(`bond.greet.${bond.stage}`));
+      if (demo.phase === "reply" && reply && !reply.line && previousReplay)
+        lines.unshift(t(`bond.greet.${bond.stage}`));
     } else {
       lines = moodLines(shown, i18n, watching);
-      if (justScouted) lines.unshift(...introLines(shown, i18n));
+      if (previousReplay && shown.mood.health === "ok")
+        lines.unshift(t(lastGesture ? `bond.remember.${lastGesture}` : `bond.greet.${bond.stage}`));
+      else if (justScouted) lines.unshift(...introLines(shown, i18n));
     }
   }
 
   // 台詞を打ち直すのは、話の中身が変わったときだけ（銘柄、導入か状況か、体調、デモの進み）。
   // 言語の切り替えや、変化のない定期確認では打ち直さない
   const animationKey = shown
-    ? `${shown.snapshot.address}|${demo ? `replay:${demo.phase}` : justScouted ? "intro" : "status"}|${shown.mood.health}|${shown.mood.alerts.length}|${replyPending}`
+    ? `${shown.snapshot.address}|${demo ? `replay:${demo.phase}` : justScouted ? "intro" : "status"}|${shown.mood.health}|${shown.mood.alerts.length}|${replyPending}|${outcome?.record.gesture ?? ""}`
     : "";
 
   return (
@@ -377,12 +439,19 @@ export function App() {
                   </Text>
                 )}
                 <div className="c--stage_anchor" ref={stageRef} tabIndex={-1}>
+                  <BondBar
+                    key={shown.snapshot.address}
+                    report={shown}
+                    bond={bond}
+                    celebrate={celebrate}
+                  />
                   <Stage
                     key={animationKey}
                     canCheer={!demo && shown.mood.health === "ok"}
                     character={{
                       ...toCharacterInput(shown),
                       ...(reaction && REPLAY_REACTIONS[reaction]),
+                      ...moodPose,
                     }}
                     reaction={reaction}
                     speaker={`${shown.personality.name}（${shown.personality.symbol}）`}
@@ -399,8 +468,20 @@ export function App() {
                     onChoice={chooseReplay}
                   />
                 )}
+                {outcome?.saved && (
+                  <AfterScene bond={bond} record={outcome.record} onGesture={spendTime} />
+                )}
                 {demo && (
                   <Cluster g="10">
+                    {outcome && report && (
+                      <button
+                        type="button"
+                        className="c--button"
+                        onClick={() => startReplay(report.snapshot)}
+                      >
+                        {t("bond.again")}
+                      </button>
+                    )}
                     <button className="c--button" type="button" onClick={() => setDemo(null)}>
                       {t("button.demoEnd")}
                     </button>

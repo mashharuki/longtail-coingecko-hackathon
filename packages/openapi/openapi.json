@@ -1282,6 +1282,50 @@
                       "exit",
                       null
                     ]
+                  },
+                  "relationship": {
+                    "type": "object",
+                    "properties": {
+                      "affection": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "memories": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "lastGesture": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "tea",
+                          "stars",
+                          null
+                        ]
+                      },
+                      "lastResult": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "profit",
+                          "protected",
+                          "loss",
+                          null
+                        ]
+                      }
+                    },
+                    "required": [
+                      "affection",
+                      "memories",
+                      "lastGesture",
+                      "lastResult"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
