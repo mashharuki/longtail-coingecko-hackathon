@@ -19,6 +19,7 @@ import { useQuoteExpiry } from "../lib/useQuoteExpiry.ts";
 import { signTransaction } from "../lib/wallet.ts";
 import { useWallet } from "../wallet/react.tsx";
 import type { BalanceState } from "../wallet/useBalance.ts";
+import { QuoteModal, type QuoteRow } from "./QuoteModal.tsx";
 import { TradeStatus } from "./TradeStatus.tsx";
 import { WalletPicker } from "./WalletPicker.tsx";
 
@@ -141,6 +142,32 @@ export function BuyPanel({
       (supported && parsed.ok && decimals !== null && (quote !== null || canApprove(readiness))));
   const impactHigh = quote ? isHighImpact(quote.priceImpactPct) : false;
 
+  const quoteRows = (q: Quote, outDecimals: number): QuoteRow[] => {
+    const out = (raw: string) =>
+      `${fmt(toUiAmount(BigInt(raw), outDecimals), 6)} ${snapshot.symbol}`;
+    return [
+      {
+        label: t("buy.paying"),
+        value: `${fmt(toUiAmount(BigInt(q.inAmount), BUY_PAY[pay].decimals), 6)} ${pay}`,
+      },
+      { label: t("buy.receiving"), value: `≈ ${out(q.outAmount)}`, strong: true },
+      {
+        label: t("buy.minReceive"),
+        value:
+          q.minOutAmount && /^\d+$/.test(q.minOutAmount) ? out(q.minOutAmount) : t("buy.unknown"),
+      },
+      {
+        label: t("buy.impact"),
+        value: q.priceImpactPct === null ? t("buy.unknown") : pct(q.priceImpactPct),
+        warn: impactHigh,
+      },
+      {
+        label: t("buy.slippage"),
+        value: q.slippageBps === null ? t("buy.unknown") : pct(q.slippageBps / 100),
+      },
+    ];
+  };
+
   return (
     <Stack g="15" p="25" className="c--retreat" bdrs="30">
       <Text as="p">{t("buy.body", { symbol: snapshot.symbol })}</Text>
@@ -191,33 +218,14 @@ export function BuyPanel({
       {expired && <p role="status">{t("trade.expired")}</p>}
 
       {quote && decimals !== null && (
-        <div className="c--quote" role="status">
-          <dl className="c--quote_rows">
-            <dt>{t("buy.receiving")}</dt>
-            <dd>
-              <strong>
-                ≈ {fmt(toUiAmount(BigInt(quote.outAmount), decimals), 6)} {snapshot.symbol}
-              </strong>
-            </dd>
-            <dt>{t("buy.minReceive")}</dt>
-            <dd>
-              {quote.minOutAmount && /^\d+$/.test(quote.minOutAmount)
-                ? `${fmt(toUiAmount(BigInt(quote.minOutAmount), decimals), 6)} ${snapshot.symbol}`
-                : t("buy.unknown")}
-            </dd>
-            <dt>{t("buy.impact")}</dt>
-            <dd data-warn={impactHigh}>
-              {quote.priceImpactPct === null ? t("buy.unknown") : pct(quote.priceImpactPct)}
-            </dd>
-            <dt>{t("buy.slippage")}</dt>
-            <dd>{quote.slippageBps === null ? t("buy.unknown") : pct(quote.slippageBps / 100)}</dd>
-          </dl>
-          {impactHigh && (
-            <Text as="p" fz="s" role="alert">
-              {t("buy.impactHigh")}
-            </Text>
-          )}
-        </div>
+        <QuoteModal
+          title={t("buy.reviewTitle")}
+          rows={quoteRows(quote, decimals)}
+          warning={impactHigh ? t("buy.impactHigh") : null}
+          confirmLabel={t("buy.confirm")}
+          onConfirm={press}
+          onCancel={() => setQuote(null)}
+        />
       )}
 
       {result ? (
@@ -240,21 +248,11 @@ export function BuyPanel({
         </Text>
       )}
 
-      <Cluster g="15">
+      <div>
         <button className="c--button" type="button" disabled={!canPress} onClick={press}>
-          {t(quote ? "buy.confirm" : "buy.button")}
+          {t("buy.button")}
         </button>
-        {quote && (
-          <button
-            className="c--button c--button--sub"
-            type="button"
-            disabled={step !== null}
-            onClick={() => setQuote(null)}
-          >
-            {t("trade.cancel")}
-          </button>
-        )}
-      </Cluster>
+      </div>
 
       {!connected && wantConnect && (
         <Stack g="10" role="status">

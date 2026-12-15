@@ -512,23 +512,57 @@
     font-size: var(--fz--s);
     color: var(--text-2);
   }
+  .c--modal {
+    margin: auto;
+    width: min(92vw, 26rem);
+    padding: 1.5rem;
+    border: none;
+    border-radius: 1.25rem;
+    background: var(--base);
+    color: var(--text);
+    box-shadow: var(--bxsh--10);
+  }
+  .c--modal::backdrop {
+    background: rgb(20 10 30 / 0.45);
+  }
+  .c--modal_title {
+    margin: 0 0 1rem;
+    font-size: var(--fz--l);
+    font-weight: 700;
+  }
   .c--quote_rows {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.4rem 1rem;
-    margin: 0;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
   }
-  .c--quote_rows dt {
+  .c--quote_row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .c--quote_row dt {
     color: var(--text-2);
     font-size: var(--fz--s);
   }
-  .c--quote_rows dd {
+  .c--quote_row dd {
     margin: 0;
     text-align: right;
+    white-space: nowrap;
   }
-  .c--quote_rows dd[data-warn="true"] {
+  .c--quote_row dd[data-strong="true"] {
+    font-weight: 700;
+  }
+  .c--quote_row dd[data-warn="true"] {
     color: #931238;
     font-weight: 700;
+  }
+  .c--modal_actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
   }
   .c--trade .c--retreat {
     padding-top: 0;
