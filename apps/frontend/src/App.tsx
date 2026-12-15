@@ -11,6 +11,7 @@ import { ReplayJournal, ReplayPanel } from "./components/ReplayPanel.tsx";
 import { RetreatPanel } from "./components/RetreatPanel.tsx";
 import { Roster } from "./components/Roster.tsx";
 import { Stage } from "./components/Stage.tsx";
+import { TradePanel } from "./components/TradePanel.tsx";
 import { WalletChip } from "./components/WalletChip.tsx";
 import { WelcomeStage } from "./components/WelcomeStage.tsx";
 import { IDLE_PARAMS, stageParams } from "./gl/params.ts";
@@ -466,25 +467,16 @@ export function App() {
                         }
                   }
                 />
-                {network === "mainnet" &&
-                  !member?.failed &&
+                {!member?.failed &&
                   !demo &&
                   shown.snapshot.address !== "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" && (
-                    <details
-                      className="c--trade"
-                      key={shown.snapshot.address}
-                      open={shown.mood.suggestRetreat}
-                    >
-                      <summary>
-                        {t(shown.mood.suggestRetreat ? "retreat.title" : "trade.open")} · Mainnet
-                      </summary>
-                      <RetreatPanel
-                        key={connected?.account.address}
-                        network="mainnet"
-                        snapshot={shown.snapshot}
-                        balance={balance}
-                      />
-                    </details>
+                    <TradePanel
+                      key={`${shown.snapshot.address}|${connected?.account.address}`}
+                      snapshot={shown.snapshot}
+                      network={network}
+                      suggestRetreat={shown.mood.suggestRetreat}
+                      balance={balance}
+                    />
                   )}
                 <ReplayJournal name={shown.snapshot.name} records={journal} />
               </Stack>

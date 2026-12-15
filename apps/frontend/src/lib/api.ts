@@ -58,17 +58,27 @@ export async function requestReplayDialogue(input: ReplayDialogueInput, signal: 
   }
 }
 
-export async function sellOrder(input: { address: string; taker: string; usd: number }) {
+/** 注文（売り・買い）の失敗。残高不足は、ルートが無いのと分けて伝える。 */
+function orderFailure(status: number, message: string | undefined) {
+  if (status === 422 && message === "insufficient funds")
+    return { ok: false as const, error: { kind: "funds" as const } };
+  return { ok: false as const, error: orderError(status) };
+}
+
+async function placeOrder<T extends object>(
+  run: () => Promise<{ data?: T; error?: { error?: string }; response: { status: number } }>,
+) {
   try {
-    const { data, error, response } = await client.POST("/sell/order", { body: input });
+    const { data, error, response } = await run();
     if (data) return { ...data, ok: true as const };
-    if (response.status === 422 && error?.error === "insufficient funds")
-      return { ok: false as const, error: { kind: "funds" as const } };
-    return { ok: false as const, error: orderError(response.status) };
+    return orderFailure(response.status, error?.error);
   } catch {
     return { ok: false as const, error: NETWORK };
   }
 }
+
+export const sellOrder = (body: { address: string; taker: string; usd: number }) =>
+  placeOrder(() => client.POST("/sell/order", { body }));
 
 export async function sellExecute(input: { signedTransaction: string; requestId: string }) {
   try {
@@ -114,4 +124,21 @@ export async function putPushWatch(body: PushWatchBody) {
 export async function deletePushWatch(owner: string, endpoint: string) {
   const { data } = await client.POST("/push/stop", { body: { owner, endpoint } });
   return data?.ok === true;
+}
+
+export const buyOrder = (body: {
+  address: string;
+  taker: string;
+  payWith: "SOL" | "USDC";
+  amount: string;
+}) => placeOrder(() => client.POST("/buy/order", { body }));
+
+/** 売買（Jupiter）が使えるか。キーが無い fixture モードのサーバーは false。確認できなければ null。 */
+export async function swapAvailable() {
+  try {
+    const { data } = await client.GET("/health");
+    return data ? data.swap : null;
+  } catch {
+    return null;
+  }
 }

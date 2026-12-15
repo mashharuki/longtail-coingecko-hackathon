@@ -500,9 +500,34 @@
     box-shadow: var(--bxsh--10);
     overflow-wrap: anywhere;
   }
-  .c--trade summary {
-    cursor: pointer;
-    padding: 1rem 1.25rem;
+  .c--trade_title {
+    font-size: var(--fz--l);
+    font-weight: 700;
+  }
+  .c--field {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .c--field_label {
+    font-size: var(--fz--s);
+    color: var(--text-2);
+  }
+  .c--quote_rows {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.4rem 1rem;
+    margin: 0;
+  }
+  .c--quote_rows dt {
+    color: var(--text-2);
+    font-size: var(--fz--s);
+  }
+  .c--quote_rows dd {
+    margin: 0;
+    text-align: right;
+  }
+  .c--quote_rows dd[data-warn="true"] {
+    color: #931238;
     font-weight: 700;
   }
   .c--trade .c--retreat {

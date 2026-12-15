@@ -1,6 +1,6 @@
 import { type TokenSnapshot, toUiAmount } from "core";
 import { Cluster, Lism, Stack, Text } from "lism-css/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { I18n } from "../i18n/i18n.ts";
 import { useI18n } from "../i18n/react.tsx";
 import { sellExecute, sellOrder } from "../lib/api.ts";
@@ -10,14 +10,17 @@ import {
   DEVNET_USDC_DECIMALS,
   type DevnetSwapSummary,
 } from "../lib/devnetSwap.ts";
-import { type AppError, errorKey } from "../lib/errors.ts";
+import type { AppError } from "../lib/errors.ts";
 import { DEVNET_RPC_URL, explorerTxUrl, FAUCET_URL } from "../lib/network.ts";
 import { canApprove, type Readiness, tradeReadiness } from "../lib/readiness.ts";
 import { executeReviewedSell, SELL_USD, type SellStep } from "../lib/sell.ts";
 import { runTestSwap, type TestStep } from "../lib/testTx.ts";
+import { useQuoteExpiry } from "../lib/useQuoteExpiry.ts";
 import { signAndSendTransaction, signTransaction } from "../lib/wallet.ts";
 import { useWallet } from "../wallet/react.tsx";
 import type { BalanceState } from "../wallet/useBalance.ts";
+import { TradeStatus } from "./TradeStatus.tsx";
+import { WalletPicker } from "./WalletPicker.tsx";
 
 type Step = SellStep | TestStep;
 type Quote = Extract<Awaited<ReturnType<typeof sellOrder>>, { ok: true }> & { expiresAt: number };
@@ -89,7 +92,7 @@ export function RetreatPanel(
   const { balance, network } = props;
   const snapshot = props.network === "mainnet" ? props.snapshot : null;
   const test = snapshot === null;
-  const { wallets, connected, supported, failed, connect } = useWallet();
+  const { wallets, connected, supported } = useWallet();
   const [step, setStep] = useState<Step | null>(null);
   const [result, setResult] = useState<{
     explorerUrl: string;
@@ -99,14 +102,10 @@ export function RetreatPanel(
 
   const [quote, setQuote] = useState<Quote | null>(null);
   const [expired, setExpired] = useState(false);
-  useEffect(() => {
-    if (!quote) return;
-    const timer = setTimeout(() => {
-      setQuote(null);
-      setExpired(true);
-    }, quote.expiresAt - Date.now());
-    return () => clearTimeout(timer);
-  }, [quote]);
+  useQuoteExpiry(quote, () => {
+    setQuote(null);
+    setExpired(true);
+  });
 
   const readiness = tradeReadiness({
     ...(props.network === "mainnet"
@@ -283,41 +282,14 @@ export function RetreatPanel(
           {t("wallet.unsupported", { network: t(`network.${network}`) })}
         </Text>
       ) : wallets.length > 0 ? (
-        <Stack g="10">
-          <Cluster g="10">
-            {wallets.map((w) => (
-              <button
-                className="c--button c--button--sub"
-                type="button"
-                key={w.name}
-                onClick={() => connect(w)}
-              >
-                {t("retreat.connect", { wallet: w.name })}
-              </button>
-            ))}
-          </Cluster>
-          {failed && (
-            <Text as="p" fz="s" role="alert">
-              {t("err.walletConnect")}
-            </Text>
-          )}
-        </Stack>
+        <WalletPicker />
       ) : (
         <Text as="p" fz="s" c="text-2">
           {test ? t("retreat.noWalletDevnet") : t("retreat.noWallet")}
         </Text>
       )}
 
-      {step && (
-        <Text as="p" fz="s" aria-live="polite">
-          {t(`step.${step}`)}
-        </Text>
-      )}
-      {error && (
-        <Text as="p" fz="s" role="alert">
-          {t(errorKey(error), { code: error.code ?? "" })}
-        </Text>
-      )}
+      <TradeStatus step={step} error={error} />
     </Stack>
   );
 }
