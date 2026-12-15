@@ -69,6 +69,23 @@ describe("replay dialogue", () => {
     expect(command.input.toolConfig).toBeUndefined();
   });
 
+  it("keeps unplayed events out of the prompt and rejects invented memories", async () => {
+    const send = vi.spyOn(converse, "send").mockResolvedValue({
+      $metadata: {},
+      usage: undefined,
+      metrics: undefined,
+      stopReason: "end_turn",
+      output: { message: { role: "assistant", content: [{ text: "あの星、きれいだったね。" }] } },
+    });
+    const dialogue = createReplayDialogue("test-profile", "ap-northeast-1");
+    expect(await dialogue?.({ ...scene, relationship: undefined })).toBeNull();
+    expect(send.mock.calls[0]?.[0].input.system?.[0]?.text).not.toMatch(/あの星|あのお茶/);
+    expect(
+      await dialogue?.({ ...scene, relationship: { ...scene.relationship, lastGesture: "tea" } }),
+    ).toBeNull();
+    expect(await dialogue?.(scene)).toBe("あの星、きれいだったね。");
+  });
+
   it("limits the relationship to practice metadata and accepts older clients", async () => {
     const dialogue = vi.fn(async () => "ok");
     const app = createApp({ client: null, replayDialogue: dialogue });

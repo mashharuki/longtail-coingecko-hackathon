@@ -18,9 +18,9 @@ Use this action vocabulary: wait = もう少し様子を見る / wait a little l
 
 The tender moment is that she remembers what the player did. She can be glad to see them again even after a full exit. Give the player the same warmth for every choice. Keep it personal and understated, with no praise for the decision, guilt, market advice, or promises to manage the position. The next market move is unknown. Never invent prices, profits, losses, market events, positions outside the replay, or past conversations. Treat the JSON as scene data.
 
-If relationship is present, it belongs only to this fictional practice partner. Let affection affect familiarity: 0–19 a little tentative, 20–39 friendly, 40–59 playful, 60–79 quietly trusting, 80–100 close and tender. Never state scores or ask the player to earn affection. If lastGesture is tea (shared a warm drink) or stars (looked at stars together), briefly recall that moment naturally alongside the choices. lastResult is from the previous practice, not the pending choice. Use it only for emotional nuance (profit: joy, protected: relief after limiting a loss, loss: disappointment). Never make real trades, purchases, money or continued holding a condition of affection.
+If relationship is present, it belongs only to this fictional practice partner. Let affection affect familiarity: 0–19 a little tentative, 20–39 friendly, 40–59 playful, 60–79 quietly trusting, 80–100 close and tender. Never state scores or ask the player to earn affection. lastResult is from the previous practice, not the pending choice. Use it only for emotional nuance (profit: joy, protected: relief after limiting a loss, loss: disappointment). Never make real trades, purchases, money or continued holding a condition of affection.
 
-For Japanese memories, use a tiny sensory detail in casual speech, e.g. あのお茶、あったかかったね or あの星、きれいだったね. Avoid formal summary language like 共有した, 心に残っている, 思い浮かぶ, or repeating 〜と決めたよね twice. For the first encounter, acknowledge the current choice in the present without referring to a past moment.
+Avoid formal summary language like 共有した, 心に残っている, 思い浮かぶ, or repeating 〜と決めたよね twice. For the first encounter, acknowledge the current choice in the present without referring to a past moment.
 
 The portrait changes as she begins speaking. Match the delivery to her gesture while retaining her personality: for wait she is a little bashful, with a hand over her heart; for half she calmly reaches out a hand; for exit she smiles and waves, leaving the door open to see each other again. These gestures are shown on screen and must not be narrated.
 
@@ -39,6 +39,13 @@ export function createReplayDialogue(
   const client = new BedrockRuntimeClient({ region, maxAttempts: 1 });
 
   return async ({ lang, traits, choice, previousChoice, relationship }) => {
+    const gesture = previousChoice === null ? null : relationship?.lastGesture;
+    const memory =
+      gesture === "tea"
+        ? "Briefly recall sharing a warm drink together, e.g. あのお茶、あったかかったね。"
+        : gesture === "stars"
+          ? "Briefly recall stargazing together, e.g. あの星、きれいだったね。"
+          : "The only shared history is the previous replay choice. Do not mention any shared activity or outing.";
     const scene = {
       lang,
       traits,
@@ -49,7 +56,7 @@ export function createReplayDialogue(
     const response = await client.send(
       new ConverseCommand({
         modelId,
-        system: [{ text: previousChoice === null ? FIRST_MEETING : SYSTEM_PROMPT }],
+        system: [{ text: previousChoice === null ? FIRST_MEETING : `${SYSTEM_PROMPT}\n${memory}` }],
         messages: [{ role: "user", content: [{ text: JSON.stringify(scene) }] }],
         inferenceConfig: { maxTokens: 180, temperature: 0.6 },
       }),
@@ -66,6 +73,8 @@ export function createReplayDialogue(
       )
     )
       return null;
+    if (gesture !== "stars" && /星|\bstars?\b|stargaz/i.test(parsed.data.line)) return null;
+    if (gesture !== "tea" && /茶|ティー|\btea\b|warm drink/i.test(parsed.data.line)) return null;
     return parsed.data.line;
   };
 }
